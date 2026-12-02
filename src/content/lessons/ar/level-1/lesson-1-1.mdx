@@ -1,0 +1,140 @@
+---
+id: "1.1"
+title: "ما هو LLM؟"
+level: 1
+duration_min: 20
+prerequisites: []
+objectives:
+  - "ستستطيع أن تشرح ما يفعله النموذج اللغوي في كل خطوة."
+  - "ستستطيع أن تصف كيف تُكتب إجابة طويلة كلمةً بعد كلمة."
+  - "ستبني بـ Python متوقّعًا صغيرًا للكلمة التالية."
+has_simulation: true
+live_env: optional
+---
+
+import Band from '@/components/Lesson/Band.astro';
+import LessonHero from '@/components/Lesson/LessonHero.astro';
+import Objectives from '@/components/Lesson/Objectives.astro';
+import Note from '@/components/Lesson/Note.astro';
+import StepCards from '@/components/Lesson/StepCards.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import Terminal from '@/components/Lesson/Terminal.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import SimulationPreview from '@/components/Simulation/SimulationPreview.astro';
+import CodeExample from '@/components/CodeExample/CodeExample.astro';
+import Exercise from '@/components/Exercise/Exercise.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+<LessonHero lesson={frontmatter}>
+  كل نموذج لغوي، مهما بدا ذكيًا، يفعل شيئًا واحدًا: يتوقّع الكلمة التالية.
+  <SimulationPreview slot="picture" id="1-1" label="جملة تُكتب كلمة بعد كلمة" />
+</LessonHero>
+
+{/* 1. ماذا ستتعلم؟ + 2. لماذا يهمك هذا؟ */}
+<Band alt>
+## ماذا ستتعلم؟
+
+<Objectives items={frontmatter.objectives} />
+
+### لماذا يهمك هذا؟
+
+كل Agent ستبنيه لاحقًا يقف على هذه الفكرة. حين تفهم أن النموذج **يتوقّع** ولا **يعرف**، ستفهم لماذا يخطئ أحيانًا بثقة، ولماذا تؤثر طريقة كتابة التعليمات على النتيجة، ولماذا نحتاج أدوات وفحوصات حوله.
+</Band>
+
+{/* 3. الشرح */}
+<Band>
+## الفكرة ببساطة
+
+تذكّر لوحة المفاتيح في هاتفك: تكتب «صباح» فتقترح عليك «الخير». هي تعلّمت من كلامك ما الكلمة التي تأتي عادةً بعد «صباح».
+
+النموذج اللغوي الكبير (**LLM** — Large Language Model) يفعل الشيء نفسه، لكن على نطاق هائل: تعلّم من كميات ضخمة من النصوص، فصار يعطي لكل كلمة ممكنة **احتمالًا** أن تكون التالية.
+
+<StepCards>
+1. يقرأ النص حتى الآن (السياق)
+2. يحسب احتمال كل كلمة ممكنة
+3. يختار كلمة
+4. يضيفها للنص ويعيد من الخطوة 1
+</StepCards>
+
+هذه الحلقة تتكرر حتى تكتمل الإجابة. لا يوجد «ملف إجابات» داخل النموذج: كل جملة يكتبها تُبنى في لحظتها، كلمة بعد كلمة.
+
+<Note>**ملاحظة دقيقة:** النموذج لا يعمل بالكلمات بالضبط، بل بقطع أصغر اسمها **Tokens**. نقول «كلمة» هنا للتبسيط، وفي الدرس 1.2 نرى الـ Tokens كما هي.</Note>
+</Band>
+
+{/* 4. المحاكاة */}
+<Band alt id="simulation">
+## شاهدها تحدث
+
+<p class="text-sub">اضغط «التالي» وتابع النموذج وهو يكمل الجملة. الأرقام هنا للتوضيح.</p>
+
+<Simulation id="1-1" />
+</Band>
+
+{/* 5. مثال كود */}
+<Band>
+## مثال كود: نموذج صغير جدًا
+
+لن نبني LLM حقيقيًا، لكن نستطيع بناء أبسط نسخة من فكرته: نعدّ في نص قصير كم مرة جاءت كل كلمة بعد كلمة أخرى، ثم نحوّل العدد إلى احتمال.
+
+<CodeExample id="1-1" file="example.py" />
+
+1. `words[1:]` نفس الكلمات مُزاحة خطوة، و `zip` يعطينا كل كلمة مع الكلمة التي بعدها.
+2. `counts` قاموس داخل قاموس: لكل كلمة، كم مرة جاءت كل كلمة بعدها.
+3. نقسم كل عدد على المجموع فنحصل على الاحتمال، تمامًا مثل الأعمدة في المحاكاة.
+
+### أداة جديدة: `max` مع `key`
+
+في التمرين ستحتاج أن تختار الكلمة **الأكثر تكرارًا** من قاموس مثل `{"coffee": 2, "tea": 1}`. الدالة `max` تُرجع أكبر عنصر، لكن انتبه: إذا أعطيتها قاموسًا فهي تقارن **المفاتيح** (الكلمات نفسها حسب ترتيبها الأبجدي)، وليس الأعداد.
+
+الحل هو `key`: نخبر `max` بما نريد أن تقارن به. `key=options.get` تعني: لكل مفتاح، خذ قيمته من القاموس وقارن بها. النتيجة تبقى **مفتاحًا** (الكلمة)، لكنها الكلمة صاحبة أكبر عدد.
+
+<CodeExample id="1-1" file="max-key.py" />
+
+<Note>لاحظ أننا نكتب `options.get` **بدون أقواس**: نحن لا نستدعي الدالة بأنفسنا، بل نعطيها لـ `max` لتستدعيها هي مع كل مفتاح.</Note>
+</Band>
+
+{/* 6. تمرين */}
+<Band alt id="exercise">
+## تمرين
+
+**المطلوب:** أكمل الدالة `predict_next` لتُرجع الكلمة الأكثر تكرارًا بعد الكلمة المعطاة، و `None` إذا لم تظهر الكلمة في النص أبدًا.
+
+<Exercise id="1-1" />
+</Band>
+
+{/* 7. اختبار قصير */}
+<Band id="quiz">
+## اختبار قصير
+
+<Quiz id="1-1" />
+</Band>
+
+{/* 8. جرّبها حقيقيًا */}
+<Band alt>
+## جرّبها حقيقيًا
+
+اختياري. على خادمك المنزلي، شغّل نموذجًا محليًا حقيقيًا عبر Ollama:
+
+<Terminal code={`ollama pull qwen3.5:4b
+ollama run qwen3.5:4b "أكمل الجملة: أحب أن أشرب"`} />
+
+### ماذا تلاحظ؟
+
+الإجابة تظهر **كلمةً بعد كلمة**، وليس دفعة واحدة. هذه هي الحلقة التي رأيتها في المحاكاة، تحدث أمامك فعلًا.
+
+<Note>**صراحة:** الخادم يعمل بالمعالج فقط (بدون كرت شاشة منفصل)، فالكتابة ستكون بطيئة نسبيًا. هذا جيد هنا: البطء يجعل الحلقة أوضح. **التكلفة:** مجانية بالكامل.</Note>
+</Band>
+
+{/* 9. الخلاصة */}
+<Band>
+## الخلاصة
+
+<Summary>
+- الـ LLM يتوقّع الكلمة التالية بإعطاء احتمال لكل كلمة ممكنة.
+- الإجابة الطويلة حلقة: توقّع، اختر، أضف، كرّر.
+- النموذج يولّد ما هو **محتمل**، وليس بالضرورة ما هو **صحيح**.
+</Summary>
+
+<LessonFinish {...props.finish} />
+</Band>

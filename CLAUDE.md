@@ -49,5 +49,5 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] ملفات التخطيط في `docs/`
 - [x] نموذج أولي للدرس 1.1 (`docs/prototype/`)
 - [x] إنشاء مشروع Astro حسب `TECH.md` (Astro 7 + MDX + React + Tailwind 4، و i18n، ومخطط الدروس، و `ProgressStore`)
-- [ ] تحويل الدرس 1.1 من النموذج الأولي إلى مكونات + ملف MDX
+- [x] تحويل الدرس 1.1 من النموذج الأولي إلى مكونات + ملف MDX (`/lessons/1-1`)
 - [ ] بقية دروس المستويات 0–2

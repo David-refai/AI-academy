@@ -1,0 +1,398 @@
+{
+  "view": "probability-bars",
+  "steps": [
+    {
+      "group": 0,
+      "caption": "**الخطوة 1:** النموذج يقرأ النص حتى الآن.",
+      "scene": {
+        "text": "أحب أن أشرب",
+        "added": null,
+        "bars": [
+          {
+            "label": "القهوة",
+            "value": 55
+          },
+          {
+            "label": "الشاي",
+            "value": 28
+          },
+          {
+            "label": "الماء",
+            "value": 12
+          },
+          {
+            "label": "الحليب",
+            "value": 5
+          }
+        ],
+        "showBars": false,
+        "pick": null
+      }
+    },
+    {
+      "group": 0,
+      "caption": "**الخطوة 2:** يحسب احتمال كل كلمة ممكنة بعده.",
+      "scene": {
+        "text": "أحب أن أشرب",
+        "added": null,
+        "bars": [
+          {
+            "label": "القهوة",
+            "value": 55
+          },
+          {
+            "label": "الشاي",
+            "value": 28
+          },
+          {
+            "label": "الماء",
+            "value": 12
+          },
+          {
+            "label": "الحليب",
+            "value": 5
+          }
+        ],
+        "showBars": true,
+        "pick": null
+      }
+    },
+    {
+      "group": 0,
+      "caption": "**الخطوة 3:** يختار الكلمة الأعلى احتمالًا ويضيفها إلى النص.",
+      "scene": {
+        "text": "أحب أن أشرب",
+        "added": "القهوة",
+        "bars": [
+          {
+            "label": "القهوة",
+            "value": 55
+          },
+          {
+            "label": "الشاي",
+            "value": 28
+          },
+          {
+            "label": "الماء",
+            "value": 12
+          },
+          {
+            "label": "الحليب",
+            "value": 5
+          }
+        ],
+        "showBars": true,
+        "pick": 0
+      }
+    },
+    {
+      "group": 1,
+      "caption": "**الخطوة 1:** النموذج يقرأ النص حتى الآن.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة",
+        "added": null,
+        "bars": [
+          {
+            "label": "في",
+            "value": 46
+          },
+          {
+            "label": "مع",
+            "value": 31
+          },
+          {
+            "label": "كل",
+            "value": 15
+          },
+          {
+            "label": "لأنها",
+            "value": 8
+          }
+        ],
+        "showBars": false,
+        "pick": null
+      }
+    },
+    {
+      "group": 1,
+      "caption": "**الخطوة 2:** يحسب احتمال كل كلمة ممكنة بعده.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة",
+        "added": null,
+        "bars": [
+          {
+            "label": "في",
+            "value": 46
+          },
+          {
+            "label": "مع",
+            "value": 31
+          },
+          {
+            "label": "كل",
+            "value": 15
+          },
+          {
+            "label": "لأنها",
+            "value": 8
+          }
+        ],
+        "showBars": true,
+        "pick": null
+      }
+    },
+    {
+      "group": 1,
+      "caption": "**الخطوة 3:** يختار الكلمة الأعلى احتمالًا ويضيفها إلى النص.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة",
+        "added": "في",
+        "bars": [
+          {
+            "label": "في",
+            "value": 46
+          },
+          {
+            "label": "مع",
+            "value": 31
+          },
+          {
+            "label": "كل",
+            "value": 15
+          },
+          {
+            "label": "لأنها",
+            "value": 8
+          }
+        ],
+        "showBars": true,
+        "pick": 0
+      }
+    },
+    {
+      "group": 2,
+      "caption": "**الخطوة 1:** النموذج يقرأ النص حتى الآن.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في",
+        "added": null,
+        "bars": [
+          {
+            "label": "الصباح",
+            "value": 62
+          },
+          {
+            "label": "المساء",
+            "value": 21
+          },
+          {
+            "label": "البيت",
+            "value": 11
+          },
+          {
+            "label": "العمل",
+            "value": 6
+          }
+        ],
+        "showBars": false,
+        "pick": null
+      }
+    },
+    {
+      "group": 2,
+      "caption": "**الخطوة 2:** يحسب احتمال كل كلمة ممكنة بعده.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في",
+        "added": null,
+        "bars": [
+          {
+            "label": "الصباح",
+            "value": 62
+          },
+          {
+            "label": "المساء",
+            "value": 21
+          },
+          {
+            "label": "البيت",
+            "value": 11
+          },
+          {
+            "label": "العمل",
+            "value": 6
+          }
+        ],
+        "showBars": true,
+        "pick": null
+      }
+    },
+    {
+      "group": 2,
+      "caption": "**الخطوة 3:** يختار الكلمة الأعلى احتمالًا ويضيفها إلى النص.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في",
+        "added": "الصباح",
+        "bars": [
+          {
+            "label": "الصباح",
+            "value": 62
+          },
+          {
+            "label": "المساء",
+            "value": 21
+          },
+          {
+            "label": "البيت",
+            "value": 11
+          },
+          {
+            "label": "العمل",
+            "value": 6
+          }
+        ],
+        "showBars": true,
+        "pick": 0
+      }
+    },
+    {
+      "group": 3,
+      "caption": "**الخطوة 1:** النموذج يقرأ النص حتى الآن.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في الصباح",
+        "added": null,
+        "bars": [
+          {
+            "label": ". (نهاية)",
+            "value": 70
+          },
+          {
+            "label": "الباكر",
+            "value": 18
+          },
+          {
+            "label": "مع",
+            "value": 8
+          },
+          {
+            "label": "قبل",
+            "value": 4
+          }
+        ],
+        "showBars": false,
+        "pick": null
+      }
+    },
+    {
+      "group": 3,
+      "caption": "**الخطوة 2:** يحسب احتمال كل كلمة ممكنة بعده.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في الصباح",
+        "added": null,
+        "bars": [
+          {
+            "label": ". (نهاية)",
+            "value": 70
+          },
+          {
+            "label": "الباكر",
+            "value": 18
+          },
+          {
+            "label": "مع",
+            "value": 8
+          },
+          {
+            "label": "قبل",
+            "value": 4
+          }
+        ],
+        "showBars": true,
+        "pick": null
+      }
+    },
+    {
+      "group": 3,
+      "caption": "**انتهت الجملة.** النموذج اختار النقطة، فتوقفت الحلقة. هكذا تُكتب كل إجابة.",
+      "scene": {
+        "text": "أحب أن أشرب القهوة في الصباح",
+        "added": ".",
+        "bars": [
+          {
+            "label": ". (نهاية)",
+            "value": 70
+          },
+          {
+            "label": "الباكر",
+            "value": 18
+          },
+          {
+            "label": "مع",
+            "value": 8
+          },
+          {
+            "label": "قبل",
+            "value": 4
+          }
+        ],
+        "showBars": true,
+        "pick": 0
+      }
+    }
+  ],
+  "preview": {
+    "view": "candidates",
+    "intervalMs": 2600,
+    "frames": [
+      {
+        "text": "أحب أن أشرب",
+        "candidates": [
+          {
+            "label": "القهوة",
+            "value": "55%"
+          },
+          {
+            "label": "الشاي",
+            "value": "28%"
+          },
+          {
+            "label": "الماء",
+            "value": "12%"
+          }
+        ]
+      },
+      {
+        "text": "أحب أن أشرب القهوة",
+        "candidates": [
+          {
+            "label": "في",
+            "value": "46%"
+          },
+          {
+            "label": "مع",
+            "value": "31%"
+          },
+          {
+            "label": "كل",
+            "value": "15%"
+          }
+        ]
+      },
+      {
+        "text": "أحب أن أشرب القهوة في",
+        "candidates": [
+          {
+            "label": "الصباح",
+            "value": "62%"
+          },
+          {
+            "label": "المساء",
+            "value": "21%"
+          },
+          {
+            "label": "البيت",
+            "value": "11%"
+          }
+        ]
+      }
+    ]
+  }
+}
