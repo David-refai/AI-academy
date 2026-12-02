@@ -1,0 +1,45 @@
+/**
+ * ProgressStore — the ONLY way the UI reads or writes learner progress.
+ *
+ * Components never touch localStorage directly (CLAUDE.md rule 5).
+ * Today there is one implementation (LocalStorageProgressStore). When accounts
+ * arrive, a second implementation that talks to a server is added and nothing
+ * else changes. That is why every method is async, even though localStorage is not.
+ */
+
+/** A part of a lesson the learner can finish. Each lesson uses the steps it has. */
+export type LessonStep = 'simulation' | 'exercise' | 'quiz';
+
+export interface LessonProgress {
+  /** Lesson id from frontmatter, e.g. "1.1" */
+  lessonId: string;
+  /** Steps finished so far, e.g. ["simulation", "quiz"] */
+  completedSteps: LessonStep[];
+  /** ISO timestamp of the last change, e.g. "2026-12-02T14:00:00.000Z" */
+  updatedAt: string | null;
+}
+
+export type ProgressListener = (lessonId: string) => void;
+
+export interface ProgressStore {
+  /** Progress for one lesson (empty progress if the lesson was never opened). */
+  getLesson(lessonId: string): Promise<LessonProgress>;
+
+  /** Progress for every lesson the learner has touched. */
+  getAll(): Promise<LessonProgress[]>;
+
+  /** Mark one step as done. Safe to call more than once. */
+  completeStep(lessonId: string, step: LessonStep): Promise<void>;
+
+  /** The learner's unsaved code for an exercise, or null if none. */
+  getDraft(exerciseId: string): Promise<string | null>;
+
+  /** Save the learner's code for an exercise. */
+  saveDraft(exerciseId: string, code: string): Promise<void>;
+
+  /** Erase progress for one lesson, or everything if no id is given. */
+  reset(lessonId?: string): Promise<void>;
+
+  /** Called whenever a lesson's progress changes (also from other tabs). Returns an unsubscribe function. */
+  subscribe(listener: ProgressListener): () => void;
+}

@@ -1,0 +1,135 @@
+import type { LessonProgress, LessonStep, ProgressListener, ProgressStore } from './types';
+
+// 1. All keys share one prefix, so reset() can find them and nothing else is touched.
+const PREFIX = 'ai-academy:v1:';
+const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:1.1"
+const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:1.1-predict-next"
+
+const emptyProgress = (lessonId: string): LessonProgress => ({
+  lessonId,
+  completedSteps: [],
+  updatedAt: null,
+});
+
+/**
+ * 2. localStorage can be missing (server render) or throw (private mode, blocked storage).
+ *    Every access goes through these helpers, so the site keeps working without saving.
+ */
+function storage(): Storage | null {
+  try {
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function read(key: string): string | null {
+  try {
+    return storage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string): void {
+  try {
+    storage()?.setItem(key, value);
+  } catch {
+    // Storage full or blocked: progress is simply not saved.
+  }
+}
+
+function remove(key: string): void {
+  try {
+    storage()?.removeItem(key);
+  } catch {
+    // ignore
+  }
+}
+
+function allKeys(): string[] {
+  const s = storage();
+  if (!s) return [];
+  try {
+    return Array.from({ length: s.length }, (_, i) => s.key(i)).filter(
+      (k): k is string => k !== null && k.startsWith(PREFIX),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function parseLesson(lessonId: string, raw: string | null): LessonProgress {
+  if (!raw) return emptyProgress(lessonId);
+  try {
+    const data = JSON.parse(raw) as Partial<LessonProgress>;
+    return {
+      lessonId,
+      completedSteps: Array.isArray(data.completedSteps) ? data.completedSteps : [],
+      updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : null,
+    };
+  } catch {
+    return emptyProgress(lessonId);
+  }
+}
+
+export class LocalStorageProgressStore implements ProgressStore {
+  private listeners = new Set<ProgressListener>();
+
+  constructor() {
+    // 3. Changes made in another tab arrive as "storage" events.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event) => {
+        const prefix = `${PREFIX}lesson:`;
+        if (event.key?.startsWith(prefix)) this.emit(event.key.slice(prefix.length));
+      });
+    }
+  }
+
+  async getLesson(lessonId: string): Promise<LessonProgress> {
+    return parseLesson(lessonId, read(lessonKey(lessonId)));
+  }
+
+  async getAll(): Promise<LessonProgress[]> {
+    const prefix = `${PREFIX}lesson:`;
+    return allKeys()
+      .filter((k) => k.startsWith(prefix))
+      .map((k) => parseLesson(k.slice(prefix.length), read(k)));
+  }
+
+  async completeStep(lessonId: string, step: LessonStep): Promise<void> {
+    const progress = await this.getLesson(lessonId);
+    if (progress.completedSteps.includes(step)) return;
+    progress.completedSteps.push(step);
+    progress.updatedAt = new Date().toISOString();
+    write(lessonKey(lessonId), JSON.stringify(progress));
+    this.emit(lessonId);
+  }
+
+  async getDraft(exerciseId: string): Promise<string | null> {
+    return read(draftKey(exerciseId));
+  }
+
+  async saveDraft(exerciseId: string, code: string): Promise<void> {
+    write(draftKey(exerciseId), code);
+  }
+
+  async reset(lessonId?: string): Promise<void> {
+    if (lessonId) {
+      remove(lessonKey(lessonId));
+      this.emit(lessonId);
+      return;
+    }
+    for (const key of allKeys()) remove(key);
+    this.emit('*');
+  }
+
+  subscribe(listener: ProgressListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private emit(lessonId: string): void {
+    for (const listener of this.listeners) listener(lessonId);
+  }
+}
