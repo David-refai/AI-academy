@@ -14,27 +14,21 @@ interface Props {
 }
 
 const optionClass = (state: 'idle' | 'right' | 'wrong') =>
-  [
-    'block w-full text-start rounded-[14px] mt-2 px-4 py-3 min-h-12 text-[17px] transition-colors',
-    state === 'right' && 'bg-success/15 text-success font-semibold',
-    state === 'wrong' && 'bg-error/15 text-error',
-    state === 'idle' && 'bg-alt text-ink hover:brightness-[0.98] cursor-pointer disabled:cursor-default',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  ['opt', state === 'right' && 'is-right', state === 'wrong' && 'is-wrong'].filter(Boolean).join(' ');
 
-/** A multiple-choice card: one answer, then the right option turns green and an explanation appears. */
+/** A compact multiple-choice question: one answer, then the right option turns green and an explanation appears. */
 export default function McqQuestion({ data, chosen, onChoose, lang, prefix, className = '' }: Props) {
   const t = useTranslations(lang);
   const answered = chosen !== undefined;
   const why = answered && chosen !== data.answer ? data.options[chosen]?.why : undefined;
 
   return (
-    <div className={`card p-6 ${className}`}>
-      <h3 className="m-0 mb-3.5 text-lg font-semibold">
+    <div className={className}>
+      <p className="m-0 mb-2 font-semibold">
         {prefix && `${prefix} `}
         {renderInline(data.question)}
-      </h3>
+      </p>
+      <div className="flex flex-wrap gap-2">
       {data.options.map((o, i) => {
         const state = !answered ? 'idle' : i === data.answer ? 'right' : i === chosen ? 'wrong' : 'idle';
         return (
@@ -50,8 +44,9 @@ export default function McqQuestion({ data, chosen, onChoose, lang, prefix, clas
           </button>
         );
       })}
+      </div>
       {answered && (
-        <p className="mt-2.5 mb-0 text-[15px] text-sub" aria-live="polite">
+        <p className="mt-2 mb-0 text-[14px] text-sub" aria-live="polite">
           {chosen === data.answer ? `${t('quiz.correct')} ` : why ? <>{renderInline(why)} </> : null}
           {renderInline(data.explanation)}
         </p>

@@ -30,7 +30,7 @@ export default function QuizIsland({ lessonId, questions, lang }: Props) {
       {questions.map((q, qi) => (
         <McqQuestion
           key={qi}
-          className="mt-4"
+          className="mt-5"
           data={q}
           prefix={`${qi + 1}.`}
           chosen={answers[qi]}
@@ -38,7 +38,7 @@ export default function QuizIsland({ lessonId, questions, lang }: Props) {
           lang={lang}
         />
       ))}
-      <div className="mt-6 min-h-[1.5em] text-[22px] font-semibold" aria-live="polite">
+      <div className="mt-5 min-h-[1.5em] text-[16px] font-semibold" aria-live="polite">
         {done &&
           `${format(t('quiz.score'), { correct, total: questions.length })} ${
             correct === questions.length ? t('quiz.perfect') : t('quiz.review')

@@ -58,9 +58,9 @@ const theme = EditorView.theme({
   '.cm-scroller': {
     fontFamily: 'var(--font-mono)',
     lineHeight: '1.65',
-    padding: '14px 0',
+    padding: '10px 0',
   },
-  '.cm-content': { caretColor: 'var(--blue)', padding: '0 18px 0 4px' },
+  '.cm-content': { caretColor: 'var(--blue)', padding: '0 14px 0 4px' },
   '.cm-gutters': {
     backgroundColor: 'transparent',
     color: 'color-mix(in srgb, var(--sub) 60%, transparent)',
@@ -156,7 +156,7 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
     <div
       ref={host}
       dir="ltr"
-      className={readOnly ? 'text-[14.5px]' : 'min-h-[320px] text-[16px] [&_.cm-editor]:min-h-[320px]'}
+      className={readOnly ? 'text-[13.5px]' : 'min-h-[260px] text-[13.5px] [&_.cm-editor]:min-h-[260px]'}
     />
   );
 }
