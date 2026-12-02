@@ -86,6 +86,10 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
       .join('\n');
     setResult({ ...run, output: visibleOutput });
 
+    if (run.timedOut) {
+      setVerdict(null); // the output panel already explains the timeout
+      return;
+    }
     if (!results) {
       setVerdict({ kind: 'error' });
       return;
