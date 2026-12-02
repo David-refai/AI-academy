@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+/* Design tokens — see docs/DESIGN.md and docs/prototype/lesson-1-1.html */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #000000);
+  --alt: light-dark(#f5f5f7, #101012);
+  --card: light-dark(#ffffff, #1c1c1e);
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --sub: light-dark(#6e6e73, #a1a1a6);
+  --line: light-dark(#d2d2d7, #38383a);
+  --blue: light-dark(#0071e3, #2997ff);
+  --green: light-dark(#1d8a3a, #30d158);
+  --red: light-dark(#d70015, #ff453a);
+  --code: light-dark(#f5f5f7, #161618);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Expose tokens to Tailwind utilities (bg-alt, text-sub, text-accent, rounded-card, ...) */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-alt: var(--alt);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-accent: var(--blue);
+  --color-success: var(--green);
+  --color-error: var(--red);
+  --color-code: var(--code);
+  --shadow-soft: var(--shadow);
+  --radius-card: 22px;
+  --radius-pill: 980px;
+  --font-sans: -apple-system, "SF Arabic", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  *, *::before, *::after { min-width: 0; }
+  html { scroll-padding-top: 72px; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.7 var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Code is always LTR, even inside RTL pages */
+  pre, code, kbd, samp, textarea.code {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: isolate;
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue) 50%, transparent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
