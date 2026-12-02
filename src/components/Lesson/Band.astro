@@ -1,0 +1,21 @@
+---
+/**
+ * A full-width lesson section. Backgrounds alternate white / #f5f5f7 (docs/DESIGN.md).
+ * Usage in MDX:  <Band alt id="exercise"> ... </Band>
+ * Give the simulation, exercise and quiz bands the ids "simulation", "exercise", "quiz":
+ * the "I finished the lesson" button scrolls to them.
+ */
+interface Props {
+  alt?: boolean;
+  id?: string;
+  wide?: boolean;
+}
+
+const { alt = false, id, wide = false } = Astro.props;
+---
+
+<section id={id} class:list={['band', { 'band-alt': alt }]}>
+  <div class:list={['mx-auto', wide ? 'max-w-[980px]' : 'max-w-[760px]']}>
+    <slot />
+  </div>
+</section>

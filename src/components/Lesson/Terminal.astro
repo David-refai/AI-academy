@@ -1,0 +1,16 @@
+---
+/**
+ * Terminal commands in a code card (not runnable in the browser).
+ * Usage in MDX:  <Terminal code={`ollama pull qwen3.5:4b`} />
+ */
+interface Props {
+  code: string;
+}
+
+const { code } = Astro.props;
+---
+
+<div class="code-card">
+  <div class="code-head"><span dir="ltr">Terminal</span></div>
+  <pre class="m-0 overflow-x-auto bg-code px-[22px] py-[18px] text-[14.5px] leading-[1.65]">{code.trim()}</pre>
+</div>

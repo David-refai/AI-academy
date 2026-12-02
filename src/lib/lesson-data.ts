@@ -34,3 +34,9 @@ export function lessonJson<T>(id: string, name: string, lang: Lang): T {
 
 /** "1-1" (folder / URL form) → "1.1" (frontmatter id, used by ProgressStore). */
 export const toLessonId = (id: string) => id.replace('-', '.');
+
+/** Does src/data/lessons/<id>/<file> exist? e.g. hasLessonFile("1-1", "exercise.py") */
+export function hasLessonFile(id: string, file: string): boolean {
+  const path = `/src/data/lessons/${id}/${file}`;
+  return path in pythonFiles || path in jsonFiles;
+}

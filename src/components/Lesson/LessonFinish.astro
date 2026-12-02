@@ -1,0 +1,20 @@
+---
+/**
+ * Usage in MDX (last section):  <LessonFinish {...props.finish} />
+ * The lesson page passes `finish` to the MDX content.
+ */
+import LessonFinishIsland from './LessonFinishIsland';
+import { toLang } from '@/i18n';
+import type { LessonStep } from '@/lib/progress';
+
+interface Props {
+  lessonId: string;
+  steps: LessonStep[];
+  next: { href: string; label: string } | null;
+}
+
+const { lessonId, steps, next } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<LessonFinishIsland client:visible lessonId={lessonId} steps={steps} next={next} lang={lang} />

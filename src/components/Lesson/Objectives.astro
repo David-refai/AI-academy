@@ -1,0 +1,26 @@
+---
+/**
+ * "What you will learn" cards, from the frontmatter objectives.
+ * Usage in MDX:  <Objectives items={frontmatter.objectives} />
+ */
+import { toLang } from '@/i18n';
+
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const number = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en');
+---
+
+<div class="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-3.5">
+  {
+    items.map((item, i) => (
+      <div class="card rounded-[20px] p-5.5 text-base">
+        <b class="mb-2.5 block text-[28px] leading-none text-accent">{number.format(i + 1)}</b>
+        {item}
+      </div>
+    ))
+  }
+</div>

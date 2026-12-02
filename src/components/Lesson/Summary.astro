@@ -1,0 +1,10 @@
+---
+/** Summary cards. Usage in MDX: put a bullet list inside <Summary> ... </Summary>. */
+---
+
+<div class="summary"><slot /></div>
+
+<style>
+  .summary :global(ul) { list-style: none; padding: 0; margin: 22px 0; display: grid; gap: 12px; }
+  .summary :global(li) { background: var(--card); border-radius: 18px; padding: 18px 22px; box-shadow: var(--shadow); margin: 0; }
+</style>
