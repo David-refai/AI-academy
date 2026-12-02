@@ -13,6 +13,8 @@
   --green: light-dark(#1d8a3a, #30d158);
   --red: light-dark(#d70015, #ff453a);
   --code: light-dark(#f5f5f7, #161618);
+  --code-string: light-dark(#c41a16, #ff8170);
+  --code-number: light-dark(#1c00cf, #d9c97c);
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.08);
 }
 :root[data-theme="light"] { color-scheme: light; }

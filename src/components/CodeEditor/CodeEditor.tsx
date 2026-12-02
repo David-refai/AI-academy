@@ -1,0 +1,122 @@
+import { useEffect, useRef } from 'react';
+import { EditorState } from '@codemirror/state';
+import {
+  EditorView,
+  drawSelection,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import {
+  HighlightStyle,
+  bracketMatching,
+  indentOnInput,
+  indentUnit,
+  syntaxHighlighting,
+} from '@codemirror/language';
+import { python } from '@codemirror/lang-python';
+import { tags } from '@lezer/highlight';
+
+interface Props {
+  /** Initial code. To replace it later, remount the editor with a new React `key`. */
+  initialValue: string;
+  onChange?: (code: string) => void;
+  readOnly?: boolean;
+  /** Accessible name, e.g. "Code editor" (comes from the translation files). */
+  ariaLabel: string;
+}
+
+// 1. Colours come from the CSS tokens in global.css, so light/dark mode just works.
+const theme = EditorView.theme({
+  '&': { backgroundColor: 'var(--code)', color: 'var(--ink)' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': {
+    fontFamily: 'var(--font-mono)',
+    lineHeight: '1.65',
+    padding: '14px 0',
+  },
+  '.cm-content': { caretColor: 'var(--blue)', padding: '0 18px 0 4px' },
+  '.cm-gutters': {
+    backgroundColor: 'transparent',
+    color: 'color-mix(in srgb, var(--sub) 60%, transparent)',
+    border: 'none',
+    paddingLeft: '10px',
+  },
+  '.cm-activeLine, .cm-activeLineGutter': {
+    backgroundColor: 'color-mix(in srgb, var(--blue) 6%, transparent)',
+  },
+  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    backgroundColor: 'color-mix(in srgb, var(--blue) 22%, transparent) !important',
+  },
+  '.cm-cursor': { borderLeftColor: 'var(--blue)', borderLeftWidth: '2px' },
+});
+
+// 2. Same colours as the prototype: keywords blue, strings red, comments grey.
+const highlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.definitionKeyword, tags.bool, tags.null], color: 'var(--blue)' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--code-string)' },
+  { tag: tags.comment, color: 'var(--sub)', fontStyle: 'normal' },
+  { tag: tags.number, color: 'var(--code-number)' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.definition(tags.variableName))], fontWeight: '600' },
+]);
+
+/**
+ * Python code editor (CodeMirror 6). Always LTR, even inside RTL pages.
+ * Read-only mode is used for code examples and solutions.
+ */
+export default function CodeEditor({ initialValue, onChange, readOnly = false, ariaLabel }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  useEffect(() => {
+    if (!host.current) return;
+
+    const view = new EditorView({
+      parent: host.current,
+      state: EditorState.create({
+        doc: initialValue,
+        extensions: [
+          lineNumbers(),
+          drawSelection(),
+          bracketMatching(),
+          python(),
+          theme,
+          syntaxHighlighting(highlight),
+          indentUnit.of('    '), // Python: 4 spaces
+          EditorState.tabSize.of(4),
+          EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
+          EditorState.readOnly.of(readOnly),
+          EditorView.editable.of(!readOnly),
+          ...(readOnly
+            ? []
+            : [
+                history(),
+                indentOnInput(),
+                highlightActiveLine(),
+                highlightActiveLineGutter(),
+                // Tab indents instead of leaving the editor (Esc then Tab moves focus on).
+                keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+                EditorView.updateListener.of((update) => {
+                  if (update.docChanged) onChangeRef.current?.(update.state.doc.toString());
+                }),
+              ]),
+        ],
+      }),
+    });
+
+    return () => view.destroy();
+    // The editor is created once; a new initialValue means a new `key` from the parent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div
+      ref={host}
+      dir="ltr"
+      className={readOnly ? 'text-[14.5px]' : 'min-h-[320px] text-[16px] [&_.cm-editor]:min-h-[320px]'}
+    />
+  );
+}
