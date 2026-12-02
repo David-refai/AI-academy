@@ -1,0 +1,19 @@
+---
+/**
+ * Usage in MDX:  <Quiz id="1-1" />
+ * Reads src/data/lessons/<id>/quiz.<lang>.json.
+ */
+import QuizIsland from './QuizIsland';
+import type { QuizQuestion } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<QuizIsland client:visible lessonId={toLessonId(id)} questions={lessonJson<QuizQuestion[]>(id, 'quiz', lang)} lang={lang} />
