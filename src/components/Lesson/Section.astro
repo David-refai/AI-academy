@@ -1,0 +1,23 @@
+---
+/**
+ * One section of the explanation pane.
+ * Usage in MDX:  <Section id="predict" title="توقّع، ثم شغّل" tool="predict"> ... </Section>
+ * `tool` is what the workspace shows while this section is on screen.
+ * Without a tool, the workspace keeps the last one (docs/DESIGN.md).
+ * Sections whose id is a progress step (simulation, predict, ...) get a ✓ in the index.
+ */
+import type { ToolName } from '@/lib/lesson-state';
+
+interface Props {
+  id: string;
+  title: string;
+  tool?: ToolName;
+}
+
+const { id, title, tool } = Astro.props;
+---
+
+<section id={id} data-section data-title={title} data-tool={tool}>
+  <h2>{title}</h2>
+  <slot />
+</section>

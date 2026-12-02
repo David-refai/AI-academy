@@ -179,3 +179,83 @@
 .band ol, .band ul { padding-inline-start: 22px; }
 .band li { margin-bottom: 8px; }
 .band .code-card + ol { margin-top: 22px; }
+
+/* Lesson shell — docs/DESIGN.md draft 2 (split screen) */
+.lesson-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 12px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+.lesson-title { flex: 1; margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-bar-btn {
+  font: inherit; font-size: 18px; color: var(--ink); background: transparent; border: 0;
+  width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+}
+.lesson-bar-btn:hover, .lesson-bar-btn[aria-expanded="true"] { background: var(--alt); }
+
+.lesson-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9px var(--ws, 55%);
+  align-items: start;
+}
+.lesson-shell .lesson-text { padding-inline: clamp(20px, 3vw, 40px); }
+.lesson-shell .lesson-text section { scroll-margin-top: 56px; }
+.lesson-tabs { display: none; }
+
+.lesson-splitter {
+  position: sticky;
+  top: 44px;
+  height: calc(100dvh - 44px);
+  cursor: col-resize;
+  touch-action: none;
+  display: flex;
+  justify-content: center;
+}
+.lesson-splitter::before { content: ""; width: 1px; height: 100%; background: var(--line); transition: background 0.2s, width 0.2s; }
+.lesson-splitter:hover::before, .lesson-splitter:focus-visible::before, .is-resizing .lesson-splitter::before { width: 3px; background: var(--blue); }
+.lesson-splitter:focus-visible { outline: none; }
+.is-resizing { user-select: none; cursor: col-resize; }
+
+.lesson-workspace {
+  position: sticky;
+  top: 44px;
+  height: calc(100dvh - 44px);
+  overflow-y: auto;
+  background: var(--alt);
+  padding: 16px;
+}
+.tool-in { animation: tool-in 0.25s ease-out; }
+@keyframes tool-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Small screens: no split, two tabs */
+@media (max-width: 1023.98px) {
+  .lesson-shell { display: block; }
+  .lesson-shell .lesson-text section { scroll-margin-top: 96px; }
+  .lesson-splitter { display: none; }
+  .lesson-tabs {
+    display: flex;
+    position: sticky;
+    top: 44px;
+    z-index: 15;
+    gap: 4px;
+    padding: 6px 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .lesson-tabs button {
+    font: inherit; font-size: 14px; flex: 1; min-height: 36px; border: 0; border-radius: 980px;
+    background: transparent; color: var(--sub); cursor: pointer;
+  }
+  .lesson-tabs button[aria-selected="true"] { background: var(--alt); color: var(--ink); font-weight: 600; }
+  .lesson-workspace { position: static; height: auto; min-height: calc(100dvh - 92px); padding: 12px; }
+  [data-tab="text"] > .lesson-workspace, [data-tab="code"] > .lesson-text { display: none; }
+}

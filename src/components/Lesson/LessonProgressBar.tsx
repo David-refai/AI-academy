@@ -8,34 +8,40 @@ interface Props {
   lang: Lang;
 }
 
-/** "1 of 3" and a thin bar in the sticky header. Updates live through ProgressStore. */
+/** "●●●○○ 3/5" in the top bar: one dot per lesson step. Updates live through ProgressStore. */
 export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
   const t = useTranslations(lang);
-  const [done, setDone] = useState(0);
+  const [done, setDone] = useState<LessonStep[]>([]);
 
   useEffect(() => {
-    const refresh = () =>
-      progressStore.getLesson(lessonId).then((p) => setDone(steps.filter((s) => p.completedSteps.includes(s)).length));
+    const refresh = () => progressStore.getLesson(lessonId).then((p) => setDone(p.completedSteps));
     void refresh();
     return progressStore.subscribe((id) => {
       if (id === lessonId || id === '*') void refresh();
     });
-  }, [lessonId, steps]);
+  }, [lessonId]);
 
+  const count = steps.filter((s) => done.includes(s)).length;
   const total = steps.length;
   return (
-    <>
-      <span className="text-sub">{format(t('lesson.progress'), { done, total })}</span>
-      <div
-        className="h-1.5 w-[70px] overflow-hidden rounded-[3px] bg-line sm:w-[120px]"
-        role="progressbar"
-        aria-label={t('lesson.progressLabel')}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-valuenow={done}
-      >
-        <i className="block h-full bg-accent transition-[width] duration-600" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-      </div>
-    </>
+    <div
+      className="flex items-center gap-2 text-[13px] text-sub"
+      role="progressbar"
+      aria-label={t('lesson.progressLabel')}
+      aria-valuemin={0}
+      aria-valuemax={total}
+      aria-valuenow={count}
+      aria-valuetext={format(t('lesson.progress'), { done: count, total })}
+    >
+      <span className="flex gap-1" aria-hidden="true">
+        {steps.map((s) => (
+          <i
+            key={s}
+            className={`block size-2 rounded-full transition-colors ${done.includes(s) ? 'bg-accent' : 'bg-line'}`}
+          />
+        ))}
+      </span>
+      <span dir="ltr">{format(t('lesson.progressShort'), { done: count, total })}</span>
+    </div>
   );
 }

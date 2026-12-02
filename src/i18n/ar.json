@@ -89,5 +89,12 @@
   "parsons.sr.over": "السطر الآن في الموضع {to}.",
   "parsons.sr.end": "أفلتّ السطر في الموضع {to}.",
   "parsons.sr.cancel": "أُلغي التحريك، وعاد السطر إلى مكانه.",
-  "code.line": "السطر {n}"
+  "code.line": "السطر {n}",
+  "lesson.index": "فهرس الدرس",
+  "lesson.tabsLabel": "عرض الدرس",
+  "lesson.tabText": "الشرح",
+  "lesson.tabCode": "الكود",
+  "lesson.splitter": "عرض لوحة العمل",
+  "lesson.progressShort": "{done}/{total}",
+  "code.openInEditor": "افتح في المحرر"
 }

@@ -1,11 +1,16 @@
 ---
 /**
- * Page frame for every lesson: frosted sticky bar with lesson progress, the MDX
- * content (slot), and a footer. Matches docs/prototype/lesson-1-1.html.
+ * Lesson page frame — docs/DESIGN.md draft 2 (split screen):
+ *  - top bar (44px): ☰ index · lesson title · progress dots
+ *  - explanation pane (start side, scrolls) + draggable splitter + sticky workspace (end side)
+ *  - below 1024px: no split, two tabs «الشرح» | «الكود»
+ * The workspace shows the tool of the section on screen (scrollspy). Page-level state lives
+ * in src/lib/lesson-state, so islands in both panes stay in sync.
  */
 import BaseLayout from './BaseLayout.astro';
+import LessonIndex from '@/components/Lesson/LessonIndex';
 import LessonProgressBar from '@/components/Lesson/LessonProgressBar';
-import { format, toLang, useTranslations, type TranslationKey } from '@/i18n';
+import { format, toLang, useTranslations } from '@/i18n';
 import type { LessonStep } from '@/lib/progress';
 
 interface Props {
@@ -17,33 +22,179 @@ const { lesson, steps } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const home = lang === 'ar' ? '/' : `/${lang}/`;
-const levelName = `${format(t('level.label'), { n: lesson.level })} · ${t(`level.${lesson.level}` as TranslationKey)}`;
 ---
 
 <BaseLayout title={`${format(t('lesson.kicker'), { id: lesson.id })} · ${lesson.title}`} lang={lang}>
-  <div class="lesson-bar sticky top-0 z-10 border-b">
-    <div class="mx-auto flex h-[52px] max-w-[980px] items-center gap-4 px-5 text-sm">
-      <a href={home} class="font-semibold text-ink no-underline">{t('site.name')}</a>
-      <span class="hidden text-sub sm:inline">{levelName}</span>
-      <span class="flex-1"></span>
-      <LessonProgressBar client:load lessonId={lesson.id} steps={steps} lang={lang} />
+  <header class="lesson-bar">
+    <LessonIndex client:load lessonId={lesson.id} steps={steps} home={home} lang={lang} />
+    <h1 class="lesson-title"><span class="text-sub">{lesson.id}</span> {lesson.title}</h1>
+    <LessonProgressBar client:load lessonId={lesson.id} steps={steps} lang={lang} />
+  </header>
+
+  <div class="lesson-shell" data-shell data-tab="text">
+    <div class="lesson-tabs" role="tablist" aria-label={t('lesson.tabsLabel')}>
+      <button type="button" role="tab" aria-selected="true" aria-controls="lesson-text" data-tab-button="text">
+        {t('lesson.tabText')}
+      </button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="lesson-workspace" data-tab-button="code">
+        {t('lesson.tabCode')}
+      </button>
     </div>
+
+    <main id="lesson-text" class="lesson-text">
+      <slot />
+      <footer class="py-7 text-[13px] text-sub">{format(t('lesson.footer'), { id: lesson.id })}</footer>
+    </main>
+
+    <div
+      class="lesson-splitter"
+      data-splitter
+      role="separator"
+      tabindex="0"
+      aria-orientation="vertical"
+      aria-label={t('lesson.splitter')}
+      aria-controls="lesson-workspace"
+      aria-valuemin="35"
+      aria-valuemax="65"
+      aria-valuenow="55"
+    >
+    </div>
+
+    <aside id="lesson-workspace" class="lesson-workspace">
+      <slot name="workspace" />
+    </aside>
   </div>
-
-  <main>
-    <slot />
-  </main>
-
-  <footer class="px-5 py-7 text-center text-[13px] text-sub">
-    {format(t('lesson.footer'), { id: lesson.id })}
-  </footer>
 </BaseLayout>
 
-<style>
-  .lesson-bar {
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    background: color-mix(in srgb, var(--bg) 72%, transparent);
-    border-color: color-mix(in srgb, var(--line) 60%, transparent);
+<script>
+  import { lessonState, type ToolName } from '@/lib/lesson-state';
+  import { progressStore } from '@/lib/progress';
+
+  const shell = document.querySelector<HTMLElement>('[data-shell]');
+  if (shell) {
+    const narrow = window.matchMedia('(max-width: 1023.98px)');
+    const rtl = document.documentElement.dir === 'rtl';
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'));
+    const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-tool-panel]'));
+    const tabButtons = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-tab-button]'));
+
+    // 1. Show the tool and the tab that lesson-state asks for.
+    let shownTool: ToolName | null = null;
+    let shownTab: 'text' | 'code' | null = null;
+    const scrollByTab = { text: 0, code: 0 };
+    const render = () => {
+      const { tool, tab } = lessonState.get();
+      if (tool !== shownTool) {
+        for (const panel of panels) {
+          const on = panel.dataset.toolPanel === tool;
+          panel.hidden = !on;
+          panel.classList.toggle('tool-in', on); // quiet fade (off with reduced motion)
+        }
+        shownTool = tool;
+      }
+      if (tab !== shownTab) {
+        if (shownTab) scrollByTab[shownTab] = window.scrollY;
+        shell.dataset.tab = tab;
+        for (const b of tabButtons) b.setAttribute('aria-selected', String(b.dataset.tabButton === tab));
+        // Each tab keeps its own scroll position on small screens.
+        if (shownTab && narrow.matches) window.scrollTo({ top: scrollByTab[tab], behavior: 'instant' });
+        shownTab = tab;
+      }
+    };
+    const firstTool = sections.find((s) => s.dataset.tool)?.dataset.tool as ToolName | undefined;
+    if (firstTool && !lessonState.get().tool) lessonState.set({ tool: firstTool });
+    lessonState.subscribe(render);
+    render();
+
+    for (const b of tabButtons) {
+      b.addEventListener('click', () => lessonState.set({ tab: b.dataset.tabButton as 'text' | 'code' }));
+    }
+
+    // 2. Scrollspy: the section under a line 30% down the screen picks the tool.
+    //    Sections without a tool keep the nearest tool above them.
+    let queued = false;
+    const spy = () => {
+      queued = false;
+      if (narrow.matches && lessonState.get().tab !== 'text') return;
+      const line = 44 + window.innerHeight * 0.3;
+      let index = 0;
+      sections.forEach((s, i) => {
+        if (s.getBoundingClientRect().top <= line) index = i;
+      });
+      for (let i = index; i >= 0; i--) {
+        const tool = sections[i].dataset.tool as ToolName | undefined;
+        if (!tool) continue;
+        if (tool !== lessonState.get().tool) lessonState.set({ tool });
+        break;
+      }
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!queued) requestAnimationFrame(spy);
+        queued = true;
+      },
+      { passive: true },
+    );
+    spy();
+
+    // 3. «السطر 3» links: show that section's tool and highlight the line.
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest<HTMLElement>('.line-link');
+      if (!link) return;
+      const section = link.closest<HTMLElement>('[data-section]');
+      const tool = (section?.dataset.tool as ToolName | undefined) ?? lessonState.get().tool;
+      lessonState.set({
+        tool,
+        highlight: { tool, lines: [Number(link.dataset.line)] },
+        ...(narrow.matches ? { tab: 'code' as const } : {}),
+      });
+    });
+
+    // 4. Splitter: drag or arrow keys; the workspace stays between 35% and 65%, saved in ProgressStore.
+    const splitter = shell.querySelector<HTMLElement>('[data-splitter]');
+    if (splitter) {
+      const clamp = (v: number) => Math.min(65, Math.max(35, Math.round(v)));
+      let width = 55;
+      const apply = (v: number) => {
+        width = clamp(v);
+        shell.style.setProperty('--ws', `${width}%`);
+        splitter.setAttribute('aria-valuenow', String(width));
+      };
+      const save = () => void progressStore.setPreference('split', String(width));
+      void progressStore.getPreference('split').then((saved) => {
+        const n = Number(saved);
+        if (saved !== null && Number.isFinite(n)) apply(n);
+      });
+
+      splitter.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        splitter.setPointerCapture(e.pointerId);
+        shell.classList.add('is-resizing');
+        const move = (ev: PointerEvent) => {
+          const r = shell.getBoundingClientRect();
+          const fromEnd = rtl ? ev.clientX - r.left : r.right - ev.clientX; // workspace is on the end side
+          apply((fromEnd / r.width) * 100);
+        };
+        const stop = () => {
+          splitter.removeEventListener('pointermove', move);
+          shell.classList.remove('is-resizing');
+          save();
+        };
+        splitter.addEventListener('pointermove', move);
+        splitter.addEventListener('pointerup', stop, { once: true });
+        splitter.addEventListener('pointercancel', stop, { once: true });
+      });
+
+      splitter.addEventListener('keydown', (e) => {
+        // Arrow keys move the splitter itself; the workspace grows on its own side.
+        const toLeft = rtl ? -2 : 2;
+        const delta = { ArrowLeft: toLeft, ArrowRight: -toLeft, Home: -100, End: 100 }[e.key];
+        if (delta === undefined) return;
+        e.preventDefault();
+        apply(width + delta);
+        save();
+      });
+    }
   }
-</style>
+</script>
