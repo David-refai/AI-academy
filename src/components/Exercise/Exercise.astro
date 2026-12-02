@@ -1,0 +1,35 @@
+---
+/**
+ * Usage in MDX:  <Exercise id="1-1" />
+ * Reads exercise.py (starter), solution.py, tests.py and exercise.<lang>.json
+ * from src/data/lessons/<id>/.
+ */
+import ExerciseIsland from './ExerciseIsland';
+import type { ExerciseText } from './types';
+import { toLang } from '@/i18n';
+import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ExerciseIsland
+  client:visible
+  exerciseId={id}
+  lessonId={toLessonId(id)}
+  starter={lessonCode(id, 'exercise.py')}
+  solution={lessonCode(id, 'solution.py').trimEnd()}
+  tests={lessonCode(id, 'tests.py')}
+  text={lessonJson<ExerciseText>(id, 'exercise', lang)}
+  lang={lang}
+/>
+
+<script>
+  // Start loading Python in the background as soon as the lesson opens.
+  import { schedulePythonPreload } from '@/lib/python';
+  schedulePythonPreload();
+</script>
