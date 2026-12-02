@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { EditorState } from '@codemirror/state';
+import { EditorState, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state';
 import {
+  Decoration,
   EditorView,
   drawSelection,
   highlightActiveLine,
@@ -26,7 +27,29 @@ interface Props {
   readOnly?: boolean;
   /** Accessible name, e.g. "Code editor" (comes from the translation files). */
   ariaLabel: string;
+  /** 1-based line numbers to highlight, e.g. [5] (used by Investigate). */
+  highlightLines?: number[];
 }
+
+// Highlighted lines: an effect sets them, a field turns them into line decorations.
+const setHighlight = StateEffect.define<number[]>();
+const highlightField = StateField.define({
+  create: () => Decoration.none,
+  update(decorations, tr) {
+    for (const effect of tr.effects) {
+      if (!effect.is(setHighlight)) continue;
+      const builder = new RangeSetBuilder<Decoration>();
+      for (const n of [...effect.value].sort((a, b) => a - b)) {
+        if (n < 1 || n > tr.state.doc.lines) continue;
+        const line = tr.state.doc.line(n);
+        builder.add(line.from, line.from, Decoration.line({ class: 'cm-hl-line' }));
+      }
+      return builder.finish();
+    }
+    return decorations.map(tr.changes);
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
 
 // 1. Colours come from the CSS tokens in global.css, so light/dark mode just works.
 const theme = EditorView.theme({
@@ -51,6 +74,10 @@ const theme = EditorView.theme({
     backgroundColor: 'color-mix(in srgb, var(--blue) 22%, transparent) !important',
   },
   '.cm-cursor': { borderLeftColor: 'var(--blue)', borderLeftWidth: '2px' },
+  '.cm-hl-line': {
+    backgroundColor: 'color-mix(in srgb, var(--blue) 16%, transparent)',
+    boxShadow: 'inset 3px 0 0 var(--blue)',
+  },
 });
 
 // 2. Same colours as the prototype: keywords blue, strings red, comments grey.
@@ -66,8 +93,9 @@ const highlight = HighlightStyle.define([
  * Python code editor (CodeMirror 6). Always LTR, even inside RTL pages.
  * Read-only mode is used for code examples and solutions.
  */
-export default function CodeEditor({ initialValue, onChange, readOnly = false, ariaLabel }: Props) {
+export default function CodeEditor({ initialValue, onChange, readOnly = false, ariaLabel, highlightLines }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
@@ -84,6 +112,7 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
           bracketMatching(),
           python(),
           theme,
+          highlightField,
           syntaxHighlighting(highlight),
           indentUnit.of('    '), // Python: 4 spaces
           EditorState.tabSize.of(4),
@@ -107,10 +136,21 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
       }),
     });
 
-    return () => view.destroy();
+    viewRef.current = view;
+    return () => {
+      view.destroy();
+      viewRef.current = null;
+    };
     // The editor is created once; a new initialValue means a new `key` from the parent.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Update highlighted lines without recreating the editor.
+  const highlightKey = (highlightLines ?? []).join(',');
+  useEffect(() => {
+    viewRef.current?.dispatch({ effects: setHighlight.of(highlightLines ?? []) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightKey]);
 
   return (
     <div
