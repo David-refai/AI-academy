@@ -1,0 +1,33 @@
+---
+/**
+ * PRIMM "Modify". Usage in MDX:  <Modify id="1-1" />
+ * Reads primm.py, modify-check.py and modify.<lang>.json from src/data/lessons/<id>/.
+ */
+import ModifyIsland from './ModifyIsland';
+import type { ModifyText } from './types';
+import { toLang } from '@/i18n';
+import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ModifyIsland
+  client:visible
+  draftId={`${id}-modify`}
+  lessonId={toLessonId(id)}
+  code={lessonCode(id, 'primm.py')}
+  check={lessonCode(id, 'modify-check.py')}
+  filename="primm.py"
+  text={lessonJson<ModifyText>(id, 'modify', lang)}
+  lang={lang}
+/>
+
+<script>
+  import { schedulePythonPreload } from '@/lib/python';
+  schedulePythonPreload();
+</script>
