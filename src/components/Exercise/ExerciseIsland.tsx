@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import CodeEditor from '@/components/CodeEditor/CodeEditor';
 import PythonStatusBadge from '@/components/CodeEditor/PythonStatusBadge';
 import RunOutput from '@/components/CodeEditor/RunOutput';
+import ParsonsIsland from '@/components/Parsons/ParsonsIsland';
 import { format, useTranslations, type Lang } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
+import { replaceFunction } from '@/lib/parsons';
 import { progressStore } from '@/lib/progress';
 import { runPython, type RunResult } from '@/lib/python';
+import { parseResults, visibleOutput } from '@/lib/python/results';
 import type { ExerciseText } from './types';
 
 interface Props {
@@ -15,53 +18,47 @@ interface Props {
   solution: string;
   tests: string;
   text: ExerciseText;
+  /** "Order the lines" help: the solution's function lines and a starting shuffle. */
+  parsons: { lines: string[]; order: number[] } | null;
   lang: Lang;
 }
 
 type Verdict =
   | { kind: 'error' }
+  | { kind: 'blank' }
   | { kind: 'passed' }
   | { kind: 'failed'; passed: number; total: number; failures: string[] };
 
-const RESULT_PREFIX = '__R__';
+/** Faded exercises mark the parts to write with this blank. */
+const BLANK = '____';
 const TRIES_BEFORE_SOLUTION = 2;
 
-/** Parse "__R__like:1,i:0" → { like: true, i: false } */
-function parseResults(output: string): Record<string, boolean> | null {
-  const line = output.split('\n').find((l) => l.startsWith(RESULT_PREFIX));
-  if (!line) return null;
-  return Object.fromEntries(
-    line
-      .slice(RESULT_PREFIX.length)
-      .split(',')
-      .map((pair) => pair.split(':'))
-      .map(([name, ok]) => [name, ok === '1']),
-  );
-}
-
-export default function ExerciseIsland({ exerciseId, lessonId, starter, solution, tests, text, lang }: Props) {
+/**
+ * PRIMM "Make". Help comes in order: Hint → Order the lines → Show solution (after 2 tries).
+ */
+export default function ExerciseIsland({ exerciseId, lessonId, starter, solution, tests, text, parsons, lang }: Props) {
   const t = useTranslations(lang);
   const [initialCode, setInitialCode] = useState<string | null>(null);
+  const [editorKey, setEditorKey] = useState(0);
   const [code, setCode] = useState('');
   const [result, setResult] = useState<RunResult | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [running, setRunning] = useState(false);
   const [tries, setTries] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [showParsons, setShowParsons] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const [alreadyDone, setAlreadyDone] = useState(false);
 
   // 1. Restore the learner's draft (through ProgressStore, never localStorage directly).
   useEffect(() => {
     let alive = true;
-    Promise.all([progressStore.getDraft(exerciseId), progressStore.getLesson(lessonId)]).then(
-      ([draft, progress]) => {
-        if (!alive) return;
-        setInitialCode(draft ?? starter);
-        setCode(draft ?? starter);
-        setAlreadyDone(progress.completedSteps.includes('exercise'));
-      },
-    );
+    Promise.all([progressStore.getDraft(exerciseId), progressStore.getLesson(lessonId)]).then(([draft, progress]) => {
+      if (!alive) return;
+      setInitialCode(draft ?? starter);
+      setCode(draft ?? starter);
+      setAlreadyDone(progress.completedSteps.includes('exercise'));
+    });
     return () => {
       alive = false;
     };
@@ -72,24 +69,36 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
     void progressStore.saveDraft(exerciseId, next);
   };
 
-  // 2. Run the learner's code with the tests appended, then read the "__R__" line.
-  const check = async () => {
+  const replaceCode = (next: string) => {
+    setInitialCode(next);
+    setEditorKey((k) => k + 1);
+    onChange(next);
+  };
+
+  // 2. «Run»: just run the code, no tests.
+  const run = async () => {
     setRunning(true);
-    const run = await runPython(`${code}\n\n${tests}`);
+    setResult(await runPython(code));
+    setRunning(false);
+  };
+
+  // 3. «Check»: run with the tests appended, then read the "__R__" line.
+  const check = async () => {
+    if (code.includes(BLANK)) {
+      setVerdict({ kind: 'blank' });
+      return;
+    }
+    setRunning(true);
+    const r = await runPython(`${code}\n\n${tests}`);
     setRunning(false);
     setTries((n) => n + 1);
+    setResult({ ...r, output: visibleOutput(r.output) });
 
-    const results = run.ok ? parseResults(run.output) : null;
-    const visibleOutput = run.output
-      .split('\n')
-      .filter((l) => !l.startsWith(RESULT_PREFIX))
-      .join('\n');
-    setResult({ ...run, output: visibleOutput });
-
-    if (run.timedOut) {
+    if (r.timedOut) {
       setVerdict(null); // the output panel already explains the timeout
       return;
     }
+    const results = r.ok ? parseResults(r.output) : null;
     if (!results) {
       setVerdict({ kind: 'error' });
       return;
@@ -114,18 +123,18 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
           <span dir="ltr">exercise.py</span>
           <span className="flex-1" />
           <PythonStatusBadge lang={lang} />
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)} aria-expanded={showHint}>
-            {t('exercise.hint')}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={running || initialCode === null}>
+            {t('code.run')}
           </button>
           <button type="button" className="btn btn-sm" onClick={check} disabled={running || initialCode === null}>
-            {running ? t('code.running') : t('exercise.check')}
+            {running ? t('code.running') : t('code.check')}
           </button>
         </div>
 
         {initialCode === null ? (
           <div className="min-h-[320px] bg-code" />
         ) : (
-          <CodeEditor initialValue={initialCode} onChange={onChange} ariaLabel={t('code.editorLabel')} />
+          <CodeEditor key={editorKey} initialValue={initialCode} onChange={onChange} ariaLabel={t('code.editorLabel')} />
         )}
 
         <RunOutput result={result} lang={lang} />
@@ -138,10 +147,10 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
                 {text.successNote && renderInline(text.successNote)}
               </>
             )}
+            {verdict.kind === 'blank' && <span className="text-error">{renderInline(t('exercise.blankLeft'))}</span>}
             {verdict.kind === 'error' && (
               <>
-                <span className="font-semibold text-error">{t('exercise.codeError')}</span>{' '}
-                {t('exercise.codeErrorHelp')}
+                <span className="font-semibold text-error">{t('exercise.codeError')}</span> {t('exercise.codeErrorHelp')}
               </>
             )}
             {verdict.kind === 'failed' && (
@@ -156,21 +165,29 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
                 </ul>
               </>
             )}
-
-            {canShowSolution && verdict.kind !== 'passed' && (
-              <div className="mt-4">
-                {!showSolution ? (
-                  <button type="button" className="btn btn-ghost" onClick={() => setShowSolution(true)}>
-                    {t('exercise.showSolution')}
-                  </button>
-                ) : (
-                  <div className="overflow-hidden rounded-[14px]">
-                    <CodeEditor initialValue={solution} readOnly ariaLabel={t('exercise.solutionLabel')} />
-                  </div>
-                )}
-              </div>
-            )}
           </div>
+        )}
+      </div>
+
+      {/* 4. Help, in order of how much it gives away */}
+      <div className="mt-3.5 flex flex-wrap gap-2.5">
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)} aria-expanded={showHint}>
+          {t('exercise.hint')}
+        </button>
+        {parsons && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setShowParsons((v) => !v)}
+            aria-expanded={showParsons}
+          >
+            {t('parsons.open')}
+          </button>
+        )}
+        {canShowSolution && (
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSolution(true)} disabled={showSolution}>
+            {t('exercise.showSolution')}
+          </button>
         )}
       </div>
 
@@ -179,6 +196,26 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
           {t('exercise.hintPrefix')} {renderInline(text.hint)}
         </div>
       )}
+
+      {showParsons && parsons && (
+        <ParsonsIsland
+          lines={parsons.lines}
+          initialOrder={parsons.order}
+          lang={lang}
+          onUse={(lines) => {
+            replaceCode(replaceFunction(code, lines));
+            setShowParsons(false);
+          }}
+        />
+      )}
+
+      {showSolution && canShowSolution && (
+        <div className="code-card">
+          <div className="code-head">{t('exercise.solutionLabel')}</div>
+          <CodeEditor initialValue={solution} readOnly ariaLabel={t('exercise.solutionLabel')} />
+        </div>
+      )}
+
       <p className="mt-3.5 text-sm text-sub">{t('python.note')}</p>
     </>
   );
