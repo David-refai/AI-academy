@@ -69,3 +69,45 @@
   *, *::before, *::after { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Shared building blocks (match docs/prototype/lesson-1-1.html) */
+@layer components {
+  .btn {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 980px;
+    border: 0;
+    cursor: pointer;
+    background: var(--blue);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.2s, transform 0.1s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: default; filter: none; transform: none; }
+  .btn-ghost { background: var(--alt); color: var(--blue); }
+  .band-alt .btn-ghost { background: var(--card); }
+  .btn-sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
+
+  .card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); }
+
+  .code-card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; margin-top: 22px; }
+  .code-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--sub); flex-wrap: wrap; }
+  .code-out { direction: ltr; text-align: left; font: 14px/1.6 var(--font-mono); padding: 14px 22px; border-top: 1px solid var(--line); white-space: pre-wrap; margin: 0; }
+  .code-out.is-error { color: var(--red); }
+  .code-panel { padding: 14px 22px; border-top: 1px solid var(--line); font-size: 16px; }
+
+  .note { border-radius: 18px; background: var(--alt); padding: 18px 22px; margin: 22px 0; font-size: 16px; }
+  .band-alt .note { background: var(--card); }
+
+  .chip { background: var(--alt); border-radius: 980px; padding: 6px 14px; font-size: 14px; color: var(--sub); }
+
+  :not(pre) > code { font-size: 0.9em; background: var(--alt); padding: 1px 6px; border-radius: 6px; }
+  .band-alt :not(pre) > code { background: var(--card); }
+}

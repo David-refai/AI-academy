@@ -1,0 +1,26 @@
+---
+/**
+ * Usage in MDX:  <CodeExample id="1-1" file="example.py" />
+ * Reads src/data/lessons/<id>/<file>.
+ */
+import CodeExampleIsland from './CodeExampleIsland';
+import { toLang } from '@/i18n';
+import { lessonCode } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  file: string;
+}
+
+const { id, file } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const code = lessonCode(id, file).trimEnd();
+---
+
+<CodeExampleIsland client:visible code={code} filename={file} lang={lang} />
+
+<script>
+  // Start loading Python in the background as soon as the lesson opens.
+  import { schedulePythonPreload } from '@/lib/python';
+  schedulePythonPreload();
+</script>

@@ -24,3 +24,10 @@ export const toLang = (value: string | undefined): Lang =>
 export function useTranslations(lang: Lang) {
   return (key: TranslationKey): string => dictionaries[lang][key] ?? ar[key];
 }
+
+/** Fill {placeholders} in a translated string: format("{done} of {total}", { done: 1, total: 3 }). */
+export function format(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in values ? String(values[name]) : match,
+  );
+}
