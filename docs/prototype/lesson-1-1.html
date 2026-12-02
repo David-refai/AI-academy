@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدرس 1.1 · ما هو LLM؟</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident, Apple product-page clarity; one idea per screen.
+   IDEA: a keynote slide that explains the mechanism, then hands you the controls.
+   PICTURE: a sentence being written live, with candidate next words floating above it.
+   COLOUR and TYPE: white / #f5f5f7 fields, ink #1d1d1f, one blue #0071e3; SF Arabic or IBM Plex Sans Arabic.
+   LAYOUT: centered column, large rounded cards, frosted sticky bar with lesson progress. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--alt:light-dark(#f5f5f7,#101012);--card:light-dark(#ffffff,#1c1c1e);
+--ink:light-dark(#1d1d1f,#f5f5f7);--sub:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#38383a);
+--blue:light-dark(#0071e3,#2997ff);--green:light-dark(#1d8a3a,#30d158);--red:light-dark(#d70015,#ff453a);
+--code:light-dark(#f5f5f7,#161618);--shadow:0 2px 6px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"SF Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.bar-in{max-width:980px;margin:auto;height:52px;display:flex;align-items:center;gap:16px;padding:0 20px;font-size:14px}
+.bar b{font-weight:600}.bar .sp{flex:1}
+.prog{width:120px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .6s}
+.band{padding:clamp(48px,7vw,96px) max(5vw,20px)}.alt{background:var(--alt)}
+.w{max-width:760px;margin:auto}.wide{max-width:980px;margin:auto}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.1;font-weight:700;margin:8px 0 16px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.15;font-weight:700;margin:0 0 12px;text-wrap:balance}
+h3{font-size:20px;margin:28px 0 6px;font-weight:600}
+.kick{color:var(--blue);font-weight:600;font-size:17px}
+.lead{font-size:clamp(19px,2.2vw,22px);color:var(--sub);line-height:1.55;margin:0}
+p{margin:0 0 14px}.muted{color:var(--sub)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.chip{background:var(--alt);border-radius:980px;padding:6px 14px;font-size:14px;color:var(--sub)}
+/* hero picture */
+.hero-pic{margin:44px auto 0;max-width:820px;background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:clamp(28px,5vw,56px) clamp(20px,4vw,48px);text-align:center}
+.cands{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.cand{border-radius:14px;padding:10px 16px;background:var(--alt);font-size:17px;opacity:.55;transition:all .5s}
+.cand small{display:block;font-size:13px;color:var(--sub)}
+.cand.top{opacity:1;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600;transform:translateY(-4px)}
+.sent{font-size:clamp(26px,4.5vw,42px);font-weight:600;line-height:1.3}
+.sent .new{color:var(--blue)}
+.caret{display:inline-block;width:3px;height:1em;background:var(--blue);vertical-align:-.12em;margin-inline-start:4px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* cards */
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:28px}
+.goal{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);font-size:16px}
+.goal b{display:block;font-size:28px;color:var(--blue);line-height:1;margin-bottom:10px}
+.note{border-radius:18px;background:var(--alt);padding:18px 22px;margin:22px 0;font-size:16px}
+.alt .note{background:var(--card)}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:22px 0}
+.steps4 div{background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);font-size:15px}
+.steps4 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;font-weight:600;margin-bottom:8px}
+/* simulation */
+.sim{background:var(--card);border-radius:28px;box-shadow:var(--shadow);padding:clamp(22px,4vw,44px);margin-top:28px}
+.ctx{font-size:clamp(22px,3.4vw,32px);font-weight:600;min-height:1.6em;line-height:1.4}
+.ctx .new{color:var(--blue)}
+.phase{margin:14px 0 22px;font-size:16px;color:var(--sub);min-height:3.4em}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:12px;align-items:center;font-size:17px;transition:opacity .4s}
+.row .tr{height:34px;border-radius:10px;background:var(--alt);overflow:hidden}
+.row .fl{height:100%;width:0;border-radius:10px;background:color-mix(in srgb,var(--blue) 30%,transparent);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.row.pick .fl{background:var(--blue)}.row.pick{font-weight:600;color:var(--blue)}
+.row.dim{opacity:.35}.row .pc{text-align:left;font-variant-numeric:tabular-nums;color:var(--sub)}
+.rows.hide .row{opacity:0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px;align-items:center}
+.dots{display:flex;gap:6px;margin-inline-start:auto}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--blue)}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 22px;border-radius:980px;border:0;cursor:pointer;background:var(--blue);color:#fff;font-weight:500;transition:filter .2s,transform .1s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.ghost{background:var(--alt);color:var(--blue)}.alt button.ghost{background:var(--card)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+/* code */
+.code{background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-top:22px}
+.code-h{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.code-h .sp{flex:1}.code-h button{min-height:36px;padding:0 16px;font-size:14px}
+pre,textarea{margin:0;direction:ltr;text-align:left;font:14.5px/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;tab-size:4}
+pre{padding:18px 22px;overflow-x:auto;background:var(--code)}
+textarea{width:100%;min-height:320px;border:0;padding:18px 22px;background:var(--code);color:var(--ink);resize:vertical;font-size:16px}
+.out{direction:ltr;text-align:left;font:14px/1.6 ui-monospace,"SF Mono",Menlo,monospace;padding:14px 22px;border-top:1px solid var(--line);white-space:pre-wrap;display:none}
+.out.show{display:block}.out.err{color:var(--red)}
+.res{padding:14px 22px;border-top:1px solid var(--line);font-size:16px;display:none}.res.show{display:block}
+.res .ok{color:var(--green);font-weight:600}.res .bad{color:var(--red);font-weight:600}
+.k{color:var(--blue)}.s{color:light-dark(#c41a16,#ff8170)}.c{color:var(--sub)}
+ol.explain{padding-inline-start:22px}ol.explain li{margin-bottom:8px}
+code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.9em;background:var(--alt);padding:1px 6px;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.alt code{background:var(--card)}
+/* quiz */
+.q{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:24px;margin-top:16px}
+.q h4{margin:0 0 14px;font-size:18px;font-weight:600}
+.opt{display:block;width:100%;text-align:start;background:var(--alt);color:var(--ink);border-radius:14px;margin-top:8px;padding:12px 16px;font-weight:400;min-height:48px}
+.opt.right{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:600}
+.opt.wrong{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.why{font-size:15px;color:var(--sub);margin-top:10px;display:none}.why.show{display:block}
+.score{font-size:22px;font-weight:600;margin-top:22px;min-height:1.5em}
+.sum{display:grid;gap:12px;margin:22px 0}.sum div{background:var(--card);border-radius:18px;padding:18px 22px;box-shadow:var(--shadow)}
+.next{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card);border-radius:22px;padding:22px 26px;box-shadow:var(--shadow);margin-top:28px}
+.foot{text-align:center;font-size:13px;color:var(--sub);padding:28px 20px}
+@media(max-width:600px){.row{grid-template-columns:5.5em minmax(0,1fr) 3em;font-size:15px}.prog{width:70px}.bar .hide-s{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <b>أكاديمية AI</b><span class="muted hide-s">المستوى 1 · فهم النماذج اللغوية</span><span class="sp"></span>
+  <span class="muted" id="progT">0 من 3</span><div class="prog"><i id="progB"></i></div>
+</div></div>
+
+<header class="band">
+  <div class="wide" style="text-align:center">
+    <div class="kick">الدرس 1.1</div>
+    <h1>ما هو LLM؟</h1>
+    <p class="lead">كل نموذج لغوي، مهما بدا ذكيًا، يفعل شيئًا واحدًا: يتوقّع الكلمة التالية.</p>
+    <div class="meta" style="justify-content:center"><span class="chip">20 دقيقة</span><span class="chip">بدون متطلبات</span><span class="chip">تمرين Python حقيقي</span></div>
+    <div class="hero-pic" aria-label="جملة تُكتب كلمة بعد كلمة">
+      <div class="cands" id="heroC"></div>
+      <div class="sent"><span id="heroS">أحب أن أشرب</span><span class="caret"></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="band alt"><div class="w">
+  <h2>ماذا ستتعلم؟</h2>
+  <div class="goals">
+    <div class="goal"><b>١</b>ستستطيع أن تشرح ما يفعله النموذج اللغوي في كل خطوة.</div>
+    <div class="goal"><b>٢</b>ستستطيع أن تصف كيف تُكتب إجابة طويلة كلمةً بعد كلمة.</div>
+    <div class="goal"><b>٣</b>ستبني بـ Python متوقّعًا صغيرًا للكلمة التالية.</div>
+  </div>
+  <h3>لماذا يهمك هذا؟</h3>
+  <p>كل Agent ستبنيه لاحقًا يقف على هذه الفكرة. حين تفهم أن النموذج <b>يتوقّع</b> ولا <b>يعرف</b>، ستفهم لماذا يخطئ أحيانًا بثقة، ولماذا تؤثر طريقة كتابة التعليمات على النتيجة، ولماذا نحتاج أدوات وفحوصات حوله.</p>
+</div></section>
+
+<section class="band"><div class="w">
+  <h2>الفكرة ببساطة</h2>
+  <p>تذكّر لوحة المفاتيح في هاتفك: تكتب «صباح» فتقترح عليك «الخير». هي تعلّمت من كلامك ما الكلمة التي تأتي عادةً بعد «صباح».</p>
+  <p>النموذج اللغوي الكبير (<b>LLM</b> — Large Language Model) يفعل الشيء نفسه، لكن على نطاق هائل: تعلّم من كميات ضخمة من النصوص، فصار يعطي لكل كلمة ممكنة <b>احتمالًا</b> أن تكون التالية.</p>
+  <div class="steps4">
+    <div><span>1</span><br>يقرأ النص حتى الآن (السياق)</div>
+    <div><span>2</span><br>يحسب احتمال كل كلمة ممكنة</div>
+    <div><span>3</span><br>يختار كلمة</div>
+    <div><span>4</span><br>يضيفها للنص ويعيد من الخطوة 1</div>
+  </div>
+  <p>هذه الحلقة تتكرر حتى تكتمل الإجابة. لا يوجد «ملف إجابات» داخل النموذج: كل جملة يكتبها تُبنى في لحظتها، كلمة بعد كلمة.</p>
+  <div class="note"><b>ملاحظة دقيقة:</b> النموذج لا يعمل بالكلمات بالضبط، بل بقطع أصغر اسمها <b>Tokens</b>. نقول «كلمة» هنا للتبسيط، وفي الدرس 1.2 نرى الـ Tokens كما هي.</div>
+</div></section>
+
+<section class="band alt" id="sim"><div class="w">
+  <h2>شاهدها تحدث</h2>
+  <p class="muted">اضغط «التالي» وتابع النموذج وهو يكمل الجملة. الأرقام هنا للتوضيح.</p>
+  <div class="sim">
+    <div class="ctx" id="ctx"></div>
+    <div class="phase" id="phase"></div>
+    <div class="rows hide" id="rows"></div>
+    <div class="ctrl">
+      <button class="ghost" id="prev">السابق</button>
+      <button id="nextB">التالي</button>
+      <button class="ghost" id="reset">من البداية</button>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="w">
+  <h2>مثال كود: نموذج صغير جدًا</h2>
+  <p>لن نبني LLM حقيقيًا، لكن نستطيع بناء أبسط نسخة من فكرته: نعدّ في نص قصير كم مرة جاءت كل كلمة بعد كلمة أخرى، ثم نحوّل العدد إلى احتمال.</p>
+  <div class="code">
+    <div class="code-h"><span>example.py</span><span class="sp"></span><button class="ghost" id="copyEx">نسخ</button><button id="runEx">شغّل</button></div>
+    <pre id="exCode"></pre>
+    <div class="out" id="exOut"></div>
+  </div>
+  <ol class="explain" style="margin-top:22px">
+    <li><code>words[1:]</code> نفس الكلمات مُزاحة خطوة، و <code>zip</code> يعطينا كل كلمة مع الكلمة التي بعدها.</li>
+    <li><code>counts</code> قاموس داخل قاموس: لكل كلمة، كم مرة جاءت كل كلمة بعدها.</li>
+    <li>نقسم كل عدد على المجموع فنحصل على الاحتمال، تمامًا مثل الأعمدة في المحاكاة.</li>
+  </ol>
+</div></section>
+
+<section class="band alt" id="ex"><div class="w">
+  <h2>تمرين</h2>
+  <p><b>المطلوب:</b> أكمل الدالة <code>predict_next</code> لتُرجع الكلمة الأكثر تكرارًا بعد الكلمة المعطاة، و <code>None</code> إذا لم تظهر الكلمة في النص أبدًا.</p>
+  <div class="code">
+    <div class="code-h"><span>exercise.py</span><span class="sp"></span><button class="ghost" id="hintB">تلميح</button><button id="checkB">تحقّق</button></div>
+    <textarea id="ed" spellcheck="false" aria-label="محرر الكود"></textarea>
+    <div class="out" id="edOut"></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="note" id="hint" hidden>تلميح: <code>max(options, key=options.get)</code> تُرجع المفتاح صاحب أكبر قيمة في القاموس <code>options</code>. وتأكد أولًا أن الكلمة موجودة في <code>counts</code>.</div>
+  <p class="muted" style="font-size:14px;margin-top:14px">يعمل Python حقيقي داخل متصفحك. أول تشغيل يحمّل Python (بضع ثوانٍ، مرة واحدة فقط).</p>
+</div></section>
+
+<section class="band" id="quiz"><div class="w">
+  <h2>اختبار قصير</h2>
+  <div id="qs"></div>
+  <div class="score" id="score"></div>
+</div></section>
+
+<section class="band alt"><div class="w">
+  <h2>جرّبها حقيقيًا</h2>
+  <p>اختياري. على خادمك المنزلي، شغّل نموذجًا محليًا حقيقيًا عبر Ollama:</p>
+  <div class="code"><div class="code-h"><span>Terminal</span></div>
+<pre>ollama pull qwen3.5:4b
+ollama run qwen3.5:4b "أكمل الجملة: أحب أن أشرب"</pre></div>
+  <h3>ماذا تلاحظ؟</h3>
+  <p>الإجابة تظهر <b>كلمةً بعد كلمة</b>، وليس دفعة واحدة. هذه هي الحلقة التي رأيتها في المحاكاة، تحدث أمامك فعلًا.</p>
+  <div class="note"><b>صراحة:</b> الخادم يعمل بالمعالج فقط (بدون كرت شاشة منفصل)، فالكتابة ستكون بطيئة نسبيًا. هذا جيد هنا: البطء يجعل الحلقة أوضح. <b>التكلفة:</b> مجانية بالكامل.</div>
+</div></section>
+
+<section class="band"><div class="w">
+  <h2>الخلاصة</h2>
+  <div class="sum">
+    <div>الـ LLM يتوقّع الكلمة التالية بإعطاء احتمال لكل كلمة ممكنة.</div>
+    <div>الإجابة الطويلة حلقة: توقّع، اختر، أضف، كرّر.</div>
+    <div>النموذج يولّد ما هو <b>محتمل</b>، وليس بالضرورة ما هو <b>صحيح</b>.</div>
+  </div>
+  <div class="next"><div><div class="muted" style="font-size:14px">الدرس التالي</div><b style="font-size:20px">1.2 · الـ Tokens ونافذة السياق</b></div><button id="doneB">أنهيت الدرس</button></div>
+</div></section>
+<div class="foot">نموذج أولي للتصميم · الدرس 1.1 من منهاج AI Agent Engineering</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* progress (stand-in for ProgressStore) */
+const KEY='lesson-1.1';let st={sim:false,ex:false,quiz:false};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  const n=['sim','ex','quiz'].filter(k=>st[k]).length;$('progT').textContent=n+' من 3';$('progB').style.width=(n/3*100)+'%';
+  $('doneB').textContent=n===3?'أحسنت، الدرس مكتمل ✓':'أنهيت الدرس'};
+save();
+
+/* hero loop */
+const hero=[['أحب أن أشرب',[['القهوة','55%'],['الشاي','28%'],['الماء','12%']]],['أحب أن أشرب القهوة',[['في','46%'],['مع','31%'],['كل','15%']]],['أحب أن أشرب القهوة في',[['الصباح','62%'],['المساء','21%'],['البيت','11%']]]];
+let hi=0;const heroTick=()=>{const[s,c]=hero[hi];$('heroS').textContent=s;
+  $('heroC').innerHTML=c.map((x,i)=>`<div class="cand">${esc(x[0])}<small>${x[1]}</small></div>`).join('');
+  setTimeout(()=>{const f=$('heroC').firstElementChild;if(f)f.classList.add('top')},900);hi=(hi+1)%hero.length};
+heroTick();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(heroTick,2600);
+
+/* simulation */
+const S=[
+ {ctx:'أحب أن أشرب',c:[['القهوة',55],['الشاي',28],['الماء',12],['الحليب',5]]},
+ {ctx:'أحب أن أشرب القهوة',c:[['في',46],['مع',31],['كل',15],['لأنها',8]]},
+ {ctx:'أحب أن أشرب القهوة في',c:[['الصباح',62],['المساء',21],['البيت',11],['العمل',6]]},
+ {ctx:'أحب أن أشرب القهوة في الصباح',c:[['.',70],['الباكر',18],['مع',8],['قبل',4]]}];
+const PH=['<b>الخطوة 1:</b> النموذج يقرأ النص حتى الآن.','<b>الخطوة 2:</b> يحسب احتمال كل كلمة ممكنة بعده.','<b>الخطوة 3:</b> يختار الكلمة الأعلى احتمالًا ويضيفها إلى النص.'];
+let si=0,sp=0;
+const drawSim=()=>{const s=S[si];
+  const added=sp===2?` <span class="new">${esc(s.c[0][0])}</span>`:'';
+  $('ctx').innerHTML=esc(s.ctx)+added;
+  $('phase').innerHTML=si===S.length-1&&sp===2?'<b>انتهت الجملة.</b> النموذج اختار النقطة، فتوقفت الحلقة. هكذا تُكتب كل إجابة.':PH[sp];
+  $('rows').innerHTML=s.c.map((x,i)=>`<div class="row ${sp===2?(i?'dim':'pick'):''}"><span>${esc(x[0]==='.'?'. (نهاية)':x[0])}</span><div class="tr"><div class="fl" data-w="${x[1]}"></div></div><span class="pc">${x[1]}%</span></div>`).join('');
+  $('rows').classList.toggle('hide',sp===0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(sp>0)for(const f of document.querySelectorAll('.fl'))f.style.width=f.dataset.w+'%'}));
+  $('dots').innerHTML=S.map((_,i)=>`<i class="${i<=si?'on':''}"></i>`).join('');
+  $('prev').disabled=si===0&&sp===0;const end=si===S.length-1&&sp===2;$('nextB').disabled=end;
+  if(end&&!st.sim){st.sim=true;save()}};
+$('nextB').onclick=()=>{if(sp<2)sp++;else if(si<S.length-1){si++;sp=0}drawSim()};
+$('prev').onclick=()=>{if(sp>0)sp--;else if(si>0){si--;sp=2}drawSim()};
+$('reset').onclick=()=>{si=0;sp=0;drawSim()};
+drawSim();
+
+/* code */
+const EX=`# 1. Our tiny "training data": a short text
+corpus = "i like coffee . i like tea . i like coffee"
+
+# 2. Split the text into a list of words
+#    ["i", "like", "coffee", ".", "i", ...]
+words = corpus.split()
+
+# 3. Count which word comes after which
+#    counts["like"] will become {"coffee": 2, "tea": 1}
+counts = {}
+for current, nxt in zip(words, words[1:]):   # pairs: (i, like), (like, coffee), ...
+    counts.setdefault(current, {})           # create an empty dict for a new word
+    counts[current][nxt] = counts[current].get(nxt, 0) + 1   # add 1 to this pair
+
+# 4. Turn the counts after "like" into probabilities
+options = counts["like"]           # {"coffee": 2, "tea": 1}
+total = sum(options.values())      # 2 + 1 = 3
+for word, n in options.items():
+    # n / total = probability, :.0% prints it as a percentage
+    print(f"like -> {word}: {n / total:.0%}")`;
+const hl=t=>esc(t).replace(/(#.*)/g,'<span class="c">$1</span>').replace(/(&quot;[^&]*?&quot;)/g,'<span class="s">$1</span>').replace(/\b(for|in|def|return|if|not|None|print)\b/g,'<span class="k">$1</span>');
+$('exCode').innerHTML=hl(EX);
+const START=`# Training text (already done for you)
+corpus = "i like coffee . i like tea . we like coffee . coffee is hot"
+words = corpus.split()
+
+# Count which word comes after which (same as the example)
+counts = {}
+for current, nxt in zip(words, words[1:]):
+    counts.setdefault(current, {})
+    counts[current][nxt] = counts[current].get(nxt, 0) + 1
+
+# counts["like"] is now {"coffee": 2, "tea": 1}
+
+def predict_next(counts, word):
+    # TODO 1: if the word was never seen (not in counts), return None
+    # TODO 2: get the dict of next words for this word
+    # TODO 3: return the next word with the highest count
+    pass
+
+# Try it: this should print "coffee"
+print(predict_next(counts, "like"))
+`;
+let draft=null;try{draft=localStorage.getItem(KEY+'-code-v2')}catch(e){}
+const ed=$('ed');ed.value=draft||START;
+ed.addEventListener('input',()=>{try{localStorage.setItem(KEY+'-code-v2',ed.value)}catch(e){}});
+ed.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const a=ed.selectionStart;ed.setRangeText('    ',a,ed.selectionEnd,'end')}});
+
+let py=null;
+const loadPy=async(out)=>{if(py)return py;out.className='out show';out.textContent='جارٍ تحميل Python في متصفحك… (مرة واحدة فقط)';
+  if(!window.loadPyodide)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل Python. تحقق من الاتصال.'));document.head.appendChild(s)});
+  py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});return py};
+const run=async(code,out)=>{let buf='';try{const p=await loadPy(out);p.setStdout({batched:s=>buf+=s+'\n'});p.setStderr({batched:s=>buf+=s+'\n'});
+  await p.runPythonAsync(code);out.className='out show';out.textContent=buf||'(لا يوجد ناتج)';return{ok:true,buf}}
+  catch(e){out.className='out show err';out.textContent=(buf?buf+'\n':'')+String(e.message||e).split('\n').filter(Boolean).slice(-3).join('\n');return{ok:false}}};
+$('runEx').onclick=()=>run(EX,$('exOut'));
+$('copyEx').onclick=async e=>{try{await navigator.clipboard.writeText(EX);e.target.textContent='نُسخ ✓'}catch(_){e.target.textContent='انسخ يدويًا'}setTimeout(()=>e.target.textContent='نسخ',1600)};
+$('hintB').onclick=()=>{$('hint').hidden=!$('hint').hidden};
+
+let tries=0;
+const SOL=`def predict_next(counts, word):
+    # 1. Unknown word: nothing to predict
+    if word not in counts:
+        return None
+    # 2. The next words and their counts, e.g. {"coffee": 2, "tea": 1}
+    options = counts[word]
+    # 3. max(..., key=options.get) picks the key with the biggest value
+    return max(options, key=options.get)`;
+const TESTS=`
+_r = []
+_r.append(("like", predict_next(counts, "like") == "coffee"))
+_r.append(("i", predict_next(counts, "i") == "like"))
+_r.append(("hot", predict_next(counts, "hot") is None))
+_r.append(("banana", predict_next(counts, "banana") is None))
+print("__R__" + ",".join(n + ":" + ("1" if ok else "0") for n, ok in _r))`;
+const MSG={like:'بعد <code>like</code> يجب أن تكون <code>coffee</code> (جاءت مرتين).',i:'بعد <code>i</code> يجب أن تكون <code>like</code>.',hot:'<code>hot</code> آخر كلمة، لا شيء بعدها: يجب أن تُرجع <code>None</code>.',banana:'كلمة غير موجودة إطلاقًا: يجب أن تُرجع <code>None</code> بدون خطأ.'};
+$('checkB').onclick=async()=>{const r=await run(ed.value+'\n'+TESTS,$('edOut'));const res=$('res');res.className='res show';tries++;
+  const line=r.ok&&(r.buf.split('\n').find(l=>l.startsWith('__R__'))||'');
+  if(r.ok){$('edOut').textContent=r.buf.split('\n').filter(l=>!l.startsWith('__R__')).join('\n').trim()||'(لا يوجد ناتج)'}
+  if(!line){res.innerHTML='<span class="bad">الكود فيه خطأ.</span> اقرأ رسالة الخطأ أعلاه وحاول مرة أخرى.'}
+  else{const fails=line.slice(5).split(',').filter(x=>x.endsWith(':0')).map(x=>x.split(':')[0]);
+    if(!fails.length){res.innerHTML='<span class="ok">ممتاز، كل الاختبارات نجحت ✓</span> بنيت للتو أبسط «نموذج لغوي» ممكن.';if(!st.ex){st.ex=true;save()}return}
+    res.innerHTML=`<span class="bad">${4-fails.length} من 4 اختبارات نجحت.</span><br>${fails.map(f=>'• '+MSG[f]).join('<br>')}`}
+  if(tries>=2&&!st.ex)res.innerHTML+=`<br><br><button class="ghost" id="solB">اعرض الحل</button><pre id="sol" hidden style="margin-top:12px;border-radius:14px">${esc(SOL)}</pre>`,$('solB').onclick=()=>{$('sol').hidden=false}};
+
+/* quiz */
+const Q=[
+ {q:'ماذا يفعل الـ LLM في كل خطوة؟',o:[['يبحث عن الإجابة في قاعدة بيانات','لا يوجد «جدول إجابات» داخل النموذج؛ كل كلمة تُولَّد لحظتها.'],['يتوقّع الكلمة التالية الأكثر ملاءمة',''],['يفهم السؤال كما يفهمه الإنسان ثم يفكر','يبدو كذلك من الخارج، لكن الآلية الفعلية هي توقّع الكلمة التالية.'],['ينسخ جملة كاملة حفظها أثناء التدريب','النموذج يبني الجملة كلمةً كلمة، ولا يسترجع جملًا جاهزة.']],a:1,w:'هذه هي الآلية الأساسية لكل نموذج لغوي.'},
+ {q:'كيف يكتب النموذج إجابة من 200 كلمة؟',o:[['يكتبها دفعة واحدة','لو كان كذلك لظهرت الإجابة كاملة فجأة، لكنها تظهر تدريجيًا.'],['يكتب النهاية أولًا ثم البداية','الكتابة دائمًا من البداية للأمام.'],['كلمة بعد كلمة، وكل كلمة جديدة تصبح جزءًا من السياق',''],['يختار 200 كلمة عشوائية ثم يرتبها','الاختيار مبني على الاحتمالات والسياق، وليس عشوائيًا.']],a:2,w:'هذه هي الحلقة: توقّع، اختر، أضف، كرّر.'},
+ {q:'لماذا قد يقول النموذج معلومة خاطئة بثقة؟',o:[['لأنه يكذب عمدًا','النموذج لا «يقصد» شيئًا؛ هو يولّد نصًا محتملًا.'],['لأنه يولّد ما يبدو محتملًا لغويًا، لا ما تحقّق من صحته',''],['لأن الإنترنت كان مقطوعًا','النموذج لا يبحث في الإنترنت أثناء التوقّع (إلا إذا أعطيناه أداة لذلك، وهذا في المستوى 2).'],['هذا لا يحدث أبدًا','يحدث، ولهذا نحتاج أدوات وفحوصات حول النموذج.']],a:1,w:'الجملة الخاطئة قد تكون «محتملة» لغويًا جدًا. لهذا نتحقق ولا نثق تلقائيًا.'},
+ {q:'في مثال الكود، ماذا يحتوي counts["like"]؟',o:[['عدد مرات ظهور like في النص','هذا عدد آخر؛ القاموس هنا عن الكلمات التي تأتي بعد like.'],['الكلمات التي جاءت بعد like، وكم مرة جاءت كل منها',''],['احتمال ظهور like','الاحتمال نحسبه لاحقًا بالقسمة على المجموع.'],['آخر كلمة في النص','لا علاقة لهذا بآخر كلمة.']],a:1,w:'مثلًا {"coffee": 2, "tea": 1}، ومنه نحسب الاحتمالات.'}];
+const ans={};
+$('qs').innerHTML=Q.map((x,i)=>`<div class="q"><h4>${i+1}. ${esc(x.q)}</h4>${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o[0])}</button>`).join('')}<div class="why" id="why${i}"></div></div>`).join('');
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;if(i in ans)return;
+  const x=Q[i];ans[i]=j===x.a;b.classList.add(j===x.a?'right':'wrong');
+  if(j!==x.a)document.querySelector(`.opt[data-q="${i}"][data-o="${x.a}"]`).classList.add('right');
+  const w=$('why'+i);w.className='why show';w.textContent=j===x.a?'صحيح. '+x.w:x.o[j][1]+' '+x.w;
+  const n=Object.keys(ans).length;if(n===Q.length){const c=Object.values(ans).filter(Boolean).length;
+    $('score').textContent=c===Q.length?`${c} من ${Q.length}. ممتاز!`:`${c} من ${Q.length}. راجع الشرح تحت الأسئلة التي أخطأت فيها.`;if(!st.quiz){st.quiz=true;save()}}});
+$('doneB').onclick=()=>{const miss=['sim','ex','quiz'].filter(k=>!st[k]);if(!miss.length)return;
+  document.getElementById({sim:'sim',ex:'ex',quiz:'quiz'}[miss[0]]).scrollIntoView()};
+}
+</script>
+</body>
+</html>
