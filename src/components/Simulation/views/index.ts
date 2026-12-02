@@ -1,5 +1,4 @@
-import type { PreviewView, SimulationView } from '../types';
-import Candidates from './Candidates';
+import type { SimulationView } from '../types';
 import ProbabilityBars from './ProbabilityBars';
 
 /**
@@ -10,6 +9,3 @@ export const simulationViews: Record<string, SimulationView> = {
   'probability-bars': ProbabilityBars as SimulationView,
 };
 
-export const previewViews: Record<string, PreviewView> = {
-  candidates: Candidates as PreviewView,
-};

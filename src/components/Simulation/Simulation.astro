@@ -17,4 +17,4 @@ const lang = toLang(Astro.currentLocale);
 const data = lessonJson<SimulationData>(id, 'simulation', lang);
 ---
 
-<SimulationIsland client:visible lessonId={toLessonId(id)} data={data} lang={lang} />
+<SimulationIsland client:load lessonId={toLessonId(id)} data={data} lang={lang} />

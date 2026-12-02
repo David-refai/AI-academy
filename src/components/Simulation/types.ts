@@ -11,8 +11,6 @@ export interface SimulationData {
   /** Which view draws the scenes, e.g. "probability-bars". */
   view: string;
   steps: SimulationStep[];
-  /** Optional looping preview (e.g. the lesson hero picture). */
-  preview?: SimulationPreviewData;
 }
 
 export interface SimulationStep {
@@ -24,13 +22,6 @@ export interface SimulationStep {
   scene: unknown;
 }
 
-export interface SimulationPreviewData {
-  view: string;
-  /** Time between frames when looping. */
-  intervalMs?: number;
-  frames: unknown[];
-}
-
 /** Every view receives the current scene and the rendered caption, and decides the layout. */
 export interface SimulationViewProps<Scene = unknown> {
   scene: Scene;
@@ -40,8 +31,3 @@ export interface SimulationViewProps<Scene = unknown> {
 }
 export type SimulationView = ComponentType<SimulationViewProps<never>>;
 
-export interface PreviewViewProps<Frame = unknown> {
-  frame: Frame;
-  frameIndex: number;
-}
-export type PreviewView = ComponentType<PreviewViewProps<never>>;

@@ -14,11 +14,11 @@
           },
           {
             "label": "الشاي",
-            "value": 28
+            "value": 30
           },
           {
             "label": "الماء",
-            "value": 12
+            "value": 10
           },
           {
             "label": "الحليب",
@@ -42,11 +42,11 @@
           },
           {
             "label": "الشاي",
-            "value": 28
+            "value": 30
           },
           {
             "label": "الماء",
-            "value": 12
+            "value": 10
           },
           {
             "label": "الحليب",
@@ -70,11 +70,11 @@
           },
           {
             "label": "الشاي",
-            "value": 28
+            "value": 30
           },
           {
             "label": "الماء",
-            "value": 12
+            "value": 10
           },
           {
             "label": "الحليب",
@@ -337,62 +337,5 @@
         "pick": 0
       }
     }
-  ],
-  "preview": {
-    "view": "candidates",
-    "intervalMs": 2600,
-    "frames": [
-      {
-        "text": "أحب أن أشرب",
-        "candidates": [
-          {
-            "label": "القهوة",
-            "value": "55%"
-          },
-          {
-            "label": "الشاي",
-            "value": "28%"
-          },
-          {
-            "label": "الماء",
-            "value": "12%"
-          }
-        ]
-      },
-      {
-        "text": "أحب أن أشرب القهوة",
-        "candidates": [
-          {
-            "label": "في",
-            "value": "46%"
-          },
-          {
-            "label": "مع",
-            "value": "31%"
-          },
-          {
-            "label": "كل",
-            "value": "15%"
-          }
-        ]
-      },
-      {
-        "text": "أحب أن أشرب القهوة في",
-        "candidates": [
-          {
-            "label": "الصباح",
-            "value": "62%"
-          },
-          {
-            "label": "المساء",
-            "value": "21%"
-          },
-          {
-            "label": "البيت",
-            "value": "11%"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }
