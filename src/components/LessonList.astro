@@ -1,0 +1,49 @@
+---
+/** Home page list of lessons, grouped by level. */
+import { format, useTranslations, type Lang, type TranslationKey } from '@/i18n';
+import { getLessons, lessonHref, type Lesson } from '@/lib/lessons';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const lessons = await getLessons(lang);
+
+// Group by level, keeping curriculum order: [[1, [1.0, 1.1]], [2, [...]]]
+const levels = new Map<number, Lesson[]>();
+for (const lesson of lessons) {
+  levels.set(lesson.data.level, [...(levels.get(lesson.data.level) ?? []), lesson]);
+}
+---
+
+<section class="band band-alt">
+  <div class="mx-auto max-w-[760px]">
+    <h2>{t('home.lessonsTitle')}</h2>
+    {lessons.length === 0 && <p class="text-sub">{t('home.noLessons')}</p>}
+    {
+      [...levels].map(([level, items]) => (
+        <div class="mt-8">
+          <h3 class="text-sub">
+            {format(t('level.label'), { n: level })} · {t(`level.${level}` as TranslationKey)}
+          </h3>
+          <ul class="m-0 mt-3 grid list-none gap-3 p-0">
+            {items.map((lesson) => (
+              <li class="m-0">
+                <a
+                  href={lessonHref(lesson, lang)}
+                  class="card flex items-center gap-4 rounded-[18px] px-5.5 py-4.5 text-ink no-underline transition-transform hover:-translate-y-0.5"
+                >
+                  <span class="min-w-[2.5em] font-semibold text-accent tabular-nums">{lesson.data.id}</span>
+                  <span class="flex-1 font-semibold">{lesson.data.title}</span>
+                  <span class="chip">{format(t('lesson.minutes'), { n: lesson.data.duration_min })}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

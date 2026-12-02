@@ -52,5 +52,7 @@
   "level.4": "MCP: توصيل الـ Agent بالعالم",
   "level.5": "Frameworks والأنظمة متعددة الخطوات",
   "level.6": "من التجربة إلى الإنتاج",
-  "level.label": "المستوى {n}"
+  "level.label": "المستوى {n}",
+  "home.lessonsTitle": "الدروس",
+  "home.noLessons": "الدروس قادمة قريبًا."
 }

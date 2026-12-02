@@ -3,21 +3,16 @@
  * Arabic lesson pages: /lessons/1-1, /lessons/2-3, ...
  * (English will live in src/pages/en/lessons/ with the same logic.)
  */
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
-
 import { hasLessonFile } from '@/lib/lesson-data';
 import type { LessonStep } from '@/lib/progress';
+import { getLessons, lessonHref, type Lesson } from '@/lib/lessons';
 
-const LANG = 'ar';
+const LANG = 'ar' as const;
 
 export async function getStaticPaths() {
-  const order = (e: CollectionEntry<'lessons'>) => {
-    const [level, n] = e.data.id.split('.').map(Number);
-    return level * 1000 + n;
-  };
-  const lessons = (await getCollection('lessons', (e) => e.id.startsWith('ar/'))).sort((a, b) => order(a) - order(b));
-
+  const lessons = await getLessons('ar'); // getStaticPaths cannot read module constants
   return lessons.map((entry, i) => ({
     params: { slug: entry.data.id.replace('.', '-') },
     props: { entry, next: lessons[i + 1] ?? null },
@@ -25,8 +20,8 @@ export async function getStaticPaths() {
 }
 
 interface Props {
-  entry: CollectionEntry<'lessons'>;
-  next: CollectionEntry<'lessons'> | null;
+  entry: Lesson;
+  next: Lesson | null;
 }
 
 const { entry, next } = Astro.props;
@@ -44,7 +39,7 @@ const finish = {
   steps,
   next: next
     ? {
-        href: `/lessons/${next.data.id.replace('.', '-')}`,
+        href: lessonHref(next, LANG),
         label: `${next.data.id} · ${next.data.title}`,
       }
     : null,

@@ -52,5 +52,7 @@
   "level.4": "MCP: connecting the Agent to the world",
   "level.5": "Frameworks and multi-step systems",
   "level.6": "From prototype to production",
-  "level.label": "Level {n}"
+  "level.label": "Level {n}",
+  "home.lessonsTitle": "Lessons",
+  "home.noLessons": "Lessons are coming soon."
 }
