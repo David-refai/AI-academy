@@ -28,5 +28,9 @@
   "quiz.correct": "صحيح.",
   "quiz.score": "{correct} من {total}.",
   "quiz.perfect": "ممتاز!",
-  "quiz.review": "راجع الشرح تحت الأسئلة التي أخطأت فيها."
+  "quiz.review": "راجع الشرح تحت الأسئلة التي أخطأت فيها.",
+  "sim.prev": "السابق",
+  "sim.next": "التالي",
+  "sim.reset": "من البداية",
+  "sim.position": "الخطوة {current} من {total}"
 }

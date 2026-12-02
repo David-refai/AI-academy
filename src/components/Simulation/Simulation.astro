@@ -1,0 +1,20 @@
+---
+/**
+ * Usage in MDX:  <Simulation id="1-1" />
+ * Reads src/data/lessons/<id>/simulation.<lang>.json (see ./types.ts).
+ */
+import SimulationIsland from './SimulationIsland';
+import type { SimulationData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const data = lessonJson<SimulationData>(id, 'simulation', lang);
+---
+
+<SimulationIsland client:visible lessonId={toLessonId(id)} data={data} lang={lang} />

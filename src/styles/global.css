@@ -111,3 +111,15 @@
   :not(pre) > code { font-size: 0.9em; background: var(--alt); padding: 1px 6px; border-radius: 6px; }
   .band-alt :not(pre) > code { background: var(--card); }
 }
+
+/* Blinking text caret used by simulation previews */
+.caret {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background: var(--blue);
+  vertical-align: -0.12em;
+  margin-inline-start: 4px;
+  animation: caret-blink 1s steps(1) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }

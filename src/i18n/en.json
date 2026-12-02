@@ -28,5 +28,9 @@
   "quiz.correct": "Correct.",
   "quiz.score": "{correct} of {total}.",
   "quiz.perfect": "Excellent!",
-  "quiz.review": "Read the explanation under the questions you missed."
+  "quiz.review": "Read the explanation under the questions you missed.",
+  "sim.prev": "Previous",
+  "sim.next": "Next",
+  "sim.reset": "Start over",
+  "sim.position": "Step {current} of {total}"
 }
