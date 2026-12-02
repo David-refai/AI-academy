@@ -1,6 +1,7 @@
 ---
 /**
- * PRIMM "Predict" + "Run". Usage in MDX:  <Predict id="1-1" />
+ * PRIMM "Predict" + "Run" (explanation pane). Usage in MDX:  <Predict id="1-1" />
+ * The workspace part is PredictTool (rendered by Workspace.astro).
  * Reads primm.py and predict.<lang>.json from src/data/lessons/<id>/.
  */
 import PredictIsland from './PredictIsland';
@@ -20,12 +21,6 @@ const lang = toLang(Astro.currentLocale);
   client:visible
   lessonId={toLessonId(id)}
   code={lessonCode(id, 'primm.py').trimEnd()}
-  filename="primm.py"
   text={lessonJson<PredictText>(id, 'predict', lang)}
   lang={lang}
 />
-
-<script>
-  import { schedulePythonPreload } from '@/lib/python';
-  schedulePythonPreload();
-</script>

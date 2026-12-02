@@ -22,14 +22,14 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
   const pick = scene.pick ?? null;
   return (
     <>
-      <div className="min-h-[1.6em] text-[clamp(22px,3.4vw,32px)] leading-[1.4] font-semibold">
+      <div className="min-h-[1.6em] text-[22px] leading-[1.4] font-semibold">
         {scene.text}
         {scene.added && <span className="text-accent"> {scene.added}</span>}
       </div>
-      <div className="mt-3.5 mb-5.5 min-h-[3.4em] text-base text-sub" aria-live="polite">
+      <div className="mt-2 mb-4 min-h-[3.3em] text-[14.5px] text-sub" aria-live="polite">
         {caption}
       </div>
-      <div className="grid gap-2.5">
+      <div className="grid gap-2">
         {scene.bars.map((bar, i) => {
           const picked = pick === i;
           const dimmed = pick !== null && !picked;
@@ -37,7 +37,7 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
             <div
               key={`${i}-${bar.label}`}
               className={[
-                'grid grid-cols-[5.5em_minmax(0,1fr)_3em] items-center gap-3 text-[15px] transition-opacity duration-400 sm:grid-cols-[7.5em_minmax(0,1fr)_3.5em] sm:text-[17px]',
+                'grid grid-cols-[5.5em_minmax(0,1fr)_3em] items-center gap-3 text-[14.5px] transition-opacity duration-400',
                 picked && 'font-semibold text-accent',
                 !scene.showBars ? 'opacity-0' : dimmed ? 'opacity-35' : 'opacity-100',
               ]
@@ -46,9 +46,9 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
               aria-hidden={!scene.showBars}
             >
               <span>{bar.label}</span>
-              <div className="h-[34px] overflow-hidden rounded-[10px] bg-alt">
+              <div className="h-[26px] overflow-hidden rounded-[8px] bg-alt">
                 <motion.div
-                  className="h-full rounded-[10px]"
+                  className="h-full rounded-[8px]"
                   style={{ background: picked ? 'var(--blue)' : 'color-mix(in srgb, var(--blue) 30%, transparent)' }}
                   initial={{ width: 0 }}
                   animate={{ width: scene.showBars ? `${bar.value}%` : 0 }}

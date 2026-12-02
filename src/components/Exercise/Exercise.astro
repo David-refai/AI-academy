@@ -1,13 +1,13 @@
 ---
 /**
- * Usage in MDX:  <Exercise id="1-1" />
- * Reads exercise.py (starter, with ____ blanks), solution.py, tests.py and exercise.<lang>.json
- * from src/data/lessons/<id>/.
+ * PRIMM "Make" (explanation pane: help). Usage in MDX:  <Exercise id="1-1" />
+ * The workspace part is ExerciseTool (rendered by Workspace.astro).
+ * Reads solution.py and exercise.<lang>.json from src/data/lessons/<id>/.
  */
 import ExerciseIsland from './ExerciseIsland';
 import type { ExerciseText } from './types';
 import { toLang } from '@/i18n';
-import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+import { lessonCode, lessonJson } from '@/lib/lesson-data';
 import { parsonsLines, shuffledOrder } from '@/lib/parsons';
 
 interface Props {
@@ -25,18 +25,8 @@ const parsons = lines.length > 1 ? { lines, order: shuffledOrder(lines.length, i
 
 <ExerciseIsland
   client:visible
-  exerciseId={id}
-  lessonId={toLessonId(id)}
-  starter={lessonCode(id, 'exercise.py')}
   solution={solution}
-  tests={lessonCode(id, 'tests.py')}
   text={lessonJson<ExerciseText>(id, 'exercise', lang)}
   parsons={parsons}
   lang={lang}
 />
-
-<script>
-  // Start loading Python in the background as soon as the lesson opens.
-  import { schedulePythonPreload } from '@/lib/python';
-  schedulePythonPreload();
-</script>

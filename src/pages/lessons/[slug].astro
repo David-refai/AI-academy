@@ -5,6 +5,7 @@
  */
 import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
+import Workspace from '@/components/Workspace/Workspace.astro';
 import { hasLessonFile } from '@/lib/lesson-data';
 import type { LessonStep } from '@/lib/progress';
 import { getLessons, lessonHref, type Lesson } from '@/lib/lessons';
@@ -50,4 +51,5 @@ const finish = {
 
 <LessonLayout lesson={entry.data} steps={steps}>
   <Content finish={finish} />
+  <Workspace id={dataId} slot="workspace" />
 </LessonLayout>

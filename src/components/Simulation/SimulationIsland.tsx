@@ -41,10 +41,10 @@ export default function SimulationIsland({ lessonId, data, lang }: Props) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="card mt-7 rounded-[28px] p-[clamp(22px,4vw,44px)]">
+      <div className="card p-5">
         <View scene={step.scene as never} caption={renderInline(step.caption)} stepIndex={index} />
 
-        <div className="mt-6.5 flex flex-wrap items-center gap-2.5">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <button type="button" className="btn btn-ghost" onClick={() => setIndex((i) => i - 1)} disabled={index === 0}>
             {t('sim.prev')}
           </button>

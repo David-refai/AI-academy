@@ -1,0 +1,10 @@
+---
+/** Usage in MDX:  <OpenTool tool="simulation" />  (shown on small screens only) */
+import OpenToolButton from './OpenTool';
+import { toLang } from '@/i18n';
+import type { ToolName } from '@/lib/lesson-state';
+
+const { tool } = Astro.props as { tool: ToolName };
+---
+
+<OpenToolButton client:visible tool={tool} lang={toLang(Astro.currentLocale)} />
