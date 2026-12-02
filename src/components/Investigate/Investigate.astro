@@ -1,0 +1,25 @@
+---
+/**
+ * PRIMM "Investigate". Usage in MDX:  <Investigate id="1-1" />
+ * Reads primm.py and investigate.<lang>.json from src/data/lessons/<id>/.
+ */
+import InvestigateIsland from './InvestigateIsland';
+import type { InvestigateQuestion } from './types';
+import { toLang } from '@/i18n';
+import { lessonCode, lessonJson } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<InvestigateIsland
+  client:visible
+  code={lessonCode(id, 'primm.py').trimEnd()}
+  filename="primm.py"
+  questions={lessonJson<InvestigateQuestion[]>(id, 'investigate', lang)}
+  lang={lang}
+/>
