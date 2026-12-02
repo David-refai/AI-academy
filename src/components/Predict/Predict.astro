@@ -1,0 +1,31 @@
+---
+/**
+ * PRIMM "Predict" + "Run". Usage in MDX:  <Predict id="1-1" />
+ * Reads primm.py and predict.<lang>.json from src/data/lessons/<id>/.
+ */
+import PredictIsland from './PredictIsland';
+import type { PredictText } from './types';
+import { toLang } from '@/i18n';
+import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<PredictIsland
+  client:visible
+  lessonId={toLessonId(id)}
+  code={lessonCode(id, 'primm.py').trimEnd()}
+  filename="primm.py"
+  text={lessonJson<PredictText>(id, 'predict', lang)}
+  lang={lang}
+/>
+
+<script>
+  import { schedulePythonPreload } from '@/lib/python';
+  schedulePythonPreload();
+</script>
