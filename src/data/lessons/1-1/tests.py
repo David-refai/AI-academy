@@ -8,8 +8,8 @@ def _check(name, test):
 
 _results = [
     _check("like", lambda: predict_next(counts, "like") == "coffee"),
-    _check("i", lambda: predict_next(counts, "i") == "like"),
-    _check("hot", lambda: predict_next(counts, "hot") is None),
-    _check("banana", lambda: predict_next(counts, "banana") is None),
+    _check("in", lambda: predict_next(counts, "in") == "the"),
+    _check("the", lambda: predict_next(counts, "the") == "morning"),
+    _check("unknown", lambda: predict_next(counts, "banana") is None),
 ]
 print("__R__" + ",".join(f"{name}:{1 if ok else 0}" for name, ok in _results))
