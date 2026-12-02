@@ -148,7 +148,16 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
   // Update highlighted lines without recreating the editor.
   const highlightKey = (highlightLines ?? []).join(',');
   useEffect(() => {
-    viewRef.current?.dispatch({ effects: setHighlight.of(highlightLines ?? []) });
+    const view = viewRef.current;
+    if (!view) return;
+    const lines = highlightLines ?? [];
+    const first = lines.length ? Math.min(...lines) : 0;
+    const effects: StateEffect<unknown>[] = [setHighlight.of(lines)];
+    // Bring the first highlighted line into view (long code in a short pane).
+    if (first >= 1 && first <= view.state.doc.lines) {
+      effects.push(EditorView.scrollIntoView(view.state.doc.line(first).from, { y: 'center' }));
+    }
+    view.dispatch({ effects });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightKey]);
 

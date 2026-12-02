@@ -88,5 +88,6 @@
   "parsons.sr.start": "Picked up line {from}.",
   "parsons.sr.over": "The line is now at position {to}.",
   "parsons.sr.end": "Dropped the line at position {to}.",
-  "parsons.sr.cancel": "Move cancelled; the line is back in its place."
+  "parsons.sr.cancel": "Move cancelled; the line is back in its place.",
+  "code.line": "line {n}"
 }

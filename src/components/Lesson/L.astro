@@ -1,0 +1,17 @@
+---
+/**
+ * A link to a line of the code shown in the workspace.
+ * Usage in MDX:  <L n={3} />  →  "السطر 3", and clicking it highlights line 3.
+ * The click is handled by LessonShell (one listener for the whole page).
+ */
+import { format, toLang, useTranslations } from '@/i18n';
+
+interface Props {
+  n: number;
+}
+
+const { n } = Astro.props;
+const t = useTranslations(toLang(Astro.currentLocale));
+---
+
+<button type="button" class="line-link" data-line={n}>{format(t('code.line'), { n })}</button>

@@ -88,5 +88,6 @@
   "parsons.sr.start": "أمسكت السطر {from}.",
   "parsons.sr.over": "السطر الآن في الموضع {to}.",
   "parsons.sr.end": "أفلتّ السطر في الموضع {to}.",
-  "parsons.sr.cancel": "أُلغي التحريك، وعاد السطر إلى مكانه."
+  "parsons.sr.cancel": "أُلغي التحريك، وعاد السطر إلى مكانه.",
+  "code.line": "السطر {n}"
 }
