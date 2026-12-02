@@ -50,4 +50,6 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] نموذج أولي للدرس 1.1 (`docs/prototype/`)
 - [x] إنشاء مشروع Astro حسب `TECH.md` (Astro 7 + MDX + React + Tailwind 4، و i18n، ومخطط الدروس، و `ProgressStore`)
 - [x] تحويل الدرس 1.1 من النموذج الأولي إلى مكونات + ملف MDX (`/lessons/1-1`)
+- [ ] إعادة بناء الدرس 1.1 حسب `LESSON_TEMPLATE.md` مسودة 2 (PRIMM): مكونات Predict و Investigate و Modify، ومسألة ترتيب السطور، والجولة التعريفية بالمحرر، وقسم "أين هذا في الـ Agent؟"
+- [ ] الدرس 1.0 "أول Agent لك" (يحتاج Mock LLM يدعم `tool_calls`)
 - [ ] بقية دروس المستويات 0–2
