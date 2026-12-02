@@ -38,14 +38,14 @@ const usesPython = has('primm.py') || has('exercise.py');
   {
     has(`predict.${lang}.json`) && (
       <div data-tool-panel="predict" hidden>
-        <PredictTool client:visible lessonId={lessonId} code={primm.trimEnd()} filename="primm.py" lang={lang} />
+        <PredictTool client:idle lessonId={lessonId} code={primm.trimEnd()} filename="primm.py" lang={lang} />
       </div>
     )
   }
   {
     has(`investigate.${lang}.json`) && (
       <div data-tool-panel="investigate" hidden>
-        <InvestigateTool client:visible code={primm.trimEnd()} filename="primm.py" lang={lang} />
+        <InvestigateTool client:idle code={primm.trimEnd()} filename="primm.py" lang={lang} />
       </div>
     )
   }
@@ -53,7 +53,7 @@ const usesPython = has('primm.py') || has('exercise.py');
     has(`modify.${lang}.json`) && (
       <div data-tool-panel="modify" hidden>
         <ModifyTool
-          client:visible
+          client:idle
           draftId={`${id}-modify`}
           code={primm}
           check={lessonCode(id, 'modify-check.py')}

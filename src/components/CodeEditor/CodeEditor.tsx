@@ -90,6 +90,27 @@ const highlight = HighlightStyle.define([
 ]);
 
 /**
+ * Scroll just enough to show a highlighted line, and only vertically: the page must not
+ * jump (the lesson's scrollspy would switch tools), and the code must not scroll sideways.
+ * Hidden editors (another tool, or the mini copy on large screens) are left alone.
+ */
+function revealVertically(el: HTMLElement) {
+  if (el.offsetParent === null) return;
+  let box = el.parentElement;
+  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) {
+    box = box.parentElement;
+  }
+  const r = el.getBoundingClientRect();
+  // The page itself: keep clear of the sticky top bar and tabs (about 92px).
+  const top = box ? box.getBoundingClientRect().top + 8 : 100;
+  const bottom = box ? box.getBoundingClientRect().bottom - 8 : window.innerHeight - 8;
+  const delta = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
+  if (!delta) return;
+  if (box) box.scrollTop += delta;
+  else window.scrollBy({ top: delta });
+}
+
+/**
  * Python code editor (CodeMirror 6). Always LTR, even inside RTL pages.
  * Read-only mode is used for code examples and solutions.
  */
@@ -147,17 +168,21 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
 
   // Update highlighted lines without recreating the editor.
   const highlightKey = (highlightLines ?? []).join(',');
+  const firstHighlight = useRef(true);
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const lines = highlightLines ?? [];
     const first = lines.length ? Math.min(...lines) : 0;
-    const effects: StateEffect<unknown>[] = [setHighlight.of(lines)];
-    // Bring the first highlighted line into view (long code in a short pane).
-    if (first >= 1 && first <= view.state.doc.lines) {
-      effects.push(EditorView.scrollIntoView(view.state.doc.line(first).from, { y: 'center' }));
+    view.dispatch({ effects: setHighlight.of(lines) });
+    // Scroll only when the highlight changes later, never on mount (no jump while scrolling in).
+    const isFirst = firstHighlight.current;
+    firstHighlight.current = false;
+    if (!isFirst && first >= 1 && first <= view.state.doc.lines) {
+      const { node } = view.domAtPos(view.state.doc.line(first).from);
+      const line = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>('.cm-line');
+      if (line) revealVertically(line);
     }
-    view.dispatch({ effects });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [highlightKey]);
 

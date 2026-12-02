@@ -110,13 +110,15 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
       b.addEventListener('click', () => lessonState.set({ tab: b.dataset.tabButton as 'text' | 'code' }));
     }
 
-    // 2. Scrollspy: the section under a line 30% down the screen picks the tool.
+    // 2. Scrollspy: the section under a reading line just below the top bar picks the tool
+    //    (close to the top, so short sections such as «عدّل» still get their turn).
     //    Sections without a tool keep the nearest tool above them.
     let queued = false;
     const spy = () => {
       queued = false;
+      if (!sections.length) return;
       if (narrow.matches && lessonState.get().tab !== 'text') return;
-      const line = 44 + window.innerHeight * 0.3;
+      const line = 44 + Math.min(120, window.innerHeight * 0.2);
       let index = 0;
       sections.forEach((s, i) => {
         if (s.getBoundingClientRect().top <= line) index = i;
