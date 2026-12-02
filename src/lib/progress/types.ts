@@ -8,7 +8,7 @@
  */
 
 /** A part of a lesson the learner can finish. Each lesson uses the steps it has. */
-export type LessonStep = 'simulation' | 'exercise' | 'quiz';
+export type LessonStep = 'simulation' | 'predict' | 'modify' | 'exercise' | 'quiz';
 
 export interface LessonProgress {
   /** Lesson id from frontmatter, e.g. "1.1" */
@@ -36,6 +36,12 @@ export interface ProgressStore {
 
   /** Save the learner's code for an exercise. */
   saveDraft(exerciseId: string, code: string): Promise<void>;
+
+  /** A site-wide yes/no marker, e.g. "editor-tour-seen". False if never set. */
+  getFlag(name: string): Promise<boolean>;
+
+  /** Set a site-wide marker (it stays until reset()). */
+  setFlag(name: string): Promise<void>;
 
   /** Erase progress for one lesson, or everything if no id is given. */
   reset(lessonId?: string): Promise<void>;

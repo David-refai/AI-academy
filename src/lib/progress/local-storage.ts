@@ -3,7 +3,8 @@ import type { LessonProgress, LessonStep, ProgressListener, ProgressStore } from
 // 1. All keys share one prefix, so reset() can find them and nothing else is touched.
 const PREFIX = 'ai-academy:v1:';
 const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:1.1"
-const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:1.1-predict-next"
+const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:1-1"
+const flagKey = (name: string) => `${PREFIX}flag:${name}`; // "ai-academy:v1:flag:editor-tour-seen"
 
 const emptyProgress = (lessonId: string): LessonProgress => ({
   lessonId,
@@ -112,6 +113,14 @@ export class LocalStorageProgressStore implements ProgressStore {
 
   async saveDraft(exerciseId: string, code: string): Promise<void> {
     write(draftKey(exerciseId), code);
+  }
+
+  async getFlag(name: string): Promise<boolean> {
+    return read(flagKey(name)) === '1';
+  }
+
+  async setFlag(name: string): Promise<void> {
+    write(flagKey(name), '1');
   }
 
   async reset(lessonId?: string): Promise<void> {
