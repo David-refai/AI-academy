@@ -36,12 +36,16 @@ export default function EditorTour({ container, steps, lang }: Props) {
       if (seen || cancelled) return;
       observer = new IntersectionObserver(
         (entries) => {
-          if (entries.some((e) => e.isIntersecting)) {
+          // Mostly visible: 60% of the card, or half the screen for a card taller than the screen.
+          const enough = entries.some(
+            (e) => e.intersectionRatio >= 0.6 || e.intersectionRect.height >= window.innerHeight * 0.5,
+          );
+          if (enough) {
             observer?.disconnect();
             setStep(0);
           }
         },
-        { threshold: 0.6 },
+        { threshold: [0.1, 0.25, 0.4, 0.6] },
       );
       observer.observe(el);
     });

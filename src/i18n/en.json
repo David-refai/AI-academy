@@ -83,5 +83,10 @@
   "tour.done": "Got it",
   "tour.editor": "This is where you write code. Click inside the editor and change anything.",
   "tour.run": "«Run» runs the code and shows what it prints below.",
-  "tour.check": "«Check» tests your change and tells you whether it is right, and where it went wrong."
+  "tour.check": "«Check» tests your change and tells you whether it is right, and where it went wrong.",
+  "parsons.sr.instructions": "To move a line: press Space to pick it up, the arrow keys to move it, Space to drop it, or Esc to cancel.",
+  "parsons.sr.start": "Picked up line {from}.",
+  "parsons.sr.over": "The line is now at position {to}.",
+  "parsons.sr.end": "Dropped the line at position {to}.",
+  "parsons.sr.cancel": "Move cancelled; the line is back in its place."
 }

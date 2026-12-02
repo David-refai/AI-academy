@@ -6,6 +6,7 @@ import {
   closestCenter,
   useSensor,
   useSensors,
+  type Announcements,
   type DragEndEvent,
 } from '@dnd-kit/core';
 import {
@@ -65,6 +66,15 @@ export default function ParsonsIsland({ lines, initialOrder, onUse, lang }: Prop
     setVerdict(null);
   };
 
+  // Screen reader messages come from the translation files (positions are 1-based).
+  const position = (id: string | number) => order.indexOf(Number(id)) + 1;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => format(t('parsons.sr.start'), { from: position(active.id) }),
+    onDragOver: ({ over }) => (over ? format(t('parsons.sr.over'), { to: position(over.id) }) : undefined),
+    onDragEnd: ({ over }) => (over ? format(t('parsons.sr.end'), { to: position(over.id) }) : t('parsons.sr.cancel')),
+    onDragCancel: () => t('parsons.sr.cancel'),
+  };
+
   // Compare texts, not indexes, so two identical lines can be swapped freely.
   const check = () => {
     const firstWrong = order.findIndex((idx, pos) => lines[idx] !== lines[pos]);
@@ -75,7 +85,12 @@ export default function ParsonsIsland({ lines, initialOrder, onUse, lang }: Prop
     <div className="card mt-4 p-5">
       <h3 className="m-0 mb-1 text-lg font-semibold">{t('parsons.title')}</h3>
       <p className="mt-0 mb-3.5 text-[15px] text-sub">{t('parsons.help')}</p>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={onDragEnd}
+        accessibility={{ announcements, screenReaderInstructions: { draggable: t('parsons.sr.instructions') } }}
+      >
         <SortableContext items={order} strategy={verticalListSortingStrategy}>
           <ol dir="ltr" className="m-0 grid list-none gap-2 rounded-[14px] bg-alt p-2.5">
             {order.map((idx) => (

@@ -31,6 +31,9 @@ type Verdict =
 
 /** Faded exercises mark the parts to write with this blank. */
 const BLANK = '____';
+/** True if a blank is still in the code (comments are ignored). */
+const hasBlank = (code: string) =>
+  code.split('\n').some((line) => line.split('#')[0].includes(BLANK));
 const TRIES_BEFORE_SOLUTION = 2;
 
 /**
@@ -84,7 +87,7 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, solution
 
   // 3. «Check»: run with the tests appended, then read the "__R__" line.
   const check = async () => {
-    if (code.includes(BLANK)) {
+    if (hasBlank(code)) {
       setVerdict({ kind: 'blank' });
       return;
     }
