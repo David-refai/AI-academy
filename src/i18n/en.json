@@ -129,6 +129,7 @@
   "glossary.groups": "Glossary groups",
   "glossary.cat.ai": "AI concepts",
   "glossary.cat.python": "Python",
+  "glossary.cat.tools": "Tools",
   "glossary.firstSeen": "First used: lesson {id} →",
   "glossary.more": "On the glossary page →"
 }

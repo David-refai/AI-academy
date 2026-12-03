@@ -5,11 +5,11 @@ import glossaryAr from '@/data/glossary.ar.json';
  * with a short definition. It grows with each lesson. Arabic only for now (DESIGN.md).
  * Texts may use the same tiny markup as other data files: **bold** and `code`.
  */
-export type GlossaryCategory = 'ai' | 'python';
+export type GlossaryCategory = 'ai' | 'python' | 'tools';
 
 export interface GlossaryTerm {
   id: string; // anchor on /glossary and the id used by <Term id="…">
-  category: GlossaryCategory;
+  category: GlossaryCategory; // AI concepts, Python, tools (Terminal, Ollama, later venv, pip, Git)
   term: string; // as programmers write it ("Token", "`max()`")
   ar: string; // Arabic name, "" when the term is used as is
   def: string; // one or two sentences
@@ -17,7 +17,7 @@ export interface GlossaryTerm {
 }
 
 export const GLOSSARY_HREF = '/glossary';
-export const glossaryCategories: GlossaryCategory[] = ['ai', 'python'];
+export const glossaryCategories: GlossaryCategory[] = ['ai', 'python', 'tools'];
 
 const terms = glossaryAr as GlossaryTerm[];
 

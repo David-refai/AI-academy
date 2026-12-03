@@ -65,7 +65,7 @@
   },
   {
     "id": "ollama",
-    "category": "ai",
+    "category": "tools",
     "term": "Ollama",
     "ar": "",
     "def": "برنامج مجاني يشغّل النماذج اللغوية على جهازك أو خادمك، بدل خدمة على الإنترنت.",
@@ -73,7 +73,7 @@
   },
   {
     "id": "terminal",
-    "category": "python",
+    "category": "tools",
     "term": "Terminal",
     "ar": "الطرفية",
     "def": "نافذة تكتب فيها أوامر نصية للحاسوب بدل الضغط على أزرار.",

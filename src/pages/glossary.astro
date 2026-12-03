@@ -1,7 +1,7 @@
 ---
 /**
- * Glossary page («المصطلحات») — every term used in the written lessons, in two groups
- * (AI concepts, Python), alphabetical inside each group. <Term> links point to #<id> here.
+ * Glossary page («المصطلحات») — every term used in the written lessons, in three groups
+ * (AI concepts, Python, tools), alphabetical inside each group. <Term> links point to #<id> here.
  * Arabic only for now (docs/DESIGN.md).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -11,7 +11,8 @@ import { getGlossary, type GlossaryCategory, glossaryCategories, inlineHtml, ter
 
 const lang = 'ar';
 const t = useTranslations(lang);
-const catLabel = (c: GlossaryCategory) => t(c === 'ai' ? 'glossary.cat.ai' : 'glossary.cat.python');
+const catKeys = { ai: 'glossary.cat.ai', python: 'glossary.cat.python', tools: 'glossary.cat.tools' } as const;
+const catLabel = (c: GlossaryCategory) => t(catKeys[c]);
 const plain = (s: string) => s.replace(/[`*.()]/g, '').toLowerCase();
 const groups = glossaryCategories.map((category) => ({
   category,
