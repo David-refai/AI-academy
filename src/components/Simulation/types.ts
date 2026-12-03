@@ -1,4 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
+import type { Lang } from '@/i18n';
 
 /**
  * src/data/lessons/<id>/simulation.<lang>.json
@@ -28,6 +29,8 @@ export interface SimulationViewProps<Scene = unknown> {
   caption: ReactNode;
   /** Position in the step list, so views can restart animations per step. */
   stepIndex: number;
+  /** For views with their own buttons or labels (from the translation files). */
+  lang: Lang;
 }
 export type SimulationView = ComponentType<SimulationViewProps<never>>;
 

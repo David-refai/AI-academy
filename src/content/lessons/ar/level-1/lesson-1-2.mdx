@@ -1,0 +1,160 @@
+---
+id: "1.2"
+title: "كيف يختار الكلمة؟ Temperature وإعدادات التوليد"
+level: 1
+duration_min: 25
+prerequisites: ["1.1"]
+objectives:
+  - "تشرح لماذا تختلف إجابة النموذج بين مرة وأخرى"
+  - "تصف ماذا تفعل Temperature بالاحتمالات"
+  - "تطبّق السحب بـ random.choices"
+has_simulation: true
+live_env: optional
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import L from '@/components/Lesson/L.astro';
+import Term from '@/components/Lesson/Term.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import Terminal from '@/components/Lesson/Terminal.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import Explore from '@/components/Explore/Explore.astro';
+import Modify from '@/components/Modify/Modify.astro';
+import Exercise from '@/components/Exercise/Exercise.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* 0. المراجعة السريعة تأتي من [slug].astro (أسئلة اختبارات الدروس السابقة) */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+اسأل النموذج السؤال نفسه مرتين، فتحصل غالبًا على إجابتين مختلفتين. في الدرس 1.1 كتب نموذجك الجملة نفسها في كل مرة. ما الفرق؟
+
+**طريقتان للاختيار.** بعد أن يحسب النموذج الاحتمالات، عليه أن يختار كلمة:
+
+- <Term id="greedy">**الاختيار الجشع**</Term> (Greedy): الأعلى احتمالًا دائمًا. هذا ما فعلته `max` في الدرس 1.1، فالجملة نفسها كل مرة.
+- <Term id="sampling">**السحب**</Term> (Sampling): تخيّل صندوق قصاصات. «القهوة» احتمالها 55%، فلها 55 قصاصة من 100، و«الحليب» 5 قصاصات. تسحب قصاصة واحدة: القهوة تخرج غالبًا، لكن ليس دائمًا.
+
+النماذج الحقيقية تسحب في العادة. و <Term id="temperature">**Temperature**</Term> رقم يعيد تشكيل الاحتمالات **قبل** السحب، بخطوتين:
+
+1. ارفع كل احتمال إلى <Term id="power">الأُس</Term> `1 / T`، حيث T هي الحرارة.
+2. اقسم كل ناتج على المجموع، ليعود المجموع 100%.
+
+- **T = 1:** الأُس 1، فلا يتغير شيء: الاحتمالات كما تعلّمها النموذج.
+- **T أقل من 1:** الأُس أكبر من 1، فيكبر الكبير أكثر بكثير من الصغير: القهوة تأخذ أغلب القصاصات، والإجابات متوقعة ومتكررة.
+- **T أكبر من 1:** الأُس أقل من 1، فتتقارب الاحتمالات: تنوع أكثر، ومع الارتفاع الكبير يصير الكلام غير منطقي.
+- **T = 0:** القسمة على صفر غير ممكنة، فيُعامل الصفر وحده: الأعلى دائمًا، أي الاختيار الجشع.
+
+**مفهوم خاطئ شائع:** الحرارة **لا تغيّر ما تعلّمه النموذج** ولا معرفته. تغيّر فقط طريقة الاختيار لحظة الكتابة. النصوص التي تدرّب عليها والأعداد التي استخرجها منها تبقى كما هي.
+
+**إعداد آخر باختصار:** <Term id="top-p">**Top-p**</Term> يحصر السحب في أعلى الكلمات حتى يبلغ مجموع احتمالها p. مثلًا عند p = 0.8: القهوة 55% والشاي 30%، مجموعهما 85%، فلا يُسحب إلا منهما، وتُوزّع القصاصات بينهما من جديد: القهوة 64.7%، والشاي 35.3%.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="شاهدها تحدث">
+
+الجملة نفسها من الدرس 1.1. تابع ماذا تفعل الحرارة بالأعمدة خطوةً خطوة، ثم جرّبها بنفسك في الخطوة الأخيرة.
+
+<Simulation id="1-2" />
+
+قارن 0.2 و 1.5 في الخطوة الأخيرة: ولّد 10 مرات بكل منهما. عند 0.2 تكاد القهوة تفوز في كل مرة، وعند 1.5 تظهر كلمات أخرى كثيرًا.
+
+</Section>
+
+{/* 5أ+ب+ج. توقّع، شغّل، افحص */}
+<Section id="predict" title="توقّع، شغّل، ثم افحص" tool="predict" stage="1–2" stageName="Predict · Investigate">
+
+هذا `tiny_llm.py` من الدرس 1.1، بالأعداد نفسها. الجديد فيه:
+
+- <L n={1} />: <Term id="import">`import random`</Term> تجلب وحدة السحب العشوائي من Python.
+- الدالة `predict_next` صارت تأخذ `temperature`. إذا كانت صفرًا (<L n={19} />)، تختار `max` الأعلى كما في الدرس 1.1.
+- غير ذلك، تبني <Term id="list">قائمة</Term> بالكلمات (<L n={22} />)، وقائمة بأوزانها: <L n={25} /> يضيف إليها وزن كل كلمة بـ <Term id="append">`.append()`</Term>.
+- في <L n={27} /> تسحب <Term id="random-choices">`random.choices`</Term> كلمة واحدة حسب الأوزان. هذا هو المفهوم الجديد الوحيد في الدرس.
+
+<Explore id="1-2">
+اقرأ الكود، ولاحظ قيمة `temperature` في السطر الأخير قبل الحلقة. اختر ما تتوقع أن يطبعه، ثم شغّله، ثم افحصه سؤالًا سؤالًا.
+</Explore>
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: ارفع الحرارة" stage="3" stageName="Modify">
+
+الحرارة صفر تعطي الجملة نفسها خمس مرات. ماذا يحدث لو صارت 1؟
+
+<Modify id="1-2" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: طبّق الحرارة بنفسك" tool="exercise" stage="4" stageName="Make">
+
+الكود نفسه، لكن صار في <L n={25} /> فراغ: الخطوة 1 من المعادلة.
+
+<Exercise id="1-2">
+**المطلوب:** في <L n={25} />، اكتب مكان `____` الأُس الذي يُرفع إليه كل عدد، ثم اضغط «تحقّق».
+</Exercise>
+
+</Section>
+
+{/* 6. اختبار قصير */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-2" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+حين يختار الـ Agent <Term id="tool-call">استدعاء أداة</Term>، أو يكتب JSON يقرؤه برنامجك، فالخطأ الصغير يكسر كل شيء: اسم أداة خاطئ، أو قوس ناقص. لذلك تُضبط الحرارة هنا **منخفضة** في الغالب. أما الحرارة الأعلى فتناسب الكتابة الإبداعية، حيث التنوع مطلوب.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا
+    المصادر (تحقّقت منها في 2026-12-03):
+    - https://docs.ollama.com/api/generate — الحقل options.temperature، والمثال الرسمي يستخدم curl إلى localhost:11434/api/generate
+    - https://docs.ollama.com/modelfile — temperature: "(Default: 0.8)"
+    - https://ollama.com/library/qwen3.5:4b — params: temperature 1, top_k 20, top_p 0.95
+    - https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network — Ollama يستمع على 127.0.0.1:11434 افتراضيًا، ويُغيَّر بـ OLLAMA_HOST
+    - https://docs.ollama.com/faq#how-do-i-configure-ollama-server — خطوات systemd على Linux */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري. الطلب نفسه إلى <Term id="ollama">Ollama</Term> بحرارتين مختلفتين، 3 مرات لكل منهما. نرسل الحرارة في الحقل `options.temperature` كما في [التوثيق الرسمي](https://docs.ollama.com/api/generate):
+
+<Terminal code={`curl http://localhost:11434/api/generate -d '{
+  "model": "qwen3.5:4b",
+  "prompt": "أكمل الجملة: أحب أن أشرب",
+  "stream": false,
+  "options": { "temperature": 0 }
+}'`} />
+
+شغّله 3 مرات، ثم غيّر `0` إلى `1` وشغّله 3 مرات أخرى. الإجابة في الحقل `"response"`. عند 0 تتطابق الإجابات **عادةً**، لا دائمًا: فروق الحساب الدقيقة قد تغيّر كلمة نادرًا. وعند 1 تختلف كثيرًا.
+
+**إذا كان Ollama على خادم آخر:** الأمر أعلاه يعمل كما هو إذا شغّلته على الخادم نفسه. من جهاز آخر، استبدل `localhost` بعنوان الخادم في شبكتك، مثل `http://192.168.1.50:11434`. ولكي يقبل Ollama ذلك، يجب أن يستمع على الشبكة: [افتراضيًا](https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) يقبل الاتصال من الخادم نفسه فقط (`127.0.0.1`)، ويُغيَّر هذا بمتغير البيئة `OLLAMA_HOST`. على Linux، [حسب التوثيق](https://docs.ollama.com/faq#how-do-i-configure-ollama-server):
+
+<Terminal code={`sudo systemctl edit ollama.service
+# أضف تحت [Service]:
+#   Environment="OLLAMA_HOST=0.0.0.0:11434"
+sudo systemctl daemon-reload
+sudo systemctl restart ollama`} />
+
+<Note>**صراحة:** هذا يفتح Ollama لكل أجهزة شبكتك، بلا كلمة مرور. أبقه داخل الشبكة المنزلية، ولا توجّه المنفذ 11434 إلى الإنترنت. **الحرارة الافتراضية:** إذا لم ترسل `temperature`، يستخدم Ollama إعداد النموذج: [`qwen3.5:4b`](https://ollama.com/library/qwen3.5:4b) يضبطها على 1، والقيمة العامة الافتراضية في [توثيق Modelfile](https://docs.ollama.com/modelfile) هي 0.8. **التكلفة:** مجانية بالكامل.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- النموذج يحسب الاحتمالات ثم **يسحب** كلمة غالبًا، لذلك تختلف إجابته بين مرة وأخرى. الحرارة صفر = الأعلى دائمًا.
+- Temperature ترفع كل احتمال إلى الأُس `1 / T` ثم تقسم على المجموع: أقل من 1 تقوّي الأعلى، وأكبر من 1 تقرّب الاحتمالات.
+- الحرارة لا تغيّر ما تعلّمه النموذج، بل طريقة الاختيار فقط. و `random.choices` تسحب حسب أوزان نسبية وتُرجع قائمة.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

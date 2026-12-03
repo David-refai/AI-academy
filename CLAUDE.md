@@ -61,8 +61,8 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] **مزامنة `src/data/units.*.json` مع `CURRICULUM.md` مسودة 5:** درس 0.0، ودرس 2.7، ومراحل مشروع JobAgent بدل المشاريع القديمة، والدروس الجديدة في الوحدات 3 و5 و6. النسخة الأولى صارت 21 درسًا
 - [x] القاموس: صفحة `/glossary` ومكوّن `<Term>` وملف `src/data/glossary.ar.json` (`LESSON_TEMPLATE.md`)
 - [x] زر «هذا غير واضح» مع التصدير (`LESSON_TEMPLATE.md`)
-- [ ] المراجعة السريعة في أول الدرس: تُبنى مع الدرس 1.2 (`LESSON_TEMPLATE.md`)
-- [ ] الدرس 1.2 "كيف يختار الكلمة؟ Temperature" (التفاصيل في `CURRICULUM.md`)
+- [x] المراجعة السريعة في أول الدرس (`LESSON_TEMPLATE.md`)
+- [x] الدرس 1.2 "كيف يختار الكلمة؟ Temperature": محاكاة الحرارة، و `random.choices`، و Ollama على خادم في الشبكة
 - [ ] الدرس 0.0 "جهّز بيئتك" (إلزامي، قبل أول مشروع)
 - [ ] الدرس 1.0 "أول Agent لك" (يحتاج Mock LLM يدعم `tool_calls`)
 - [ ] بقية دروس المستويات 0–2

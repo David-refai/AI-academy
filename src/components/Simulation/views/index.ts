@@ -1,5 +1,6 @@
 import type { SimulationView } from '../types';
 import ProbabilityBars from './ProbabilityBars';
+import TemperatureBars from './TemperatureBars';
 
 /**
  * All simulation views, by the name used in the data files' "view" field.
@@ -7,5 +8,6 @@ import ProbabilityBars from './ProbabilityBars';
  */
 export const simulationViews: Record<string, SimulationView> = {
   'probability-bars': ProbabilityBars as SimulationView,
+  'temperature-bars': TemperatureBars as SimulationView,
 };
 

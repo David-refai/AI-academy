@@ -1,0 +1,18 @@
+{
+  "question": "ماذا سيطبع هذا الكود برأيك؟",
+  "options": [
+    {
+      "text": "الجملة نفسها خمس مرات: `i like coffee in the morning`",
+      "output": "i like coffee in the morning\ni like coffee in the morning\ni like coffee in the morning\ni like coffee in the morning\ni like coffee in the morning"
+    },
+    {
+      "text": "خمس جمل، بعضها مختلف عن بعض",
+      "output": "i like coffee in the morning\ni like tea\ni drink\ni like coffee with\ni like coffee in the morning"
+    },
+    {
+      "text": "سطر واحد فقط: `i like coffee in the morning`",
+      "output": "i like coffee in the morning"
+    }
+  ],
+  "explanation": "في السطر 40 الحرارة `0`، فيعمل السطر 20: `max` تختار الأعلى دائمًا، كما في الدرس 1.1. لا سحب، فالجمل الخمس متطابقة."
+}

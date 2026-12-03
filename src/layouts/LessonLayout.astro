@@ -59,6 +59,7 @@ const [prevArrow, nextArrow] = lang === 'ar' ? ['→', '←'] : ['←', '→'];
         {lesson.objectives.join(' · ')} · {format(t('lesson.minutes'), { n: lesson.duration_min })}
       </p>
     </header>
+    <slot name="review" />
     <slot />
     <footer class="py-7 text-[13px] text-sub">{format(t('lesson.footer'), { id: lesson.id })}</footer>
   </main>

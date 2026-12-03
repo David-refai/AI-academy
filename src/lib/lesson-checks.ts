@@ -1,6 +1,9 @@
 import type { McqData } from '@/components/Mcq/types';
+import type { SimulationData } from '@/components/Simulation/types';
+import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { Lang } from '@/i18n';
 import { hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { applyTemperature, temperatureWeights } from '@/lib/temperature';
 
 /**
  * Build-time coherence checks for one lesson (docs/LESSON_TEMPLATE.md, «قائمة فحص الترابط»).
@@ -12,12 +15,22 @@ import { hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/les
  *  3. an exercise with `choices` really has a blank (____), a blank has `choices`, and the line
  *     the task names (<L> inside <Exercise>) is the line with the blank;
  *  4. exercise.py is the lesson's code file with blanks: other code lines are identical;
- *  5. no comment in exercise.py gives the answer away.
+ *  5. no comment gives an answer away: the Make answer in exercise.py, and the Predict and
+ *     Investigate answers in the lesson's code file (spaces and brackets ignored);
+ *  6. every quiz question names a `section` of this lesson (the quick review links there);
+ *  7. a "temperature-bars" simulation shows the numbers the formula gives (its `expect`).
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
 const commentPart = (line: string) => (line.includes('#') ? line.slice(line.indexOf('#')) : '');
 const hasBlank = (line: string) => codePart(line).includes(BLANK);
+/** "(1 / temperature)" and "1/temperature" compare equal: no backticks, spaces or brackets. */
+const bare = (text: string) => text.replace(/[`\s()[\]]/g, '').toLowerCase();
+/** 1-based numbers of the lines whose comment contains `answer` (compared bare). */
+const commentsWith = (lines: string[], answer: string) => {
+  const a = bare(answer);
+  return a ? lines.flatMap((line, i) => (bare(commentPart(line)).includes(a) ? [i + 1] : [])) : [];
+};
 
 /** All strings inside a JSON value. */
 function strings(value: unknown): string[] {
@@ -102,12 +115,53 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
     }
 
     if (text.choices) {
-      const answer = text.choices.options[text.choices.answer]?.text.replace(/`/g, '').trim();
-      exercise.forEach((line, i) => {
-        if (answer && commentPart(line).includes(answer))
-          problems.push(`exercise.py line ${i + 1}: the comment gives the answer away ("${answer}")`);
-      });
+      const answer = text.choices.options[text.choices.answer]?.text ?? '';
+      for (const n of commentsWith(exercise, answer))
+        problems.push(`exercise.py line ${n}: the comment gives the Make answer away ("${answer}")`);
     }
+  }
+
+  // 5. Predict and Investigate answers in the lesson's code file.
+  if (code) {
+    if (hasLessonFile(dataId, 'predict.ar.json')) {
+      // The right option is the one whose output matches the run, so no output line may be in a
+      // comment. Single words are skipped: comments name words as examples ({"coffee": 11}).
+      const predict = lessonJson<{ options: Array<{ output: string }> }>(dataId, 'predict', lang);
+      for (const line of new Set(predict.options.flatMap((o) => o.output.split('\n'))))
+        if (line.trim().includes(' '))
+          for (const n of commentsWith(code, line))
+            problems.push(`${codeFile} line ${n}: the comment shows a Predict output ("${line}")`);
+    }
+    if (hasLessonFile(dataId, 'investigate.ar.json'))
+      for (const q of lessonJson<McqData[]>(dataId, 'investigate', lang)) {
+        const answer = q.options[q.answer]?.text ?? '';
+        for (const n of commentsWith(code, answer))
+          problems.push(`${codeFile} line ${n}: the comment gives an Investigate answer away ("${answer}")`);
+      }
+  }
+
+  // 6. Quiz questions point to a section of this lesson.
+  if (hasLessonFile(dataId, 'quiz.ar.json')) {
+    const ids = [...mdx.matchAll(/<Section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
+    lessonJson<Array<{ section?: string }>>(dataId, 'quiz', lang).forEach((q, i) => {
+      if (!q.section) problems.push(`quiz.${lang}.json question ${i + 1} has no "section"`);
+      else if (!ids.includes(q.section)) problems.push(`quiz.${lang}.json question ${i + 1}: section "${q.section}" is not in the lesson`);
+    });
+  }
+
+  // 7. The temperature simulation agrees with the formula of the lesson's code.
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'temperature-bars')
+      sim.steps.forEach((step, i) => {
+        const scene = step.scene as TemperatureBarsScene;
+        if (!scene.expect) return;
+        const values = scene.bars.map((b) => b.value);
+        const got = (scene.show === 'weights' ? temperatureWeights(values, scene.temperature) : applyTemperature(values, scene.temperature))
+          .map((v) => Math.round(v * 10) / 10);
+        if (got.join() !== scene.expect.join())
+          problems.push(`simulation step ${i + 1}: expect [${scene.expect.join(', ')}] but the formula gives [${got.join(', ')}]`);
+      });
   }
 
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);

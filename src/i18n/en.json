@@ -34,6 +34,12 @@
   "sim.next": "Next",
   "sim.reset": "Start over",
   "sim.position": "Step {current} of {total}",
+  "sim.temperature": "Temperature",
+  "sim.total": "Total of the weights: {n}",
+  "sim.generate": "Generate 10 times",
+  "sim.tallyCount": "{n} of 10",
+  "sim.lessThan": "less than",
+  "sim.weightsNote": "Weights before dividing by the total",
   "lesson.kicker": "Lesson {id}",
   "lesson.minutes": "{n} min",
   "lesson.noPrereq": "No prerequisites",
@@ -150,5 +156,10 @@
   "notes.confirmDelete": "Confirm delete",
   "notes.mdTitle": "My notes on the lessons",
   "notes.mdLesson": "Lesson {id} · {title}",
-  "notes.mdCode": "The code at the time:"
+  "notes.mdCode": "The code at the time:",
+  "review.title": "🔁 Quick review",
+  "review.note": "From earlier lessons · under a minute · not part of your progress",
+  "review.skip": "Skip",
+  "review.close": "Close",
+  "review.goBack": "Review this in lesson {id}: {title}"
 }

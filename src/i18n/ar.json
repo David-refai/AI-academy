@@ -34,6 +34,12 @@
   "sim.next": "التالي",
   "sim.reset": "من البداية",
   "sim.position": "الخطوة {current} من {total}",
+  "sim.temperature": "Temperature",
+  "sim.total": "مجموع الأوزان: {n}",
+  "sim.generate": "ولّد 10 مرات",
+  "sim.tallyCount": "{n} من 10",
+  "sim.lessThan": "أقل من",
+  "sim.weightsNote": "أوزان قبل القسمة على المجموع",
   "lesson.kicker": "الدرس {id}",
   "lesson.minutes": "{n} دقيقة",
   "lesson.noPrereq": "بدون متطلبات",
@@ -150,5 +156,10 @@
   "notes.confirmDelete": "تأكيد الحذف",
   "notes.mdTitle": "ملاحظاتي على الدروس",
   "notes.mdLesson": "الدرس {id} · {title}",
-  "notes.mdCode": "الكود وقت الملاحظة:"
+  "notes.mdCode": "الكود وقت الملاحظة:",
+  "review.title": "🔁 مراجعة سريعة",
+  "review.note": "من دروس سابقة · أقل من دقيقة · لا تُحسب في التقدم",
+  "review.skip": "تخطَّ",
+  "review.close": "أغلق",
+  "review.goBack": "راجع هذا في الدرس {id}: {title}"
 }

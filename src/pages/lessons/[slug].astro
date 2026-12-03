@@ -7,6 +7,9 @@ import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
 import { getLessons, lessonHref, lessonSteps, type Lesson } from '@/lib/lessons';
 import { checkLesson } from '@/lib/lesson-checks';
+import { hasLessonFile, lessonJson } from '@/lib/lesson-data';
+import QuickReview, { type ReviewLesson } from '@/components/Review/QuickReview';
+import type { QuizQuestion } from '@/components/Quiz/types';
 
 const LANG = 'ar' as const;
 
@@ -14,21 +17,33 @@ export async function getStaticPaths() {
   const lessons = await getLessons('ar'); // getStaticPaths cannot read module constants
   return lessons.map((entry, i) => ({
     params: { slug: entry.data.id.replace('.', '-') },
-    props: { entry, prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
+    props: { entry, earlier: lessons.slice(0, i), prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
   }));
 }
 
 interface Props {
   entry: Lesson;
+  /** Lessons before this one, in curriculum order (for the quick review) */
+  earlier: Lesson[];
   prev: Lesson | null;
   next: Lesson | null;
 }
 
-const { entry, prev, next } = Astro.props;
+const { entry, earlier, prev, next } = Astro.props;
 // Lines, blanks and help must match the code shown (LESSON_TEMPLATE.md): the build stops otherwise.
 checkLesson(entry.data.id.replace('.', '-'), LANG, entry.body ?? '');
 const { Content } = await render(entry);
 const steps = lessonSteps(entry, LANG);
+
+// Quick review (LESSON_TEMPLATE.md): questions from the quizzes of earlier lessons.
+const review: ReviewLesson[] = earlier
+  .filter((l) => hasLessonFile(l.data.id.replace('.', '-'), `quiz.${LANG}.json`))
+  .map((l) => ({
+    lessonId: l.data.id,
+    title: l.data.title,
+    href: lessonHref(l, LANG),
+    questions: lessonJson<QuizQuestion[]>(l.data.id.replace('.', '-'), 'quiz', LANG),
+  }));
 
 const finish = {
   lessonId: entry.data.id,
@@ -48,5 +63,6 @@ const finish = {
   prevHref={prev ? lessonHref(prev, LANG) : null}
   nextHref={next ? lessonHref(next, LANG) : null}
 >
+  {review.length > 0 && <QuickReview slot="review" client:only="react" lessons={review} lang={LANG} />}
   <Content finish={finish} />
 </LessonLayout>

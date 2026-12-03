@@ -1,5 +1,6 @@
 [
   {
+    "section": "idea",
     "question": "ماذا يفعل الـ LLM في كل خطوة؟",
     "options": [
       {
@@ -22,6 +23,7 @@
     "explanation": "هذه هي الآلية الأساسية لكل نموذج لغوي."
   },
   {
+    "section": "idea",
     "question": "كيف يكتب النموذج إجابة من 200 كلمة؟",
     "options": [
       {
@@ -44,6 +46,7 @@
     "explanation": "هذه هي الحلقة: توقّع، اختر، أضف، كرّر."
   },
   {
+    "section": "idea",
     "question": "لماذا قد يقول النموذج معلومة خاطئة بثقة؟",
     "options": [
       {
@@ -66,7 +69,8 @@
     "explanation": "الجملة الخاطئة قد تكون «محتملة» لغويًا جدًا. لهذا نتحقق ولا نثق تلقائيًا."
   },
   {
-    "question": "في كود هذا الدرس، ماذا يُرجع `max(options, key=options.get)`؟",
+    "section": "predict",
+    "question": "في `tiny_llm.py`، القاموس `options` يحفظ لكل كلمة عددها. ماذا يُرجع `max(options, key=options.get)`؟",
     "options": [
       {
         "text": "الكلمة صاحبة أكبر عدد"
