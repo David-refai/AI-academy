@@ -13,6 +13,7 @@ live_env: optional
 ---
 
 import Section from '@/components/Lesson/Section.astro';
+import Goals from '@/components/Lesson/Goals.astro';
 import L from '@/components/Lesson/L.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
@@ -26,7 +27,7 @@ import Modify from '@/components/Modify/Modify.astro';
 import Exercise from '@/components/Exercise/Exercise.astro';
 import Quiz from '@/components/Quiz/Quiz.astro';
 
-<p class="lesson-goals">{frontmatter.objectives.join(' · ')}</p>
+<Goals items={frontmatter.objectives} />
 
 {/* 1–3. لماذا يهمك + الشرح — الأداة: المحاكاة */}
 <Section id="idea" title="الفكرة" tool="simulation">

@@ -43,7 +43,7 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
 
     <main id="lesson-text" class="lesson-text">
       <slot />
-      <footer class="py-7 text-[13px] text-sub">{format(t('lesson.footer'), { id: lesson.id })}</footer>
+      <footer class="mx-auto max-w-[65ch] py-7 text-[13px] text-sub">{format(t('lesson.footer'), { id: lesson.id })}</footer>
     </main>
 
     <div

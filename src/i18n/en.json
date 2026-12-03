@@ -96,5 +96,6 @@
   "lesson.tabCode": "Code",
   "lesson.splitter": "Workspace width",
   "lesson.progressShort": "{done}/{total}",
-  "code.openInEditor": "Open in editor"
+  "code.openInEditor": "Open in editor",
+  "lesson.goals": "You will learn to"
 }

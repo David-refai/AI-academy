@@ -151,9 +151,21 @@
 /* Lesson sections (explanation pane) — in the base layer, so Tailwind utilities inside islands still win */
 @layer base {
   .lesson-text { font-size: 15.5px; line-height: 1.65; }
-  .lesson-text section { max-width: 65ch; padding-block: 30px; border-top: 1px solid var(--line); }
+  /* The column keeps ~65 characters and sits in the middle of its pane */
+  .lesson-text { counter-reset: lesson-section; }
+  .lesson-text section {
+    max-width: 65ch; margin-inline: auto; padding-block: 32px;
+    border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  }
   .lesson-text section:first-of-type { border-top: 0; }
-  .lesson-text h2 { font-size: 19px; font-weight: 600; line-height: 1.3; margin: 0 0 10px; }
+  .lesson-text h2 { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
+  /* Section number above the title: «01» */
+  .lesson-text section > h2::before {
+    counter-increment: lesson-section;
+    content: counter(lesson-section, decimal-leading-zero);
+    display: block; margin-bottom: 2px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--sub);
+  }
   .lesson-text h3 { font-size: 16px; font-weight: 600; margin: 18px 0 6px; }
   .lesson-text p { margin: 0 0 12px; }
   .lesson-text ol, .lesson-text ul { padding-inline-start: 20px; margin: 0 0 12px; }
@@ -263,4 +275,5 @@
 }
 
 /* One compact line of goals under the top bar (no Hero) */
-.lesson-goals { max-width: 65ch; margin: 0; padding-top: 18px; font-size: 13px; color: var(--sub); }
+.lesson-goals { max-width: 65ch; margin: 0 auto; padding-top: 22px; font-size: 14px; color: var(--sub); }
+.lesson-goals strong { color: var(--ink); font-weight: 600; margin-inline-end: 4px; }

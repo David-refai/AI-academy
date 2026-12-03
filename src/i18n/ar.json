@@ -96,5 +96,6 @@
   "lesson.tabCode": "الكود",
   "lesson.splitter": "عرض لوحة العمل",
   "lesson.progressShort": "{done}/{total}",
-  "code.openInEditor": "افتح في المحرر"
+  "code.openInEditor": "افتح في المحرر",
+  "lesson.goals": "ستتعلّم"
 }
