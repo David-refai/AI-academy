@@ -40,38 +40,42 @@
     "lessons": [
       {
         "id": "1.0",
-        "title": "Your first agent"
+        "title": "Watch an agent think"
       },
       {
         "id": "1.1",
-        "title": "Context is everything"
+        "title": "Chatbot, assistant, workflow, agent: what's the difference?"
       },
       {
         "id": "1.2",
-        "title": "Projects and memory"
+        "title": "Context is everything"
       },
       {
         "id": "1.3",
-        "title": "Connected tools"
+        "title": "Projects and memory"
       },
       {
         "id": "1.4",
-        "title": "Skills: the key ones, and writing your first"
+        "title": "Connected tools"
       },
       {
         "id": "1.5",
-        "title": "Outside skills and plugins"
+        "title": "Skills: the key ones, and writing your first"
       },
       {
         "id": "1.6",
-        "title": "Coding agents and how to work with them"
+        "title": "Outside skills and plugins"
       },
       {
         "id": "1.7",
-        "title": "Design and diagram an agent before coding it"
+        "title": "Coding agents and how to work with them"
       },
       {
         "id": "1.8",
+        "title": "Design and diagram an agent before coding it"
+      },
+      {
+        "id": "1.9",
         "title": "When not to trust it"
       }
     ],
@@ -115,12 +119,12 @@
   },
   {
     "level": 3,
-    "title": "Your first Agent from scratch ⭐",
+    "title": "Build an agent in code ⭐",
     "outcome": "build an Agent that decides on its own when to use a tool, without any framework.",
     "lessons": [
       {
         "id": "3.1",
-        "title": "Chatbot, Workflow or Agent: what is the difference?"
+        "title": "Workflow or agent, in code"
       },
       {
         "id": "3.2",

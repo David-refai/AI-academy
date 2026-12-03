@@ -40,38 +40,42 @@
     "lessons": [
       {
         "id": "1.0",
-        "title": "أول Agent لك"
+        "title": "شاهد Agent يفكّر"
       },
       {
         "id": "1.1",
-        "title": "السياق هو كل شيء"
+        "title": "Chatbot و Assistant و Workflow و Agent: ما الفرق؟"
       },
       {
         "id": "1.2",
-        "title": "Projects والذاكرة"
+        "title": "السياق هو كل شيء"
       },
       {
         "id": "1.3",
-        "title": "الأدوات الموصولة"
+        "title": "Projects والذاكرة"
       },
       {
         "id": "1.4",
-        "title": "الـ Skills: أهمها، واكتب أول Skill لك"
+        "title": "الأدوات الموصولة"
       },
       {
         "id": "1.5",
-        "title": "Skills من الخارج والـ Plugins"
+        "title": "الـ Skills: أهمها، واكتب أول Skill لك"
       },
       {
         "id": "1.6",
-        "title": "أدوات البرمجة بالـ Agents وكيف تعمل معها"
+        "title": "Skills من الخارج والـ Plugins"
       },
       {
         "id": "1.7",
-        "title": "صمّم Agent وارسم نظامه قبل أن تبرمجه"
+        "title": "أدوات البرمجة بالـ Agents وكيف تعمل معها"
       },
       {
         "id": "1.8",
+        "title": "صمّم Agent وارسم نظامه قبل أن تبرمجه"
+      },
+      {
+        "id": "1.9",
         "title": "متى لا تثق به"
       }
     ],
@@ -115,12 +119,12 @@
   },
   {
     "level": 3,
-    "title": "أول Agent من الصفر ⭐",
+    "title": "ابنِ Agent بالكود ⭐",
     "outcome": "تبني Agent يقرر وحده متى يستخدم أداة، دون أي Framework.",
     "lessons": [
       {
         "id": "3.1",
-        "title": "ما الفرق بين Chatbot و Workflow و Agent؟"
+        "title": "Workflow أم Agent في الكود"
       },
       {
         "id": "3.2",
