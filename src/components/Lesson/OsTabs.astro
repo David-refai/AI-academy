@@ -7,7 +7,7 @@
  *     <Fragment slot="linux">…</Fragment>
  *   </OsTabs>
  * Every slot is required: the build stops if one is missing.
- * One choice switches every tab group on the page and is remembered (src/lib/os-tabs.ts).
+ * One choice switches every tab group on the page and is remembered (src/lib/pref-tabs.ts).
  * Without JavaScript all three panels show, each under its own name.
  */
 import { toLang, useTranslations } from '@/i18n';
@@ -23,7 +23,7 @@ const uid = `os-${Math.random().toString(36).slice(2, 8)}`;
 
 <script is:inline>
   // Before the panels are drawn: guess the system so the right panel shows without a flash.
-  // (The saved choice, if any, is applied by src/lib/os-tabs.ts right after.)
+  // (The saved choice, if any, is applied by src/lib/pref-tabs.ts right after.)
   (function () {
     var h = document.documentElement;
     if (h.dataset.os) return;
@@ -34,7 +34,7 @@ const uid = `os-${Math.random().toString(36).slice(2, 8)}`;
 </script>
 
 <div class="os-tabs">
-  <div class="os-tablist" role="tablist" aria-label={t('os.label')}>
+  <div class="os-tablist" data-os-tablist role="tablist" aria-label={t('os.label')}>
     {
       OS_LIST.map((os) => (
         <button type="button" role="tab" class="os-tab" id={`${uid}-${os}-tab`} aria-controls={`${uid}-${os}`} data-os-tab={os} tabindex="-1">
@@ -54,6 +54,6 @@ const uid = `os-${Math.random().toString(36).slice(2, 8)}`;
 </div>
 
 <script>
-  import { initOsTabs } from '@/lib/os-tabs';
-  initOsTabs();
+  import { initPrefTabs } from '@/lib/pref-tabs';
+  initPrefTabs();
 </script>

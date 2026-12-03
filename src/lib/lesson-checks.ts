@@ -1,9 +1,12 @@
+import type { AgentPlaygroundData, DescriptionEdit } from '@/components/AgentPlayground/types';
 import type { McqData } from '@/components/Mcq/types';
 import type { SimulationData } from '@/components/Simulation/types';
+import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Lang } from '@/i18n';
 import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mock-llm';
 import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
@@ -22,7 +25,10 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *     Investigate answers in the lesson's code file (spaces and brackets ignored);
  *  6. every quiz question names a `section` of this lesson (the quick review links there);
  *  7. a "temperature-bars" simulation shows the numbers the formula gives (its `expect`);
- *  8. every terminal Predict item has a valid answer, and texts per system name all three systems.
+ *  8. every terminal Predict item has a valid answer, and texts per system name all three systems;
+ *  9. the agent playground agrees with the Mock LLM: Predict's right option is the tool it calls
+ *     first, the agent-loop simulation shows the same calls, and Modify and «جرّب أيضًا» end the
+ *     way their `expect` says (whether a real model would do the same is checked by hand).
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -181,6 +187,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
     });
   }
 
+  // 9. The agent playground and the Mock LLM tell the same story.
+  if (hasLessonFile(dataId, 'agent-playground.ar.json')) problems.push(...checkAgentPlayground(dataId, lang));
+
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);
 }
 
@@ -207,4 +216,55 @@ export function checkRenames(lessonIds: string[]): void {
     if (now !== d.to) problems.push(`draft "${d.draft}": "to" is ${d.to} but ${d.lesson}/${d.file} is now ${now}`);
   }
   if (problems.length) throw new Error(`src/data/lesson-renames.json is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/** Check 9: what the lesson says the agent does is what the Mock LLM really does. */
+function checkAgentPlayground(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const file = `agent-playground.${lang}.json`;
+  const data = lessonJson<AgentPlaygroundData>(dataId, 'agent-playground', lang);
+  const { scenario } = data;
+  const tools = scenario.tools.map((t) => t.def);
+  const names = tools.map((t) => t.function.name);
+
+  const withEdit = (edit: DescriptionEdit): ToolDef[] =>
+    tools.map((t) => (t.function.name === edit.tool ? { ...t, function: { ...t.function, description: edit.description } } : t));
+
+  // a. The run as the lesson starts: it ends with an answer; Predict's right option is its first call.
+  const run = runAgent(scenario, tools, data.request);
+  const calls = calledTools(run);
+  if (outcome(run) !== 'answer') problems.push(`${file}: the agent does not answer (it ends with "${outcome(run)}")`);
+  const right = data.predict.options.filter((o) => o.tool === (calls[0] ?? null));
+  if (right.length !== 1)
+    problems.push(`${file}: predict needs exactly one option with "tool": ${JSON.stringify(calls[0] ?? null)} (the first call), found ${right.length}`);
+  for (const q of data.investigate)
+    if (!q.options[q.answer]) problems.push(`${file}: investigate "${q.question}" has no option ${q.answer}`);
+
+  // b. The simulation shows the same calls and ends with the answer.
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'agent-loop') {
+      const scenes = sim.steps.map((s) => s.scene as AgentLoopScene);
+      const shown = scenes.flatMap((s) => (s.call ? [s.call] : []));
+      if (shown.join() !== calls.join())
+        problems.push(`simulation calls [${shown.join(', ')}], but the Mock LLM calls [${calls.join(', ')}]`);
+      if (!scenes[scenes.length - 1]?.answer) problems.push('the last simulation step should be the answer ("answer": true)');
+    }
+  }
+
+  // c. Modify: the check fails on the original, passes on the edit, and the edit ends as `expect` says.
+  const { modify, tryAlso } = data;
+  for (const edit of [modify.edit, tryAlso.edit])
+    if (!names.includes(edit.tool)) problems.push(`${file}: edit of unknown tool "${edit.tool}"`);
+  if (!scenario.concepts[modify.check.without]) problems.push(`${file}: modify.check.without "${modify.check.without}" is not a concept`);
+  const original = tools.find((t) => t.function.name === modify.check.tool)?.function.description ?? '';
+  if (!findWord(scenario, modify.check.without, original))
+    problems.push(`${file}: the original description of ${modify.check.tool} already passes the Modify check`);
+  if (modify.edit.tool !== modify.check.tool || findWord(scenario, modify.check.without, modify.edit.description))
+    problems.push(`${file}: modify.edit does not pass the Modify check`);
+  for (const [name, part] of [['modify', modify], ['tryAlso', tryAlso]] as const) {
+    const got = outcome(runAgent(scenario, withEdit(part.edit), data.request));
+    if (got !== part.expect) problems.push(`${file}: ${name} expects "${part.expect}", but the Mock LLM ends with "${got}"`);
+  }
+  return problems;
 }

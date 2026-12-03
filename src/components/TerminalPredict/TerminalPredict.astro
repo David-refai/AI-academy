@@ -24,6 +24,6 @@ if (!items[item]) throw new Error(`terminal-predict.${lang}.json of lesson ${id}
 <TerminalPredictIsland client:visible lessonId={toLessonId(id)} data={items[item]} item={item} count={items.length} lang={lang} />
 
 <script>
-  import { initOsTabs } from '@/lib/os-tabs';
-  initOsTabs();
+  import { initPrefTabs } from '@/lib/pref-tabs';
+  initPrefTabs();
 </script>

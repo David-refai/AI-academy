@@ -23,7 +23,7 @@ const SHELL = { mac: 'Terminal', windows: 'PowerShell', linux: 'Terminal' } as c
 /**
  * Pick a prediction → the command appears → run it in your own terminal → «شغّلته» shows what
  * you should see, marks your prediction and explains. Per-system texts follow the page's
- * Mac · Windows · Linux choice (src/lib/os-tabs.ts).
+ * Mac · Windows · Linux choice (src/lib/pref-tabs.ts).
  */
 export default function TerminalPredictIsland({ lessonId, data, item, count, lang }: Props) {
   const t = useTranslations(lang);
@@ -32,7 +32,7 @@ export default function TerminalPredictIsland({ lessonId, data, item, count, lan
 
   // Tabs drawn by this island get their selected state from the page.
   useEffect(() => {
-    document.dispatchEvent(new Event('os-tabs:sync'));
+    document.dispatchEvent(new Event('pref-tabs:sync'));
   }, [chosen, ran]);
 
   const run = () => {
@@ -48,7 +48,7 @@ export default function TerminalPredictIsland({ lessonId, data, item, count, lan
       block(value, null)
     ) : (
       <div className="os-tabs my-2">
-        <div className="os-tablist" role="tablist" aria-label={t('os.label')}>
+        <div className="os-tablist" data-os-tablist role="tablist" aria-label={t('os.label')}>
           {OS_LIST.map((os) => (
             <button key={os} type="button" role="tab" className="os-tab" data-os-tab={os} tabIndex={-1}>
               {t(`os.${os}`)}

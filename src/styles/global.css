@@ -345,7 +345,8 @@
 .lesson-goals strong { color: var(--ink); font-weight: 600; margin-inline-end: 4px; }
 .lesson-verified { margin: 6px 0 0; font-size: 13px; color: var(--sub); }
 
-/* Mac · Windows · Linux tabs (Lesson/OsTabs.astro, src/lib/os-tabs.ts): <html data-os> picks the panel */
+/* Site-wide tab groups (src/lib/pref-tabs.ts): <html data-os> picks the Mac · Windows · Linux panel
+   (Lesson/OsTabs.astro), <html data-tool> the Claude · OpenAI panel (Lesson/ToolTabs.astro) */
 .os-tabs { margin: 14px 0; }
 .os-tablist { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--alt); margin-bottom: 10px; }
 .os-tab { font: inherit; font-size: 13.5px; border: 0; background: none; color: var(--sub); padding: 5px 14px; border-radius: var(--radius-pill); cursor: pointer; }
@@ -356,16 +357,41 @@
 .os-panel-label { display: none; font-weight: 600; margin: 12px 0 4px; }
 html[data-os="mac"] .os-tab[data-os-tab="mac"],
 html[data-os="windows"] .os-tab[data-os-tab="windows"],
-html[data-os="linux"] .os-tab[data-os-tab="linux"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+html[data-os="linux"] .os-tab[data-os-tab="linux"],
+html[data-tool="claude"] .os-tab[data-tool-tab="claude"],
+html[data-tool="openai"] .os-tab[data-tool-tab="openai"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 html[data-os="mac"] .os-panel[data-os-panel="mac"],
 html[data-os="windows"] .os-panel[data-os-panel="windows"],
-html[data-os="linux"] .os-panel[data-os-panel="linux"] { display: block; }
+html[data-os="linux"] .os-panel[data-os-panel="linux"],
+html[data-tool="claude"] .os-panel[data-tool-panel="claude"],
+html[data-tool="openai"] .os-panel[data-tool-panel="openai"] { display: block; }
 /* Without JavaScript: every panel, each under its name, and no tabs */
-html:not([data-os]) .os-panel, html:not([data-os]) .os-panel-label { display: block; }
-html:not([data-os]) .os-tablist { display: none; }
+html:not([data-os]) [data-os-panel], html:not([data-os]) [data-os-panel] > .os-panel-label,
+html:not([data-tool]) [data-tool-panel], html:not([data-tool]) [data-tool-panel] > .os-panel-label { display: block; }
+html:not([data-os]) [data-os-tablist], html:not([data-tool]) [data-tool-tablist] { display: none; }
 
 /* Terminal card: copy button and expected output */
 .term-cmd { margin: 0; overflow-x: auto; background: var(--code); padding: 12px 16px; font: 13.5px/1.65 var(--font-mono); direction: ltr; text-align: left; }
 .term-out { margin: 0; border-top: 1px solid var(--line); padding: 10px 16px; font: 13px/1.55 var(--font-mono); direction: ltr; text-align: left; white-space: pre-wrap; color: var(--sub); }
 .term-out-label { display: block; font-family: var(--font-sans); font-size: 12px; margin-bottom: 4px; direction: rtl; text-align: start; }
 html[dir="ltr"] .term-out-label { direction: ltr; }
+
+/* Agent playground (AgentPlayground/, lesson 1.0): request, tool cards, steps of a run */
+.agent-request { margin: 2px 0 0; display: inline-block; padding: 8px 14px; border-radius: 14px; background: var(--alt); font-weight: 600; }
+.agent-desc {
+  display: block; width: 100%; margin-top: 4px; padding: 7px 10px; resize: vertical;
+  font: inherit; font-size: 14px; line-height: 1.5; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+}
+.agent-desc:focus { outline: 2px solid color-mix(in srgb, var(--blue) 40%, transparent); outline-offset: 0; border-color: var(--blue); }
+.agent-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.agent-step { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); animation: agent-step-in 0.3s ease-out; }
+.agent-step.is-call { border-color: color-mix(in srgb, var(--blue) 45%, var(--line)); }
+.agent-step.is-answer { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.agent-step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--sub); }
+.agent-step-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--alt); color: var(--ink); font-size: 11.5px; }
+.agent-json { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--alt); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; max-height: 220px; overflow: auto; white-space: pre; text-align: left; }
+.try-also { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.predict-box.is-text .opt { font-family: inherit; font-size: 14px; }
+@keyframes agent-step-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .agent-step { animation: none; } }

@@ -1,0 +1,51 @@
+---
+/**
+ * The same step in Claude and in OpenAI's tools (ChatGPT or Codex, per feature), for unit 1
+ * (docs/LESSON_TEMPLATE.md «دروس الوحدة 1»). Usage in MDX:
+ *   <ToolTabs>
+ *     <Fragment slot="claude">…</Fragment>
+ *     <Fragment slot="openai">…</Fragment>
+ *   </ToolTabs>
+ * Both slots are required: if a feature is missing in one tool, its tab says so.
+ * One choice switches every tool tab group and is remembered (src/lib/pref-tabs.ts).
+ */
+import { toLang, useTranslations } from '@/i18n';
+import { TOOL_LIST } from '@/lib/pref-tabs';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+for (const tool of TOOL_LIST) {
+  if (!Astro.slots.has(tool)) throw new Error(`<ToolTabs> has no slot="${tool}" (every step needs Claude and OpenAI)`);
+}
+const uid = `tool-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<script is:inline>
+  // Before the panels are drawn: Claude first, unless a choice is applied right after.
+  if (!document.documentElement.dataset.tool) document.documentElement.dataset.tool = 'claude';
+</script>
+
+<div class="os-tabs">
+  <div class="os-tablist" data-tool-tablist role="tablist" aria-label={t('tool.label')}>
+    {
+      TOOL_LIST.map((tool) => (
+        <button type="button" role="tab" class="os-tab" id={`${uid}-${tool}-tab`} aria-controls={`${uid}-${tool}`} data-tool-tab={tool} tabindex="-1">
+          {t(`tool.${tool}`)}
+        </button>
+      ))
+    }
+  </div>
+  {
+    TOOL_LIST.map((tool) => (
+      <div class="os-panel" role="tabpanel" id={`${uid}-${tool}`} aria-labelledby={`${uid}-${tool}-tab`} data-tool-panel={tool}>
+        <p class="os-panel-label">{t(`tool.${tool}`)}</p>
+        <slot name={tool} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { initPrefTabs } from '@/lib/pref-tabs';
+  initPrefTabs();
+</script>

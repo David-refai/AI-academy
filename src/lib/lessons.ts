@@ -31,8 +31,10 @@ export function lessonSteps(lesson: Lesson, lang: Lang): LessonStep[] {
   const dataId = lesson.data.id.replace('.', '-'); // "2-1"
   const steps: LessonStep[] = [];
   if (lesson.data.has_simulation) steps.push('simulation');
-  if (hasLessonFile(dataId, `predict.${lang}.json`) || hasLessonFile(dataId, `terminal-predict.${lang}.json`)) steps.push('predict');
-  if (hasLessonFile(dataId, `modify.${lang}.json`)) steps.push('modify');
+  // The agent playground (lesson 1.0) has a Predict part and a Modify part in one file.
+  const agent = hasLessonFile(dataId, `agent-playground.${lang}.json`);
+  if (agent || hasLessonFile(dataId, `predict.${lang}.json`) || hasLessonFile(dataId, `terminal-predict.${lang}.json`)) steps.push('predict');
+  if (agent || hasLessonFile(dataId, `modify.${lang}.json`)) steps.push('modify');
   if (hasLessonFile(dataId, 'exercise.py')) steps.push('exercise');
   if (hasLessonFile(dataId, 'check_setup.py')) steps.push('setup');
   if (hasLessonFile(dataId, `quiz.${lang}.json`)) steps.push('quiz');

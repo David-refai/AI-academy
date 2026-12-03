@@ -1,0 +1,28 @@
+---
+/**
+ * An agent with fake tools, run by the Mock LLM (lesson 1.0). Usage in MDX (inside a card <Section>):
+ *   <AgentPlayground id="1-0" part="explore" />   Predict + Run + Investigate
+ *   <AgentPlayground id="1-0" part="modify" />    edit a tool's description, then «جرّب أيضًا»
+ * Reads src/data/lessons/<id>/agent-playground.<lang>.json (./types.ts).
+ */
+import AgentPlaygroundIsland from './AgentPlaygroundIsland';
+import type { AgentPlaygroundData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<AgentPlaygroundIsland
+  client:visible
+  lessonId={toLessonId(id)}
+  data={lessonJson<AgentPlaygroundData>(id, 'agent-playground', lang)}
+  part={part}
+  lang={lang}
+/>

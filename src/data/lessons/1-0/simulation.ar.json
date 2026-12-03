@@ -1,0 +1,334 @@
+{
+  "view": "agent-loop",
+  "steps": [
+    {
+      "caption": "تكتب طلبك. **البرنامج** الذي يشغّل الـ Agent يضعه في قائمة الرسائل.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "user",
+        "packet": {
+          "from": "user",
+          "to": "program",
+          "text": "ما الوظائف التي تناسبني؟"
+        },
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "البرنامج يرسل الرسائل إلى النموذج، ومعها **اسم كل أداة ووصفها**. النموذج لا يرى الأدوات نفسها، ولا يشغّلها.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "model",
+        "packet": {
+          "from": "program",
+          "to": "model",
+          "text": "messages + tools"
+        },
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "النموذج لا يكتب إجابة بعد. يرد بطلب: «شغّل `read_cv`». هذا **قرار**، لا تنفيذ.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "model",
+        "packet": {
+          "from": "model",
+          "to": "program",
+          "text": "read_cv()"
+        },
+        "call": "read_cv",
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `read_cv()`"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "البرنامج يشغّل `read_cv`، ويضيف نتيجتها إلى الرسائل.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "tools",
+        "packet": {
+          "from": "tools",
+          "to": "program",
+          "text": "{\"skills\": [\"Python\", \"SQL\", \"Git\"], \"city\": \"الرياض\"}"
+        },
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `read_cv()`"
+          },
+          {
+            "role": "tool",
+            "text": "`{\"skills\": [\"Python\", \"SQL\", \"Git\"], \"city\": \"الرياض\", …}`"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "الرسائل كلها تعود إلى النموذج. صار يعرف مهاراتك ومدينتك، فيطلب `search_jobs` بها.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "model",
+        "packet": {
+          "from": "model",
+          "to": "program",
+          "text": "search_jobs(skills=[\"Python\", \"SQL\", \"Git\"], city=\"الرياض\")"
+        },
+        "call": "search_jobs",
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `read_cv()`"
+          },
+          {
+            "role": "tool",
+            "text": "`{\"skills\": [\"Python\", \"SQL\", \"Git\"], \"city\": \"الرياض\", …}`"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `search_jobs(skills, city)`"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "البرنامج يشغّل `search_jobs`، والنتيجة 3 إعلانات تُضاف إلى الرسائل.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "tools",
+        "packet": {
+          "from": "tools",
+          "to": "program",
+          "text": "[3 إعلانات]"
+        },
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `read_cv()`"
+          },
+          {
+            "role": "tool",
+            "text": "`{\"skills\": [\"Python\", \"SQL\", \"Git\"], \"city\": \"الرياض\", …}`"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `search_jobs(skills, city)`"
+          },
+          {
+            "role": "tool",
+            "text": "3 إعلانات"
+          }
+        ]
+      }
+    },
+    {
+      "caption": "لا ينقص النموذجَ شيء: يرد **بنص بلا طلب أداة**، فتتوقف الحلقة وتصلك الإجابة.",
+      "scene": {
+        "boxes": [
+          {
+            "id": "user",
+            "label": "أنت"
+          },
+          {
+            "id": "program",
+            "label": "البرنامج",
+            "sub": "حلقة الـ Agent"
+          },
+          {
+            "id": "model",
+            "label": "النموذج",
+            "sub": "LLM"
+          },
+          {
+            "id": "tools",
+            "label": "الأدوات",
+            "sub": "`read_cv` · `search_jobs`"
+          }
+        ],
+        "active": "user",
+        "packet": {
+          "from": "program",
+          "to": "user",
+          "text": "وجدتُ 3 وظائف في الرياض…"
+        },
+        "answer": true,
+        "messages": [
+          {
+            "role": "user",
+            "text": "ما الوظائف التي تناسبني؟"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `read_cv()`"
+          },
+          {
+            "role": "tool",
+            "text": "`{\"skills\": [\"Python\", \"SQL\", \"Git\"], \"city\": \"الرياض\", …}`"
+          },
+          {
+            "role": "assistant",
+            "text": "tool_calls: `search_jobs(skills, city)`"
+          },
+          {
+            "role": "tool",
+            "text": "3 إعلانات"
+          },
+          {
+            "role": "assistant",
+            "text": "وجدتُ 3 وظائف في الرياض تناسب مهاراتك…"
+          }
+        ]
+      }
+    }
+  ]
+}
