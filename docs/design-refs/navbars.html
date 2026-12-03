@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Navbars reference</title>
+<style>
+:root{--bg:#f5f5f7;--card:#ffffff;--ink:#1d1d1f;--sub:#6e6e73;--muted:#86868b;--line:#d2d2d7;--blue:#0071e3;--green:#1d8a3a;--track:#e8e8ed;--sel:#ececf0}
+body{margin:0;padding:28px;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"SF Arabic","IBM Plex Sans Arabic",system-ui,sans-serif;width:980px}
+.lbl{font-size:13px;color:var(--sub);margin:0 0 8px}
+.bar{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:20px;padding:0 18px}
+.logo{display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:600}
+.btn{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+.seg{flex:1;height:4px;border-radius:2px;background:var(--track)}
+</style>
+</head>
+<body>
+<p class="lbl">أ. شريط الموقع (الصفحة الرئيسية وصفحات الوحدات) — ارتفاع 60px</p>
+<div class="bar" style="height:60px">
+  <div style="display:flex;align-items:center;gap:10px"><div class="logo" style="width:30px;height:30px;border-radius:8px;font-size:13px">AI</div><span style="font-size:16px;font-weight:600">أكاديمية AI</span></div>
+  <nav style="display:flex;gap:4px;font-size:14px"><span style="padding:6px 12px;border-radius:8px;background:var(--sel)">المنهاج</span><span style="padding:6px 12px;color:var(--sub)">تقدّمي</span><span style="padding:6px 12px;color:var(--sub)">المشاريع</span></nav>
+  <div style="flex:1"></div>
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub)"><div style="width:90px;height:6px;border-radius:3px;background:var(--track);overflow:hidden"><div style="width:16%;height:100%;background:var(--blue)"></div></div>3 / 19</div>
+  <span class="btn">EN</span>
+  <span style="font-size:14px;padding:0 14px;height:34px;line-height:34px;border-radius:980px;background:var(--blue);color:#fff">تابع الدرس ←</span>
+</div>
+
+<p class="lbl" style="margin-top:28px">ب. شريط الدرس (داخل أي درس) — 56px + شريط تقدم 4px</p>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden">
+  <div style="height:56px;display:flex;align-items:center;gap:14px;padding:0 18px">
+    <div class="logo" style="width:26px;height:26px;border-radius:7px;font-size:11px">AI</div>
+    <div style="font-size:14px;color:var(--sub)">الوحدة 1 <span style="padding:0 6px">/</span><span style="color:var(--ink);font-weight:600">1.1 ما هو LLM؟</span></div>
+    <div style="flex:1"></div>
+    <span class="btn">☰ الأقسام</span>
+    <div style="display:flex;gap:4px"><span class="btn">→ السابق</span><span class="btn">التالي ←</span></div>
+  </div>
+  <div style="display:flex;gap:3px;padding:0 18px 10px">
+    <div class="seg" style="background:var(--green)"></div><div class="seg" style="background:var(--green)"></div><div class="seg" style="background:var(--blue)"></div><div class="seg"></div><div class="seg"></div>
+  </div>
+</div>
+<p style="font-size:12px;color:var(--muted);margin-top:8px">الأجزاء الخمسة: محاكاة · توقّع · عدّل · تمرين · اختبار — الأخضر منجز، والأزرق الجزء الحالي</p>
+</body>
+</html>
