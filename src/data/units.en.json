@@ -36,11 +36,11 @@
   {
     "level": 1,
     "title": "Use Agents like a pro",
-    "outcome": "use Claude and ChatGPT like a pro (context, Projects, memory, connected tools, Skills, coding Agents), write a simple Skill, and design a complete Agent as a spec before any code.",
+    "outcome": "You use Claude, ChatGPT and Codex well (context, projects, memory, connected tools, skills, plugins and coding agents), write a simple skill, and design an agent and diagram its system before any code.",
     "lessons": [
       {
         "id": "1.0",
-        "title": "Your first Agent"
+        "title": "Your first agent"
       },
       {
         "id": "1.1",
@@ -56,22 +56,26 @@
       },
       {
         "id": "1.4",
-        "title": "Skills"
+        "title": "Skills: the key ones, and writing your first"
       },
       {
         "id": "1.5",
-        "title": "Working with coding Agents"
+        "title": "Outside skills and plugins"
       },
       {
         "id": "1.6",
-        "title": "Design an Agent before you code it"
+        "title": "Coding agents and how to work with them"
       },
       {
         "id": "1.7",
+        "title": "Design and diagram an agent before coding it"
+      },
+      {
+        "id": "1.8",
         "title": "When not to trust it"
       }
     ],
-    "project": "No coding: a complete JobAgent spec (the task, the tools, the limits, when it asks for approval, and how success is measured), and a Skill that analyses a job ad and compares it with your CV inside Claude or ChatGPT."
+    "project": "No code: a full JobAgent spec with a system diagram, and a skill that analyses a job ad against your CV, working in Claude and Codex."
   },
   {
     "level": 2,
