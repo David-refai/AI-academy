@@ -1,27 +1,31 @@
 import { format, useTranslations, type Lang } from '@/i18n';
+import { GLOSSARY_HREF } from '@/lib/glossary';
 
 interface Props {
   lang: Lang;
-  /** Lessons finished / lessons in units 0–2 */
-  done: number;
-  total: number;
+  /** Which link is the current page */
+  current: 'curriculum' | 'glossary';
+  /** Lessons finished / lessons in units 0–2 (left out on pages that do not read progress) */
+  progress?: { done: number; total: number };
   /** The last lesson opened (or the first one), null if no lesson exists yet */
-  continueHref: string | null;
+  continueHref?: string | null;
 }
 
 /**
  * Site bar (60px) — docs/design-refs/navbars.png "أ": logo, Curriculum · My progress · Projects
- * (anchors on the home page), overall progress, language, «Continue lesson».
- * On phones the links and the language move into a ☰ menu.
+ * (anchors on the home page) · Glossary (Arabic only for now), overall progress, language,
+ * «Continue lesson». On phones the links and the language move into a ☰ menu.
+ * Also rendered without JS on /glossary (the ☰ menu is a <details>).
  */
-export default function SiteBar({ lang, done, total, continueHref }: Props) {
+export default function SiteBar({ lang, current, progress, continueHref = null }: Props) {
   const t = useTranslations(lang);
   const home = lang === 'ar' ? '/' : `/${lang}/`;
   const other = lang === 'ar' ? '/en/' : '/';
   const links = [
-    { href: '#curriculum', label: t('nav.curriculum'), current: true },
-    { href: '#progress', label: t('nav.progress'), current: false },
-    { href: '#projects', label: t('nav.projects'), current: false },
+    { href: `${home}#curriculum`, label: t('nav.curriculum'), current: current === 'curriculum' },
+    { href: `${home}#progress`, label: t('nav.progress'), current: false },
+    { href: `${home}#projects`, label: t('nav.projects'), current: false },
+    ...(lang === 'ar' ? [{ href: GLOSSARY_HREF, label: t('nav.glossary'), current: current === 'glossary' }] : []),
   ];
 
   return (
@@ -43,14 +47,19 @@ export default function SiteBar({ lang, done, total, continueHref }: Props) {
 
       <span className="flex-1" />
 
-      <div className="site-progress" aria-label={format(t('home.overall'), { done, total })}>
-        <span className="h-1.5 w-[90px] overflow-hidden rounded-full bg-line" aria-hidden="true">
-          <span className="block h-full bg-accent" style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
-        </span>
-        <span dir="ltr" className="tabular-nums">
-          {done} / {total}
-        </span>
-      </div>
+      {progress && (
+        <div className="site-progress" aria-label={format(t('home.overall'), progress)}>
+          <span className="h-1.5 w-[90px] overflow-hidden rounded-full bg-line" aria-hidden="true">
+            <span
+              className="block h-full bg-accent"
+              style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
+            />
+          </span>
+          <span dir="ltr" className="tabular-nums">
+            {progress.done} / {progress.total}
+          </span>
+        </div>
+      )}
 
       <a href={other} className="bar-btn site-lang" lang={lang === 'ar' ? 'en' : 'ar'} aria-label={t('nav.otherLangLabel')}>
         {t('nav.otherLang')}

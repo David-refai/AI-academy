@@ -94,8 +94,8 @@ export default function HomeIsland({ units, lang }: Props) {
     <>
       <SiteBar
         lang={lang}
-        done={doneCount}
-        total={lessons.length}
+        current="curriculum"
+        progress={{ done: doneCount, total: lessons.length }}
         continueHref={next?.href ?? null}
       />
       <main className="mx-auto max-w-[960px] px-5 pb-16">

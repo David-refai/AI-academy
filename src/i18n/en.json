@@ -122,5 +122,13 @@
   "step.predict": "Predict",
   "step.modify": "Modify",
   "step.exercise": "Exercise",
-  "step.quiz": "Quiz"
+  "step.quiz": "Quiz",
+  "nav.glossary": "Glossary",
+  "glossary.title": "Glossary",
+  "glossary.lead": "Every technical term in the lessons, with a short definition. The list grows with each new lesson.",
+  "glossary.groups": "Glossary groups",
+  "glossary.cat.ai": "AI concepts",
+  "glossary.cat.python": "Python",
+  "glossary.firstSeen": "First used: lesson {id} →",
+  "glossary.more": "On the glossary page →"
 }

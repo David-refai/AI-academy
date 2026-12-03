@@ -149,6 +149,35 @@
     cursor: pointer;
   }
   .line-link:hover { background: color-mix(in srgb, var(--blue) 18%, transparent); }
+
+  /* Glossary terms (<Term>): dotted underline, a definition card on hover / focus / tap */
+  .term-wrap { position: relative; }
+  .term {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help;
+    text-decoration: underline dotted color-mix(in srgb, var(--blue) 70%, transparent);
+    text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+  }
+  .term:hover, .term:focus-visible { color: var(--blue); }
+  .term-card {
+    display: none; position: absolute; z-index: 40; top: 100%; inset-inline-start: 0;
+    width: 300px; margin-top: 6px; padding: 12px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+    font-size: 14px; line-height: 1.6; font-weight: 400; color: var(--ink); text-align: start;
+  }
+  /* An invisible bridge over the 6px gap, so the pointer can move from the term into the card */
+  .term-card::before { content: ""; position: absolute; inset-inline: 0; top: -8px; height: 8px; }
+  .term-card.is-flipped { inset-inline-start: auto; inset-inline-end: 0; }
+  .term-wrap:hover .term-card, .term-wrap:focus-within .term-card { display: block; }
+  .term-name { display: block; font-weight: 700; font-size: 15px; }
+  .term-ar { display: block; color: var(--sub); font-size: 13px; }
+  .term-def { display: block; margin-top: 6px; }
+  .term-more { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; }
+  .term-more:hover { text-decoration: underline; }
+  /* Phones: the card sits at the bottom of the screen, full width */
+  @media (max-width: 639.98px) {
+    .term-card, .term-card.is-flipped { position: fixed; top: auto; bottom: 16px; inset-inline: 16px; width: auto; margin: 0; }
+    .term-card::before { display: none; }
+  }
 }
 
 /* Lesson sections (explanation pane) — in the base layer, so Tailwind utilities inside islands still win */
@@ -214,6 +243,9 @@
 .site-menu { position: relative; display: none; }
 .site-menu summary { list-style: none; }
 .site-menu summary::-webkit-details-marker { display: none; }
+/* Glossary page: anchors clear the 60px site bar; the entry a <Term> link opened is outlined */
+.glossary-group, .glossary-entry { scroll-margin-top: 76px; }
+.glossary-entry:target { border-color: var(--blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 15%, transparent); }
 @media (max-width: 799.98px) {
   .site-bar { gap: 10px; }
   .site-links, .site-progress, .site-lang { display: none; }

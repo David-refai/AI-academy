@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations, type Lang } from '@/i18n';
 import { lessonState, useStore } from '@/lib/lesson-state';
 import { progressStore, type LessonStep } from '@/lib/progress';
+import { GLOSSARY_HREF } from '@/lib/glossary';
 
 interface Props {
   lessonId: string;
@@ -15,7 +16,7 @@ interface Entry {
   title: string;
 }
 
-/** ☰ menu in the top bar: the lesson's sections, with ✓ on the finished ones. */
+/** ☰ menu in the top bar: the lesson's sections, with ✓ on the finished ones, then the glossary. */
 export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
   const t = useTranslations(lang);
   const [open, setOpen] = useState(false);
@@ -87,6 +88,14 @@ export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
               </li>
             ))}
           </ol>
+          {lang === 'ar' && (
+            <a
+              href={GLOSSARY_HREF}
+              className="mt-1 block rounded-lg border-t border-line px-3 py-1.5 text-[13px] text-sub no-underline hover:bg-alt"
+            >
+              {t('nav.glossary')}
+            </a>
+          )}
         </nav>
       )}
     </div>

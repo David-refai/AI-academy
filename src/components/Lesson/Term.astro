@@ -1,0 +1,44 @@
+---
+/**
+ * A technical term linked to the glossary (docs/LESSON_TEMPLATE.md), on its first use in a lesson.
+ * Usage in MDX:  <Term id="token">Tokens</Term>
+ * Dotted underline; hover or keyboard focus opens a small card with the definition and a link
+ * to /glossary. On phones the first tap opens the card (focus) and the link inside follows.
+ * Pure HTML + CSS, so it also works inside text passed into islands (Explore, Exercise).
+ */
+import { useTranslations, toLang } from '@/i18n';
+import { GLOSSARY_HREF, getTerm, inlineHtml } from '@/lib/glossary';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const term = getTerm(id); // throws for an unknown id
+const t = useTranslations(toLang(Astro.currentLocale));
+const cardId = `term-${id}-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<span class="term-wrap"><button type="button" class="term" aria-describedby={cardId}><slot /></button><span
+    class="term-card"
+    id={cardId}
+    role="tooltip"
+  ><bdi class="term-name" set:html={inlineHtml(term.term)} />{term.ar && <span class="term-ar" set:html={inlineHtml(term.ar)} />}<span
+      class="term-def"
+      set:html={inlineHtml(term.def)}
+    /><a class="term-more" href={`${GLOSSARY_HREF}#${id}`}>{t('glossary.more')}</a></span
+  ></span>
+
+<script>
+  // Keep the card inside the screen: if it would cross an edge, anchor it to the other side.
+  const place = (e: Event) => {
+    const wrap = (e.target as Element | null)?.closest?.('.term-wrap');
+    const card = wrap?.querySelector<HTMLElement>('.term-card');
+    if (!card) return;
+    card.classList.remove('is-flipped');
+    const r = card.getBoundingClientRect();
+    if (r.width && (r.left < 8 || r.right > window.innerWidth - 8)) card.classList.add('is-flipped');
+  };
+  document.addEventListener('mouseover', place);
+  document.addEventListener('focusin', place);
+</script>

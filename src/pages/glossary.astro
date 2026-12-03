@@ -1,0 +1,61 @@
+---
+/**
+ * Glossary page («المصطلحات») — every term used in the written lessons, in two groups
+ * (AI concepts, Python), alphabetical inside each group. <Term> links point to #<id> here.
+ * Arabic only for now (docs/DESIGN.md).
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteBar from '@/components/Home/SiteBar';
+import { format, useTranslations } from '@/i18n';
+import { getGlossary, type GlossaryCategory, glossaryCategories, inlineHtml, termLessonHref } from '@/lib/glossary';
+
+const lang = 'ar';
+const t = useTranslations(lang);
+const catLabel = (c: GlossaryCategory) => t(c === 'ai' ? 'glossary.cat.ai' : 'glossary.cat.python');
+const plain = (s: string) => s.replace(/[`*.()]/g, '').toLowerCase();
+const groups = glossaryCategories.map((category) => ({
+  category,
+  terms: getGlossary()
+    .filter((term) => term.category === category)
+    .sort((a, b) => plain(a.term).localeCompare(plain(b.term), 'en')),
+}));
+---
+
+<BaseLayout title={`${t('glossary.title')} · ${t('site.name')}`} lang={lang}>
+  <SiteBar lang={lang} current="glossary" />
+  <main class="mx-auto max-w-[760px] px-5 pb-16">
+    <header class="pt-9 pb-4">
+      <h1 class="m-0 text-[28px] leading-tight font-bold">{t('glossary.title')}</h1>
+      <p class="mt-1 mb-0 text-[15px] text-sub">{t('glossary.lead')}</p>
+      <nav class="mt-4 flex gap-2" aria-label={t('glossary.groups')}>
+        {groups.map((g) => (
+          <a href={`#group-${g.category}`} class="chip no-underline hover:text-ink">
+            <bdi>{catLabel(g.category)}</bdi> · {g.terms.length}
+          </a>
+        ))}
+      </nav>
+    </header>
+
+    {groups.map((g) => (
+      <section id={`group-${g.category}`} class="glossary-group border-t border-line pt-6 pb-4" aria-labelledby={`group-${g.category}-title`}>
+        <h2 id={`group-${g.category}-title`} class="m-0 mb-3 text-[19px] font-bold"><bdi>{catLabel(g.category)}</bdi></h2>
+        <dl class="m-0 grid gap-2">
+          {g.terms.map((term) => (
+            <div id={term.id} class="glossary-entry card px-4 py-3">
+              <dt class="flex flex-wrap items-baseline gap-x-3">
+                <bdi class="text-[16px] font-bold" set:html={inlineHtml(term.term)} />
+                {term.ar && <span class="text-[13.5px] text-sub" set:html={inlineHtml(term.ar)} />}
+              </dt>
+              <dd class="m-0 mt-1 text-[14.5px] leading-[1.65]">
+                <span set:html={inlineHtml(term.def)} />
+                <a href={termLessonHref(term)} class="mt-1.5 block text-[13px] text-sub no-underline hover:text-accent">
+                  {format(t('glossary.firstSeen'), { id: term.lesson })}
+                </a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </main>
+</BaseLayout>

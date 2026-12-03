@@ -122,5 +122,13 @@
   "step.predict": "توقّع",
   "step.modify": "عدّل",
   "step.exercise": "التمرين",
-  "step.quiz": "الاختبار"
+  "step.quiz": "الاختبار",
+  "nav.glossary": "المصطلحات",
+  "glossary.title": "المصطلحات",
+  "glossary.lead": "كل مصطلح تقني في الدروس، بتعريف قصير. تكبر القائمة مع كل درس جديد.",
+  "glossary.groups": "أقسام المصطلحات",
+  "glossary.cat.ai": "مفاهيم AI",
+  "glossary.cat.python": "Python",
+  "glossary.firstSeen": "أول ظهور: الدرس {id} ←",
+  "glossary.more": "في صفحة المصطلحات ←"
 }
