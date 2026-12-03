@@ -17,6 +17,8 @@ export interface LessonProgress {
   completedSteps: LessonStep[];
   /** ISO timestamp of the last change, e.g. "2026-12-02T14:00:00.000Z" */
   updatedAt: string | null;
+  /** ISO timestamp of the last time the lesson page was opened (for "continue where you left off"). */
+  lastOpenedAt: string | null;
 }
 
 export type ProgressListener = (lessonId: string) => void;
@@ -43,11 +45,8 @@ export interface ProgressStore {
   /** Set a site-wide marker (it stays until reset()). */
   setFlag(name: string): Promise<void>;
 
-  /** A saved interface choice, e.g. "split" → "55". Null if never set. */
-  getPreference(name: string): Promise<string | null>;
-
-  /** Save an interface choice (it stays until reset()). */
-  setPreference(name: string, value: string): Promise<void>;
+  /** Record that the learner opened this lesson now. */
+  markOpened(lessonId: string): Promise<void>;
 
   /** Erase progress for one lesson, or everything if no id is given. */
   reset(lessonId?: string): Promise<void>;

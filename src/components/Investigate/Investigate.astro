@@ -1,7 +1,6 @@
 ---
 /**
- * PRIMM "Investigate" (explanation pane). Usage in MDX:  <Investigate id="1-1" />
- * The workspace part is InvestigateTool (rendered by Workspace.astro).
+ * PRIMM "Investigate". Usage in MDX:  <Investigate id="1-1" />
  * Reads primm.py and investigate.<lang>.json from src/data/lessons/<id>/.
  */
 import InvestigateIsland from './InvestigateIsland';
@@ -20,6 +19,7 @@ const lang = toLang(Astro.currentLocale);
 <InvestigateIsland
   client:visible
   code={lessonCode(id, 'primm.py').trimEnd()}
+  filename="primm.py"
   questions={lessonJson<InvestigateQuestion[]>(id, 'investigate', lang)}
   lang={lang}
 />

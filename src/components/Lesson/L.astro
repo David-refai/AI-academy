@@ -1,8 +1,8 @@
 ---
 /**
- * A link to a line of the code shown in the workspace.
+ * A link to a line of the code in the same section (the section names its editor with `tool`).
  * Usage in MDX:  <L n={3} />  →  "السطر 3", and clicking it highlights line 3.
- * The click is handled by LessonShell (one listener for the whole page).
+ * The click is handled by LessonLayout (one listener for the whole page).
  */
 import { format, toLang, useTranslations } from '@/i18n';
 

@@ -91,11 +91,6 @@
   "parsons.sr.cancel": "Move cancelled; the line is back in its place.",
   "code.line": "line {n}",
   "lesson.index": "Lesson contents",
-  "lesson.tabsLabel": "Lesson view",
-  "lesson.tabText": "Lesson",
-  "lesson.tabCode": "Code",
-  "lesson.splitter": "Workspace width",
   "lesson.progressShort": "{done}/{total}",
-  "code.openInEditor": "Open in editor",
   "lesson.goals": "You will learn to"
 }

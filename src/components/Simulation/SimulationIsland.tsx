@@ -41,11 +41,8 @@ export default function SimulationIsland({ lessonId, data, lang }: Props) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="card sim-card flex flex-col p-5">
-        {/* In the workspace the card fills the pane and the scene sits in the middle */}
-        <div className="flex flex-1 flex-col justify-center">
-          <View scene={step.scene as never} caption={renderInline(step.caption)} stepIndex={index} />
-        </div>
+      <div className="card my-4 p-5">
+        <View scene={step.scene as never} caption={renderInline(step.caption)} stepIndex={index} />
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <button type="button" className="btn btn-ghost" onClick={() => setIndex((i) => i - 1)} disabled={index === 0}>

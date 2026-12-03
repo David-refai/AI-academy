@@ -1,13 +1,12 @@
 ---
 /**
- * PRIMM "Modify" (explanation pane). Usage in MDX:  <Modify id="1-1" />
- * The workspace part is ModifyTool (rendered by Workspace.astro).
- * Reads modify.<lang>.json from src/data/lessons/<id>/.
+ * PRIMM "Modify". Usage in MDX:  <Modify id="1-1" />
+ * Reads primm.py, modify-check.py and modify.<lang>.json from src/data/lessons/<id>/.
  */
 import ModifyIsland from './ModifyIsland';
 import type { ModifyText } from './types';
 import { toLang } from '@/i18n';
-import { lessonJson, toLessonId } from '@/lib/lesson-data';
+import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
 
 interface Props {
   id: string;
@@ -17,4 +16,13 @@ const { id } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 ---
 
-<ModifyIsland client:visible lessonId={toLessonId(id)} text={lessonJson<ModifyText>(id, 'modify', lang)} lang={lang} />
+<ModifyIsland
+  client:visible
+  lessonId={toLessonId(id)}
+  draftId={`${id}-modify`}
+  code={lessonCode(id, 'primm.py')}
+  check={lessonCode(id, 'modify-check.py')}
+  filename="primm.py"
+  text={lessonJson<ModifyText>(id, 'modify', lang)}
+  lang={lang}
+/>

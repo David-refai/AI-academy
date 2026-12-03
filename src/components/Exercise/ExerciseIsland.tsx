@@ -1,15 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import CodeEditor from '@/components/CodeEditor/CodeEditor';
 import ParsonsIsland from '@/components/Parsons/ParsonsIsland';
-import OpenTool from '@/components/Workspace/OpenTool';
 import { useTranslations, type Lang } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
-import { openTool, useStore } from '@/lib/lesson-state';
 import { replaceFunction } from '@/lib/parsons';
-import { exerciseStore, replaceExerciseCode } from './store';
+import { progressStore } from '@/lib/progress';
+import ExerciseEditor from './ExerciseEditor';
 import type { ExerciseText } from './types';
 
 interface Props {
+  exerciseId: string; // "1-1"
+  lessonId: string; // "1.1"
+  starter: string;
+  tests: string;
   solution: string;
   text: ExerciseText;
   /** "Order the lines" help: the solution's function lines and a starting shuffle. */
@@ -20,21 +23,56 @@ interface Props {
 const TRIES_BEFORE_SOLUTION = 2;
 
 /**
- * PRIMM "Make" — explanation-pane part: help, in order of how much it gives away:
- * Hint → Order the lines → Show solution (after 2 checks). The editor is in the workspace.
+ * PRIMM "Make": the editor, then help in order of how much it gives away:
+ * Hint → Order the lines → Show solution (after 2 checks).
  */
-export default function ExerciseIsland({ solution, text, parsons, lang }: Props) {
+export default function ExerciseIsland({ exerciseId, lessonId, starter, tests, solution, text, parsons, lang }: Props) {
   const t = useTranslations(lang);
-  const { tries, done, code } = useStore(exerciseStore, (s) => s);
+  const [code, setCode] = useState<string | null>(null);
+  const [editorKey, setEditorKey] = useState(0);
+  const [tries, setTries] = useState(0);
+  const [done, setDone] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [showParsons, setShowParsons] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   const canShowSolution = tries >= TRIES_BEFORE_SOLUTION && !done;
 
+  // 1. Restore the learner's draft (through ProgressStore, never localStorage directly).
+  useEffect(() => {
+    let alive = true;
+    Promise.all([progressStore.getDraft(exerciseId), progressStore.getLesson(lessonId)]).then(([draft, progress]) => {
+      if (!alive) return;
+      setCode(draft ?? starter);
+      setDone(progress.completedSteps.includes('exercise'));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [exerciseId, lessonId, starter]);
+
+  const save = (next: string) => {
+    setCode(next);
+    void progressStore.saveDraft(exerciseId, next);
+  };
+
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        <OpenTool tool="exercise" lang={lang} />
+      <ExerciseEditor
+        lessonId={lessonId}
+        code={code}
+        editorKey={editorKey}
+        onChange={save}
+        starter={starter}
+        onChecked={(passed) => {
+          setTries((n) => n + 1);
+          if (passed) setDone(true);
+        }}
+        tests={tests}
+        text={text}
+        lang={lang}
+      />
+
+      <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)} aria-expanded={showHint}>
           {t('exercise.hint')}
         </button>
@@ -67,9 +105,12 @@ export default function ExerciseIsland({ solution, text, parsons, lang }: Props)
           initialOrder={parsons.order}
           lang={lang}
           onUse={(lines) => {
-            if (code !== null) replaceExerciseCode(replaceFunction(code, lines));
+            // The arranged function replaces the one in the editor (remount with the new code).
+            if (code !== null) {
+              save(replaceFunction(code, lines));
+              setEditorKey((k) => k + 1);
+            }
             setShowParsons(false);
-            openTool('exercise');
           }}
         />
       )}

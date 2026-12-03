@@ -51,14 +51,28 @@ const highlightField = StateField.define({
   provide: (field) => EditorView.decorations.from(field),
 });
 
+/** Font size and line height of the editor (also used to size the placeholder before it loads). */
+const FONT_PX = 13.5;
+const LINE_HEIGHT = 1.65;
+const PAD_PX = 20; // .cm-scroller padding, top + bottom
+/** The editor grows with its code up to this height, then scrolls inside (docs/TECH.md). */
+const MAX_HEIGHT_PX = 640;
+
+/** Height of an editor showing `code`, so the placeholder before it loads does not make the page jump. */
+export function editorHeight(code: string): number {
+  const lines = code.split('\n').length;
+  return Math.min(MAX_HEIGHT_PX, Math.ceil(lines * FONT_PX * LINE_HEIGHT + PAD_PX));
+}
+
 // 1. Colours come from the CSS tokens in global.css, so light/dark mode just works.
 const theme = EditorView.theme({
-  '&': { backgroundColor: 'var(--code)', color: 'var(--ink)' },
+  '&': { backgroundColor: 'var(--code)', color: 'var(--ink)', maxHeight: `${MAX_HEIGHT_PX}px` },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': {
     fontFamily: 'var(--font-mono)',
-    lineHeight: '1.65',
-    padding: '10px 0',
+    lineHeight: String(LINE_HEIGHT),
+    padding: `${PAD_PX / 2}px 0`,
+    overflow: 'auto',
   },
   '.cm-content': { caretColor: 'var(--blue)', padding: '0 14px 0 4px' },
   '.cm-gutters': {
@@ -101,8 +115,8 @@ function revealVertically(el: HTMLElement) {
     box = box.parentElement;
   }
   const r = el.getBoundingClientRect();
-  // The page itself: keep clear of the sticky top bar and tabs (about 92px).
-  const top = box ? box.getBoundingClientRect().top + 8 : 100;
+  // The page itself: keep clear of the sticky top bar (44px).
+  const top = box ? box.getBoundingClientRect().top + 8 : 56;
   const bottom = box ? box.getBoundingClientRect().bottom - 8 : window.innerHeight - 8;
   const delta = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
   if (!delta) return;
@@ -190,8 +204,7 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
     <div
       ref={host}
       dir="ltr"
-      data-editor
-      className={readOnly ? 'text-[13.5px]' : 'min-h-[260px] text-[13.5px] [&_.cm-editor]:min-h-[260px]'}
+      className="text-[13.5px]"
     />
   );
 }

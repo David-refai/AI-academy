@@ -1,21 +1,26 @@
-import { useEffect, useState } from 'react';
-import CodeEditor from '@/components/CodeEditor/CodeEditor';
+import { useState } from 'react';
+import CodeEditor, { editorHeight } from '@/components/CodeEditor/CodeEditor';
 import PythonStatusBadge from '@/components/CodeEditor/PythonStatusBadge';
 import RunOutput from '@/components/CodeEditor/RunOutput';
-import { useHighlight } from '@/components/Workspace/useHighlight';
 import { format, useTranslations, type Lang } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
-import { useStore } from '@/lib/lesson-state';
+import { useHighlight } from '@/lib/lesson-state';
 import { progressStore } from '@/lib/progress';
 import { runPython, type RunResult } from '@/lib/python';
 import { parseResults, visibleOutput } from '@/lib/python/results';
-import { exerciseStore } from './store';
 import type { ExerciseText } from './types';
 
 interface Props {
-  exerciseId: string; // "1-1"
   lessonId: string; // "1.1"
+  /** The learner's current code (null while the draft loads). */
+  code: string | null;
+  /** A new key remounts the editor with `code` (after "Order the lines"). */
+  editorKey: number;
+  onChange: (code: string) => void;
+  /** The starting code, to size the placeholder while the draft loads. */
   starter: string;
+  /** Called after every «تحقّق» that ran the tests. */
+  onChecked: (passed: boolean) => void;
   tests: string;
   text: ExerciseText;
   lang: Lang;
@@ -32,37 +37,13 @@ const BLANK = '____';
 /** True if a blank is still in the code (comments are ignored). */
 const hasBlank = (code: string) => code.split('\n').some((line) => line.split('#')[0].includes(BLANK));
 
-/** Workspace part of the exercise: editor, «شغّل», «تحقّق», output and test results. */
-export default function ExerciseTool({ exerciseId, lessonId, starter, tests, text, lang }: Props) {
+/** The editor of the exercise: «شغّل», «تحقّق», output and test results. */
+export default function ExerciseEditor({ lessonId, code, editorKey, onChange, starter, onChecked, tests, text, lang }: Props) {
   const t = useTranslations(lang);
-  const { code, editorKey } = useStore(exerciseStore, (s) => s);
   const [result, setResult] = useState<RunResult | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [running, setRunning] = useState(false);
   const highlight = useHighlight('exercise');
-
-  // 1. Restore the learner's draft (through ProgressStore, never localStorage directly).
-  useEffect(() => {
-    let alive = true;
-    Promise.all([progressStore.getDraft(exerciseId), progressStore.getLesson(lessonId)]).then(([draft, progress]) => {
-      if (!alive) return;
-      exerciseStore.set({ code: draft ?? starter, done: progress.completedSteps.includes('exercise') });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [exerciseId, lessonId, starter]);
-
-  // 2. "Order the lines" replaced the code (new editorKey): save it as the draft.
-  useEffect(() => {
-    const current = exerciseStore.get().code;
-    if (editorKey > 0 && current !== null) void progressStore.saveDraft(exerciseId, current);
-  }, [editorKey, exerciseId]);
-
-  const onChange = (next: string) => {
-    exerciseStore.set({ code: next });
-    void progressStore.saveDraft(exerciseId, next);
-  };
 
   const run = async () => {
     setRunning(true);
@@ -80,23 +61,24 @@ export default function ExerciseTool({ exerciseId, lessonId, starter, tests, tex
     setRunning(true);
     const r = await runPython(`${current}\n\n${tests}`);
     setRunning(false);
-    exerciseStore.set((s) => ({ tries: s.tries + 1 }));
     setResult({ ...r, output: visibleOutput(r.output) });
 
     if (r.timedOut) {
+      onChecked(false);
       setVerdict(null); // the output panel already explains the timeout
       return;
     }
     const results = r.ok ? parseResults(r.output) : null;
     if (!results) {
+      onChecked(false);
       setVerdict({ kind: 'error' });
       return;
     }
     const names = Object.keys(results);
     const failures = names.filter((n) => !results[n]);
+    onChecked(failures.length === 0);
     if (failures.length === 0) {
       setVerdict({ kind: 'passed' });
-      exerciseStore.set({ done: true });
       await progressStore.completeStep(lessonId, 'exercise');
     } else {
       setVerdict({ kind: 'failed', passed: names.length - failures.length, total: names.length, failures });
@@ -118,7 +100,7 @@ export default function ExerciseTool({ exerciseId, lessonId, starter, tests, tex
       </div>
 
       {code === null ? (
-        <div className="code-body min-h-[260px] bg-code" />
+        <div className="bg-code" style={{ height: editorHeight(starter) }} />
       ) : (
         <CodeEditor
           key={editorKey}

@@ -151,12 +151,12 @@
 /* Lesson sections (explanation pane) — in the base layer, so Tailwind utilities inside islands still win */
 @layer base {
   .lesson-text { font-size: 15.5px; line-height: 1.65; }
-  /* The column keeps ~65 characters and sits in the middle of its pane */
   .lesson-text { counter-reset: lesson-section; }
   .lesson-text section {
-    max-width: 65ch; margin-inline: auto; padding-block: 32px;
+    padding-block: 30px;
     border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
   }
+  .lesson-text section > :is(p, ol, ul) { max-width: 65ch; }
   .lesson-text section:first-of-type { border-top: 0; }
   .lesson-text h2 { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
   /* Section number above the title: «01» */
@@ -184,7 +184,7 @@
 .band li { margin-bottom: 8px; }
 .band .code-card + ol { margin-top: 22px; }
 
-/* Lesson shell — docs/DESIGN.md draft 2 (split screen) */
+/* Lesson page — docs/DESIGN.md draft 3 (one column) */
 .lesson-bar {
   position: sticky;
   top: 0;
@@ -199,93 +199,20 @@
   backdrop-filter: saturate(180%) blur(20px);
   background: color-mix(in srgb, var(--bg) 72%, transparent);
 }
-.lesson-title { flex: none; max-width: 45%; margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-bar-title { flex: none; max-width: 45%; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lesson-current { flex: 1; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lesson-current:not(:empty)::before { content: "/"; margin-inline: 2px 8px; color: var(--line); }
-@media (max-width: 639.98px) { .lesson-title { flex: 1; max-width: none; } .lesson-current { display: none; } }
+@media (max-width: 639.98px) { .lesson-bar-title { flex: 1; max-width: none; } .lesson-current { display: none; } }
 .lesson-bar-btn {
   font: inherit; font-size: 18px; color: var(--ink); background: transparent; border: 0;
   width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
 }
 .lesson-bar-btn:hover, .lesson-bar-btn[aria-expanded="true"] { background: var(--alt); }
 
-.lesson-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 9px var(--ws, 55%);
-  align-items: start;
-}
-.lesson-shell .lesson-text { padding-inline: clamp(20px, 3vw, 40px); }
-.lesson-shell .lesson-text section { scroll-margin-top: 56px; }
-.lesson-tabs { display: none; }
-
-.lesson-splitter {
-  position: sticky;
-  top: 44px;
-  height: calc(100dvh - 44px);
-  cursor: col-resize;
-  touch-action: none;
-  display: flex;
-  justify-content: center;
-}
-.lesson-splitter::before { content: ""; width: 1px; height: 100%; background: var(--line); transition: background 0.2s, width 0.2s; }
-.lesson-splitter:hover::before, .lesson-splitter:focus-visible::before, .is-resizing .lesson-splitter::before { width: 3px; background: var(--blue); }
-.lesson-splitter:focus-visible { outline: none; }
-.is-resizing { user-select: none; cursor: col-resize; }
-
-.lesson-workspace {
-  position: sticky;
-  top: 44px;
-  height: calc(100dvh - 44px);
-  overflow-y: auto;
-  background: var(--alt);
-  padding: 16px;
-}
-.tool-in { animation: tool-in 0.25s ease-out; }
-@keyframes tool-in { from { opacity: 0; } to { opacity: 1; } }
-
-/* Workspace: the shown tool fills the pane (no grey gap under a short tool) */
-.lesson-workspace { display: flex; flex-direction: column; }
-.workspace-root { flex: 1 0 auto; display: flex; flex-direction: column; }
-.workspace-root > [data-tool-panel]:not([hidden]),
-.workspace-root > [data-tool-panel] > astro-island { flex: 1 0 auto; display: flex; flex-direction: column; }
-.workspace-root > [data-tool-panel] > astro-island > :is(.card, .code-card) { flex: 1 0 auto; display: flex; flex-direction: column; }
-.workspace-root .code-card > :is([data-editor], .code-body),
-.workspace-root .code-body > * { flex: 1 0 auto; display: flex; flex-direction: column; }
-.workspace-root [data-editor] > .cm-editor { flex: 1 0 auto; }
-
-/* Active section: a thin blue line on its start side (the part the workspace follows) */
-.lesson-text section { position: relative; }
-.lesson-text section::after {
-  content: ""; position: absolute; inset-block: 32px; inset-inline-start: -18px; width: 3px;
-  border-radius: 3px; background: var(--blue); opacity: 0; transition: opacity 0.25s;
-}
-.lesson-text section[data-active]::after { opacity: 1; }
-
-/* Small screens: no split, two tabs */
-@media (max-width: 1023.98px) {
-  .lesson-shell { display: block; }
-  .lesson-shell .lesson-text section { scroll-margin-top: 96px; }
-  .lesson-text section::after { inset-inline-start: -12px; }
-  .lesson-splitter { display: none; }
-  .lesson-tabs {
-    display: flex;
-    position: sticky;
-    top: 44px;
-    z-index: 15;
-    gap: 4px;
-    padding: 6px 12px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-  }
-  .lesson-tabs button {
-    font: inherit; font-size: 14px; flex: 1; min-height: 36px; border: 0; border-radius: 980px;
-    background: transparent; color: var(--sub); cursor: pointer;
-  }
-  .lesson-tabs button[aria-selected="true"] { background: var(--alt); color: var(--ink); font-weight: 600; }
-  .lesson-workspace { position: static; height: auto; min-height: calc(100dvh - 92px); padding: 12px; }
-  [data-tab="text"] > .lesson-workspace, [data-tab="code"] > .lesson-text { display: none; }
-}
-
-/* One compact line of goals under the top bar (no Hero) */
-.lesson-goals { max-width: 65ch; margin: 0 auto; padding-top: 22px; font-size: 14px; color: var(--sub); }
+/* One centred column; simulation and code take its full width, text lines stay ~65 characters */
+.lesson-text { max-width: 760px; margin-inline: auto; padding-inline: 20px; }
+.lesson-text section { scroll-margin-top: 56px; }
+.lesson-head { padding-top: 28px; }
+.lesson-head h1 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }
+.lesson-goals { max-width: 65ch; margin: 0; font-size: 14px; color: var(--sub); }
 .lesson-goals strong { color: var(--ink); font-weight: 600; margin-inline-end: 4px; }

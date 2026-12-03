@@ -1,30 +1,26 @@
-import { createStore } from './store';
+import { createStore, useStore } from './store';
 
 export { createStore, useStore, type Store } from './store';
 
-/** Tools the workspace (left pane) can show. Each lesson section names one, or none. */
+/** Editors that «السطر 3» links can point at. A section names its editor with `tool`. */
 export type ToolName = 'simulation' | 'predict' | 'investigate' | 'modify' | 'exercise';
 
 export interface LessonState {
-  /** The tool shown in the workspace. Sections without a tool keep the last one. */
-  tool: ToolName | null;
-  /** id of the section being read (marked in the text, the index and the top bar). */
+  /** id of the section being read (shown in the top bar and the index). */
   section: string | null;
-  /** Small screens only: which tab is open. */
-  tab: 'text' | 'code';
-  /** Lines to highlight in a tool's editor (from "line 3" links or Investigate). */
+  /** Lines to highlight in one editor (from «السطر 3» links). */
   highlight: { tool: ToolName | null; lines: number[] };
 }
 
-/** Page-level state shared by the lesson shell, the explanation and the workspace. */
+/** Page-level state shared by the lesson shell and the editors in the sections. */
 export const lessonState = createStore<LessonState>({
-  tool: null,
   section: null,
-  tab: 'text',
   highlight: { tool: null, lines: [] },
 });
 
-/** "Open in editor": show a tool and, on small screens, switch to the code tab. */
-export function openTool(tool: ToolName) {
-  lessonState.set({ tool, tab: 'code' });
+const none: number[] = [];
+
+/** Lines to highlight in this editor (set by «السطر 3» links in its section). */
+export function useHighlight(tool: ToolName): number[] {
+  return useStore(lessonState, (s) => (s.highlight.tool === tool ? s.highlight.lines : none));
 }

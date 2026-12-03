@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '@/i18n';
+import { hasLessonFile } from '@/lib/lesson-data';
+import type { LessonStep } from '@/lib/progress';
 
 export type Lesson = CollectionEntry<'lessons'>;
 
@@ -19,4 +21,19 @@ export async function getLessons(lang: Lang): Promise<Lesson[]> {
 export function lessonHref(lesson: Lesson, lang: Lang): string {
   const slug = lesson.data.id.replace('.', '-');
   return lang === 'ar' ? `/lessons/${slug}` : `/${lang}/lessons/${slug}`;
+}
+
+/**
+ * The parts of a lesson that count towards its progress (the dots in the top bar,
+ * and "started ◐ 3/5" on the home page). A part counts if the lesson has its data file.
+ */
+export function lessonSteps(lesson: Lesson, lang: Lang): LessonStep[] {
+  const dataId = lesson.data.id.replace('.', '-'); // "1-1"
+  const steps: LessonStep[] = [];
+  if (lesson.data.has_simulation) steps.push('simulation');
+  if (hasLessonFile(dataId, `predict.${lang}.json`)) steps.push('predict');
+  if (hasLessonFile(dataId, `modify.${lang}.json`)) steps.push('modify');
+  if (hasLessonFile(dataId, 'exercise.py')) steps.push('exercise');
+  if (hasLessonFile(dataId, `quiz.${lang}.json`)) steps.push('quiz');
+  return steps;
 }

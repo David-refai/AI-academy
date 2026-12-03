@@ -5,10 +5,7 @@
  */
 import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
-import Workspace from '@/components/Workspace/Workspace.astro';
-import { hasLessonFile } from '@/lib/lesson-data';
-import type { LessonStep } from '@/lib/progress';
-import { getLessons, lessonHref, type Lesson } from '@/lib/lessons';
+import { getLessons, lessonHref, lessonSteps, type Lesson } from '@/lib/lessons';
 
 const LANG = 'ar' as const;
 
@@ -27,15 +24,7 @@ interface Props {
 
 const { entry, next } = Astro.props;
 const { Content } = await render(entry);
-const dataId = entry.data.id.replace('.', '-'); // "1-1"
-
-// The parts of this lesson that count towards its progress.
-const steps: LessonStep[] = [];
-if (entry.data.has_simulation) steps.push('simulation');
-if (hasLessonFile(dataId, `predict.${LANG}.json`)) steps.push('predict');
-if (hasLessonFile(dataId, `modify.${LANG}.json`)) steps.push('modify');
-if (hasLessonFile(dataId, 'exercise.py')) steps.push('exercise');
-if (hasLessonFile(dataId, `quiz.${LANG}.json`)) steps.push('quiz');
+const steps = lessonSteps(entry, LANG);
 
 const finish = {
   lessonId: entry.data.id,
@@ -51,5 +40,4 @@ const finish = {
 
 <LessonLayout lesson={entry.data} steps={steps}>
   <Content finish={finish} />
-  <Workspace id={dataId} slot="workspace" />
 </LessonLayout>

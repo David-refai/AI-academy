@@ -13,13 +13,11 @@ live_env: optional
 ---
 
 import Section from '@/components/Lesson/Section.astro';
-import Goals from '@/components/Lesson/Goals.astro';
 import L from '@/components/Lesson/L.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import Terminal from '@/components/Lesson/Terminal.astro';
 import LessonFinish from '@/components/Lesson/LessonFinish.astro';
-import OpenTool from '@/components/Workspace/OpenTool.astro';
 import Simulation from '@/components/Simulation/Simulation.astro';
 import Predict from '@/components/Predict/Predict.astro';
 import Investigate from '@/components/Investigate/Investigate.astro';
@@ -27,10 +25,8 @@ import Modify from '@/components/Modify/Modify.astro';
 import Exercise from '@/components/Exercise/Exercise.astro';
 import Quiz from '@/components/Quiz/Quiz.astro';
 
-<Goals items={frontmatter.objectives} />
-
-{/* 1–3. لماذا يهمك + الشرح — الأداة: المحاكاة */}
-<Section id="idea" title="الفكرة" tool="simulation">
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
 
 كل Agent ستبنيه يقف على فكرة واحدة: النموذج اللغوي **يتوقّع** الكلمة التالية، ولا **يعرف** الإجابة. لهذا قد يخطئ بثقة، ولهذا تغيّر صياغةُ سؤالك إجابتَه.
 
@@ -49,11 +45,11 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 </Section>
 
 {/* 4. المحاكاة */}
-<Section id="simulation" title="شاهدها تحدث" tool="simulation">
+<Section id="simulation" title="شاهدها تحدث">
 
-في لوحة العمل، اضغط «التالي» وتابع الخطوات الثلاث لكل كلمة: يقرأ، يحسب الاحتمالات، يختار. الحلقة تتوقف حين يختار النموذج «نهاية».
+اضغط «التالي» وتابع الخطوات الثلاث لكل كلمة: يقرأ، يحسب الاحتمالات، يختار. الحلقة تتوقف حين يختار النموذج «نهاية».
 
-<OpenTool tool="simulation" />
+<Simulation id="1-1" />
 
 النموذج في المحاكاة يختار دائمًا الأعلى احتمالًا. النماذج الحقيقية كثيرًا ما **تسحب** كلمة عشوائيًا حسب احتمالاتها، فتعطي إجابات مختلفة للسؤال نفسه. إعداد اسمه **Temperature** يتحكم في ذلك، ونصل إليه لاحقًا.
 
@@ -71,7 +67,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 </Section>
 
 {/* 5ج. افحص */}
-<Section id="investigate" title="افحص: سطرًا سطرًا" tool="investigate">
+<Section id="investigate" title="افحص: سطرًا سطرًا">
 
 السطر الذي يسأل عنه كل سؤال يظهر مميّزًا في الكود.
 
@@ -80,7 +76,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 </Section>
 
 {/* 5د. عدّل */}
-<Section id="modify" title="عدّل: غيّر ما تعلّمه النموذج" tool="modify">
+<Section id="modify" title="عدّل: غيّر ما تعلّمه النموذج">
 
 ماذا لو تدرّب النموذج على نصوص مختلفة؟ غيّر عددًا واحدًا، وشاهد اختياره يتغيّر.
 

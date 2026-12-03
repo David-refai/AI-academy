@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import CodeEditor from '@/components/CodeEditor/CodeEditor';
+import CodeEditor, { editorHeight } from '@/components/CodeEditor/CodeEditor';
 import PythonStatusBadge from '@/components/CodeEditor/PythonStatusBadge';
 import RunOutput from '@/components/CodeEditor/RunOutput';
 import EditorTour from '@/components/EditorTour/EditorTour';
-import { useHighlight } from '@/components/Workspace/useHighlight';
 import { useTranslations, type Lang } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
+import { useHighlight } from '@/lib/lesson-state';
 import { progressStore } from '@/lib/progress';
 import { runPython, type RunResult } from '@/lib/python';
 import { parseResults, visibleOutput } from '@/lib/python/results';
-import { modifyStore } from './store';
 import type { ModifyText } from './types';
 
 interface Props {
@@ -19,10 +18,12 @@ interface Props {
   filename: string;
   checks: ModifyText['checks'];
   lang: Lang;
+  /** Called once every check passes. */
+  onPassed: () => void;
 }
 
-/** Workspace part of Modify: the editable code, Reset / Run / Check, and what is still missing. */
-export default function ModifyTool({ draftId, code, check, filename, checks, lang }: Props) {
+/** The editor of Modify: the editable code, Reset / Run / Check, and what is still missing. */
+export default function ModifyEditor({ draftId, code, check, filename, checks, lang, onPassed }: Props) {
   const t = useTranslations(lang);
   const [initialCode, setInitialCode] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
@@ -63,7 +64,7 @@ export default function ModifyTool({ draftId, code, check, filename, checks, lan
     const results = r.ok ? parseResults(r.output) : null;
     const notYet = results ? Object.keys(results).filter((n) => !results[n]) : null;
     setMissing(notYet);
-    if (notYet?.length === 0) modifyStore.set({ passed: true });
+    if (notYet?.length === 0) onPassed();
   };
 
   const reset = () => {
@@ -92,9 +93,9 @@ export default function ModifyTool({ draftId, code, check, filename, checks, lan
             {running ? t('code.running') : t('code.check')}
           </button>
         </div>
-        <div ref={editorBox} className="code-body">
+        <div ref={editorBox}>
           {initialCode === null ? (
-            <div className="min-h-[260px] bg-code" />
+            <div className="bg-code" style={{ height: editorHeight(code) }} />
           ) : (
             <CodeEditor
               key={editorKey}

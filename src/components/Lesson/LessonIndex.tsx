@@ -80,10 +80,7 @@ export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
                   className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[14px] no-underline hover:bg-alt ${
                     e.id === current ? 'bg-alt font-semibold text-accent' : 'text-ink'
                   }`}
-                  onClick={() => {
-                    lessonState.set({ tab: 'text' }); // small screens: the section is in the text tab
-                    setOpen(false);
-                  }}
+                  onClick={() => setOpen(false)}
                 >
                   <span className="flex-1">{e.title}</span>
                   {isDone(e.id) && <span className="text-success">✓</span>}
