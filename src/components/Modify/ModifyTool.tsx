@@ -92,7 +92,7 @@ export default function ModifyTool({ draftId, code, check, filename, checks, lan
             {running ? t('code.running') : t('code.check')}
           </button>
         </div>
-        <div ref={editorBox}>
+        <div ref={editorBox} className="code-body">
           {initialCode === null ? (
             <div className="min-h-[260px] bg-code" />
           ) : (

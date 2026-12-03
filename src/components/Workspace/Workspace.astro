@@ -27,7 +27,7 @@ const primm = has('primm.py') ? lessonCode(id, 'primm.py') : '';
 const usesPython = has('primm.py') || has('exercise.py');
 ---
 
-<div>
+<div class="workspace-root">
   {
     has(`simulation.${lang}.json`) && (
       <div data-tool-panel="simulation" hidden>

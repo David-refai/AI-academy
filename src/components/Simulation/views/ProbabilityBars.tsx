@@ -22,14 +22,14 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
   const pick = scene.pick ?? null;
   return (
     <>
-      <div className="min-h-[1.6em] text-[22px] leading-[1.4] font-semibold">
+      <div className="min-h-[1.6em] text-[26px] leading-[1.4] font-semibold">
         {scene.text}
         {scene.added && <span className="text-accent"> {scene.added}</span>}
       </div>
-      <div className="mt-2 mb-4 min-h-[3.3em] text-[14.5px] text-sub" aria-live="polite">
+      <div className="mt-2 mb-5 min-h-[3.3em] text-[15px] text-sub" aria-live="polite">
         {caption}
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-2.5">
         {scene.bars.map((bar, i) => {
           const picked = pick === i;
           const dimmed = pick !== null && !picked;
@@ -39,14 +39,15 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
               className={[
                 'grid grid-cols-[5.5em_minmax(0,1fr)_3em] items-center gap-3 text-[14.5px] transition-opacity duration-400',
                 picked && 'font-semibold text-accent',
-                !scene.showBars ? 'opacity-0' : dimmed ? 'opacity-35' : 'opacity-100',
+                // While the model reads, the empty tracks stay in place (no blank card)
+                !scene.showBars ? 'opacity-60' : dimmed ? 'opacity-35' : 'opacity-100',
               ]
                 .filter(Boolean)
                 .join(' ')}
               aria-hidden={!scene.showBars}
             >
-              <span>{bar.label}</span>
-              <div className="h-[26px] overflow-hidden rounded-[8px] bg-alt">
+              <span className={scene.showBars ? '' : 'invisible'}>{bar.label}</span>
+              <div className="h-[28px] overflow-hidden rounded-[8px] bg-alt">
                 <motion.div
                   className="h-full rounded-[8px]"
                   style={{ background: picked ? 'var(--blue)' : 'color-mix(in srgb, var(--blue) 30%, transparent)' }}
@@ -55,7 +56,7 @@ export default function ProbabilityBars({ scene, caption }: SimulationViewProps<
                   transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
                 />
               </div>
-              <span className="text-left text-sub tabular-nums">{bar.value}%</span>
+              <span className={`text-left text-sub tabular-nums ${scene.showBars ? '' : 'invisible'}`}>{bar.value}%</span>
             </div>
           );
         })}

@@ -228,6 +228,16 @@
 .tool-in { animation: tool-in 0.25s ease-out; }
 @keyframes tool-in { from { opacity: 0; } to { opacity: 1; } }
 
+/* Workspace: the shown tool fills the pane (no grey gap under a short tool) */
+.lesson-workspace { display: flex; flex-direction: column; }
+.workspace-root { flex: 1 0 auto; display: flex; flex-direction: column; }
+.workspace-root > [data-tool-panel]:not([hidden]),
+.workspace-root > [data-tool-panel] > astro-island { flex: 1 0 auto; display: flex; flex-direction: column; }
+.workspace-root > [data-tool-panel] > astro-island > :is(.card, .code-card) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.workspace-root .code-card > :is([data-editor], .code-body),
+.workspace-root .code-body > * { flex: 1 0 auto; display: flex; flex-direction: column; }
+.workspace-root [data-editor] > .cm-editor { flex: 1 0 auto; }
+
 /* Small screens: no split, two tabs */
 @media (max-width: 1023.98px) {
   .lesson-shell { display: block; }

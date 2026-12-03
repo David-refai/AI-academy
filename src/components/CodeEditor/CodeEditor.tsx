@@ -190,6 +190,7 @@ export default function CodeEditor({ initialValue, onChange, readOnly = false, a
     <div
       ref={host}
       dir="ltr"
+      data-editor
       className={readOnly ? 'text-[13.5px]' : 'min-h-[260px] text-[13.5px] [&_.cm-editor]:min-h-[260px]'}
     />
   );

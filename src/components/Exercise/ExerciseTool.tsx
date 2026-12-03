@@ -118,7 +118,7 @@ export default function ExerciseTool({ exerciseId, lessonId, starter, tests, tex
       </div>
 
       {code === null ? (
-        <div className="min-h-[260px] bg-code" />
+        <div className="code-body min-h-[260px] bg-code" />
       ) : (
         <CodeEditor
           key={editorKey}
