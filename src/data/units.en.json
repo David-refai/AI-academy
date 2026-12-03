@@ -6,6 +6,11 @@
     "outcome": "write a Python script that reads JSON, sends an HTTP request and uses environment variables.",
     "lessons": [
       {
+        "id": "0.0",
+        "title": "Set up your environment",
+        "required": true
+      },
+      {
         "id": "0.1",
         "title": "Python fast: functions, dicts, lists"
       },
@@ -26,7 +31,7 @@
         "title": "async: waiting for several things at once"
       }
     ],
-    "project": "A script that fetches data from a public API and summarises it"
+    "project": "A script that reads a file of job ads (JSON) and prints a summary: how many ads, the cities, and the most requested skills."
   },
   {
     "level": 1,
@@ -66,7 +71,7 @@
         "title": "Cost: how to work it out and lower it"
       }
     ],
-    "project": "A terminal (CLI) chat assistant that remembers the conversation"
+    "project": "A program that gives the model the text of a job ad and extracts its requirements as structured JSON (title, skills, experience, language, city)."
   },
   {
     "level": 2,
@@ -87,7 +92,7 @@
       },
       {
         "id": "2.4",
-        "title": "Defining a good tool (name, description, inputs)"
+        "title": "Defining a good tool, and the first safety rule"
       },
       {
         "id": "2.5",
@@ -96,33 +101,37 @@
       {
         "id": "2.6",
         "title": "When does the Agent stop? (step and cost limits)"
+      },
+      {
+        "id": "2.7",
+        "title": "Test the Agent: does it really work?"
       }
     ],
-    "project": "An assistant Agent with three tools (calculator, weather, file search)"
+    "project": "An Agent with tools: searching the ads file, reading your CV, and computing a match score. Ask it \"Which 3 jobs suit me best?\" and it decides on its own which tool to use. It comes with 10 test questions (from lesson 2.7)."
   },
   {
     "level": 3,
     "title": "Context, memory and RAG",
     "outcome": "make the Agent answer from your own documents and remember between sessions.",
-    "project": "An Agent that answers questions from a set of PDF files"
+    "project": "RAG over your CV (PDF) and your project descriptions, so it writes a precise match for each job: \"this is what is required, this is what you have, this is what is missing\"."
   },
   {
     "level": 4,
     "title": "MCP: connecting the Agent to the world",
     "outcome": "build an MCP server and connect it to any Agent or app that supports MCP.",
-    "project": "An MCP server for a simple database + an Agent that uses it"
+    "project": "An MCP server for the job-ads source, usable by any app that supports MCP, including your own Agent."
   },
   {
     "level": 5,
     "title": "Frameworks and multi-step systems",
     "outcome": "use a framework professionally, and build a Workflow or multi-Agent system when it is justified.",
-    "project": "A research system: one Agent plans, one searches, one writes the report"
+    "project": "Three Agents: one searches for ads, one rates the match, one writes the cover letter (personligt brev). Nothing is sent without your approval."
   },
   {
     "level": 6,
     "title": "From prototype to production",
     "outcome": "measure an Agent's quality, monitor it, control its cost and deploy it.",
-    "project": "A real Agent of your choice, deployed, with evaluation and monitoring",
+    "project": "The complete JobAgent: a service deployed on your server, with a chat interface, evaluation, monitoring and cost limits. (Or a project of the student's choice with the same standards.)",
     "finalProject": true
   }
 ]

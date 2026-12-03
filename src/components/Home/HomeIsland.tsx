@@ -158,9 +158,7 @@ export default function HomeIsland({ units, lang }: Props) {
                 }`}
               >
                 <span className="text-[13px] font-semibold text-sub">
-                  {unit.finalProject
-                    ? t("unit.finalProject")
-                    : format(t("unit.label"), { n: unit.level })}
+                  {projectLabel(unit, t)}
                 </span>
                 <span className="font-semibold">{unit.project}</span>
               </li>
@@ -170,6 +168,13 @@ export default function HomeIsland({ units, lang }: Props) {
       </main>
     </>
   );
+}
+
+/** «JobAgent · المرحلة N», or «مشروع التخرج» for the last unit */
+function projectLabel(unit: HomeUnit, t: ReturnType<typeof useTranslations>) {
+  return unit.finalProject
+    ? t("unit.finalProject")
+    : format(t("unit.project"), { n: unit.level });
 }
 
 function Unit({
@@ -240,7 +245,7 @@ function Unit({
 
       <p className={`mt-4 mb-0 text-[14px] ${folded ? "text-sub" : ""}`}>
         <span className="font-semibold">
-          🛠 {unit.finalProject ? t("unit.finalProject") : t("unit.project")}:
+          🛠 {projectLabel(unit, t)}:
         </span>{" "}
         {unit.project}
       </p>
@@ -277,8 +282,13 @@ function LessonCard({
 
   const body = (
     <>
-      <span className="text-[13px] font-semibold text-accent tabular-nums">
-        {lesson.id}
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-[13px] font-semibold text-accent tabular-nums">
+          {lesson.id}
+        </span>
+        {lesson.required && (
+          <span className="chip">{t("unit.required")}</span>
+        )}
       </span>
       <span className="mt-0.5 block flex-1 text-[14.5px] leading-[1.4] font-semibold">
         {lesson.title}

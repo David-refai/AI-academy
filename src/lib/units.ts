@@ -8,14 +8,15 @@ import unitsEn from '@/data/units.en.json';
  * The curriculum's units (docs/CURRICULUM.md "levels") for the home page.
  * src/data/units.<lang>.json describes every unit; lessons that are written come from
  * the lessons collection, the rest show as "coming soon". Units without a lesson list
- * (3–6 today) are shown folded: title, outcome, project. Used at build time only.
+ * (3–6 today) are shown folded: title, outcome, project. Each unit's project is its
+ * JobAgent stage (docs/PROJECT_TEMPLATE.md); the last unit's is the final project. Used at build time only.
  */
 interface UnitFile {
   level: number;
   title: string;
   outcome: string;
   optional?: boolean;
-  lessons?: Array<{ id: string; title: string }>;
+  lessons?: Array<{ id: string; title: string; required?: boolean }>;
   project: string;
   finalProject?: boolean;
 }
@@ -26,6 +27,8 @@ export interface HomeLesson {
   /** null = not written yet ("coming soon") */
   href: string | null;
   minutes: number | null;
+  /** Required even though its unit is optional (lesson 0.0) */
+  required: boolean;
   /** Parts that count towards progress (empty for lessons not written yet) */
   steps: LessonStep[];
 }
@@ -58,7 +61,7 @@ export async function getUnits(lang: Lang): Promise<HomeUnit[]> {
     project: unit.project,
     finalProject: unit.finalProject ?? false,
     lessons:
-      unit.lessons?.map(({ id, title }) => {
+      unit.lessons?.map(({ id, title, required = false }) => {
         const lesson = written.get(id);
         return lesson
           ? {
@@ -67,8 +70,9 @@ export async function getUnits(lang: Lang): Promise<HomeUnit[]> {
               href: lessonHref(lesson, lang),
               minutes: lesson.data.duration_min,
               steps: lessonSteps(lesson, lang),
+              required,
             }
-          : { id, title, href: null, minutes: null, steps: [] };
+          : { id, title, href: null, minutes: null, steps: [], required };
       }) ?? null,
   }));
 }
