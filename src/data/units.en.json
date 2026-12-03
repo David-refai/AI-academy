@@ -1,0 +1,128 @@
+[
+  {
+    "level": 0,
+    "title": "Python bridge for AI",
+    "optional": true,
+    "outcome": "write a Python script that reads JSON, sends an HTTP request and uses environment variables.",
+    "lessons": [
+      {
+        "id": "0.1",
+        "title": "Python fast: functions, dicts, lists"
+      },
+      {
+        "id": "0.2",
+        "title": "JSON: the language models speak"
+      },
+      {
+        "id": "0.3",
+        "title": "HTTP and APIs: how your program talks to a server"
+      },
+      {
+        "id": "0.4",
+        "title": "Environment variables and secret keys (API keys)"
+      },
+      {
+        "id": "0.5",
+        "title": "async: waiting for several things at once"
+      }
+    ],
+    "project": "A script that fetches data from a public API and summarises it"
+  },
+  {
+    "level": 1,
+    "title": "Understanding language models",
+    "outcome": "call a language model from code, control its output and work out what a request costs.",
+    "lessons": [
+      {
+        "id": "1.0",
+        "title": "Your first Agent"
+      },
+      {
+        "id": "1.1",
+        "title": "What is an LLM?"
+      },
+      {
+        "id": "1.2",
+        "title": "How does it pick the word? Temperature and generation settings"
+      },
+      {
+        "id": "1.3",
+        "title": "Tokens and the context window"
+      },
+      {
+        "id": "1.4",
+        "title": "Your first API call to a model"
+      },
+      {
+        "id": "1.5",
+        "title": "System prompts and writing good instructions"
+      },
+      {
+        "id": "1.6",
+        "title": "Structured outputs (JSON)"
+      },
+      {
+        "id": "1.7",
+        "title": "Cost: how to work it out and lower it"
+      }
+    ],
+    "project": "A terminal (CLI) chat assistant that remembers the conversation"
+  },
+  {
+    "level": 2,
+    "title": "Your first Agent from scratch ⭐",
+    "outcome": "build an Agent that decides on its own when to use a tool, without any framework.",
+    "lessons": [
+      {
+        "id": "2.1",
+        "title": "Chatbot, Workflow or Agent: what is the difference?"
+      },
+      {
+        "id": "2.2",
+        "title": "Tool calling: giving the model tools"
+      },
+      {
+        "id": "2.3",
+        "title": "The Agent loop: think → act → observe → repeat"
+      },
+      {
+        "id": "2.4",
+        "title": "Defining a good tool (name, description, inputs)"
+      },
+      {
+        "id": "2.5",
+        "title": "Errors: what if a tool fails?"
+      },
+      {
+        "id": "2.6",
+        "title": "When does the Agent stop? (step and cost limits)"
+      }
+    ],
+    "project": "An assistant Agent with three tools (calculator, weather, file search)"
+  },
+  {
+    "level": 3,
+    "title": "Context, memory and RAG",
+    "outcome": "make the Agent answer from your own documents and remember between sessions.",
+    "project": "An Agent that answers questions from a set of PDF files"
+  },
+  {
+    "level": 4,
+    "title": "MCP: connecting the Agent to the world",
+    "outcome": "build an MCP server and connect it to any Agent or app that supports MCP.",
+    "project": "An MCP server for a simple database + an Agent that uses it"
+  },
+  {
+    "level": 5,
+    "title": "Frameworks and multi-step systems",
+    "outcome": "use a framework professionally, and build a Workflow or multi-Agent system when it is justified.",
+    "project": "A research system: one Agent plans, one searches, one writes the report"
+  },
+  {
+    "level": 6,
+    "title": "From prototype to production",
+    "outcome": "measure an Agent's quality, monitor it, control its cost and deploy it.",
+    "project": "A real Agent of your choice, deployed, with evaluation and monitoring",
+    "finalProject": true
+  }
+]

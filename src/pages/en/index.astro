@@ -1,14 +1,19 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import HomeHero from '../../components/HomeHero.astro';
-import LessonList from '../../components/LessonList.astro';
-import { useTranslations } from '../../i18n';
+/** Home page — docs/DESIGN.md draft 3: "continue" card, units with progress, lesson cards, projects. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeIsland from '@/components/Home/HomeIsland';
+import { useTranslations } from '@/i18n';
+import { getUnits } from '@/lib/units';
 
 const lang = 'en';
 const t = useTranslations(lang);
+const units = await getUnits(lang);
 ---
 
 <BaseLayout title={t('site.name')} lang={lang}>
-  <HomeHero lang={lang} />
-  <LessonList lang={lang} />
+  <header class="mx-auto max-w-[960px] px-5 pt-10 pb-6">
+    <h1 class="m-0 text-[28px] leading-tight font-bold">{t('site.name')}</h1>
+    <p class="mt-1 mb-0 text-[15px] text-sub">{t('home.lead')}</p>
+  </header>
+  <HomeIsland client:load units={units} lang={lang} />
 </BaseLayout>
