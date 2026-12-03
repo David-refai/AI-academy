@@ -18,6 +18,7 @@ import Term from '@/components/Lesson/Term.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import Terminal from '@/components/Lesson/Terminal.astro';
+import OsTabs from '@/components/Lesson/OsTabs.astro';
 import LessonFinish from '@/components/Lesson/LessonFinish.astro';
 import Simulation from '@/components/Simulation/Simulation.astro';
 import Explore from '@/components/Explore/Explore.astro';
@@ -115,14 +116,19 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 </Section>
 
 {/* 8. جرّبها حقيقيًا
-    المصادر (تحقّقت منها في 2026-12-03):
+    المصادر (تحقّقت منها في 2026-12-03، و PowerShell في 2026-12-04):
     - https://docs.ollama.com/api/generate — الحقل options.temperature، والمثال الرسمي يستخدم curl إلى localhost:11434/api/generate
     - https://docs.ollama.com/modelfile — temperature: "(Default: 0.8)"
     - https://ollama.com/library/qwen3.5:4b — params: temperature 1, top_k 20, top_p 0.95
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-webrequest?view=powershell-5.1 — Windows PowerShell 5.1: الأسماء iwr و curl و wget لـ Invoke-WebRequest
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/invoke-restmethod?view=powershell-5.1 — charset في ContentType يحدد ترميز جسم الطلب
     - إعداد الخادم المنزلي ومصادره في الدرس 0.0 (القسم home-server) */}
 <Section id="try-real" title="جرّبها حقيقيًا">
 
 اختياري. الطلب نفسه إلى <Term id="ollama">Ollama</Term> بحرارتين مختلفتين، 3 مرات لكل منهما. نرسل الحرارة في الحقل `options.temperature` كما في [التوثيق الرسمي](https://docs.ollama.com/api/generate):
+
+<OsTabs>
+<Fragment slot="mac">
 
 <Terminal code={`curl http://localhost:11434/api/generate -d '{
   "model": "qwen3.5:4b",
@@ -130,6 +136,34 @@ import Quiz from '@/components/Quiz/Quiz.astro';
   "stream": false,
   "options": { "temperature": 0 }
 }'`} />
+
+</Fragment>
+<Fragment slot="windows">
+
+<Terminal shell="PowerShell" code={`$body = @'
+{
+  "model": "qwen3.5:4b",
+  "prompt": "أكمل الجملة: أحب أن أشرب",
+  "stream": false,
+  "options": { "temperature": 0 }
+}
+'@
+(Invoke-RestMethod -Uri http://localhost:11434/api/generate -Method Post -ContentType 'application/json; charset=utf-8' -Body $body).response`} />
+
+في Windows PowerShell الأمر `curl` اسم آخر لـ `Invoke-WebRequest`، فلا يفهم خيارات curl مثل `-d`. لذلك نرسل الطلب بـ `Invoke-RestMethod`، و `charset=utf-8` يجعل الكلمات العربية تصل سليمة. السطر الأخير يطبع الحقل `response` وحده.
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`curl http://localhost:11434/api/generate -d '{
+  "model": "qwen3.5:4b",
+  "prompt": "أكمل الجملة: أحب أن أشرب",
+  "stream": false,
+  "options": { "temperature": 0 }
+}'`} />
+
+</Fragment>
+</OsTabs>
 
 شغّله 3 مرات، ثم غيّر `0` إلى `1` وشغّله 3 مرات أخرى. الإجابة في الحقل `"response"`. عند 0 تتطابق الإجابات **عادةً**، لا دائمًا: فروق الحساب الدقيقة قد تغيّر كلمة نادرًا. وعند 1 تختلف كثيرًا.
 
