@@ -19,8 +19,7 @@ import Summary from '@/components/Lesson/Summary.astro';
 import Terminal from '@/components/Lesson/Terminal.astro';
 import LessonFinish from '@/components/Lesson/LessonFinish.astro';
 import Simulation from '@/components/Simulation/Simulation.astro';
-import Predict from '@/components/Predict/Predict.astro';
-import Investigate from '@/components/Investigate/Investigate.astro';
+import Explore from '@/components/Explore/Explore.astro';
 import Modify from '@/components/Modify/Modify.astro';
 import Exercise from '@/components/Exercise/Exercise.astro';
 import Quiz from '@/components/Quiz/Quiz.astro';
@@ -55,28 +54,19 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 
 </Section>
 
-{/* 5أ+ب. توقّع ثم شغّل */}
-<Section id="predict" title="توقّع، ثم شغّل" tool="predict">
+{/* 5أ+ب+ج. توقّع، شغّل، افحص — بطاقة واحدة بنسخة واحدة من الكود (DESIGN.md مسودة 4) */}
+<Section id="predict" title="توقّع، شغّل، ثم افحص" tool="predict" stage="1–2" stageName="Predict · Investigate">
 
 الأعمدة في المحاكاة أصلها **أعداد**: كم مرة جاءت كل كلمة بعد الكلمة الحالية في نصوص التدريب. في <L n={3} /> نموذج صغير جدًا رأى بعد `like` كلمة `coffee` مرتين و `tea` مرة. و <L n={6} /> يختار الكلمة صاحبة العدد الأكبر.
 
-اقرأ الكود، ثم اختر ما تتوقع أن يطبعه. زر «شغّل» يظهر بعد أن تختار.
-
-<Predict id="1-1" />
-
-</Section>
-
-{/* 5ج. افحص */}
-<Section id="investigate" title="افحص: سطرًا سطرًا">
-
-السطر الذي يسأل عنه كل سؤال يظهر مميّزًا في الكود.
-
-<Investigate id="1-1" />
+<Explore id="1-1">
+اقرأ الكود، ثم اختر ما تتوقع أن يطبعه، وشغّله. بعدها افحصه سؤالًا سؤالًا: كل سؤال يظلّل أسطره في الكود.
+</Explore>
 
 </Section>
 
 {/* 5د. عدّل */}
-<Section id="modify" title="عدّل: غيّر ما تعلّمه النموذج">
+<Section id="modify" title="عدّل: غيّر ما تعلّمه النموذج" stage="3" stageName="Modify">
 
 ماذا لو تدرّب النموذج على نصوص مختلفة؟ غيّر عددًا واحدًا، وشاهد اختياره يتغيّر.
 
@@ -85,15 +75,15 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 </Section>
 
 {/* 5هـ. اصنع */}
-<Section id="exercise" title="اصنع: نموذج يكتب جملة" tool="exercise">
+<Section id="exercise" title="اصنع: نموذج يكتب جملة" tool="exercise" stage="4" stageName="Make">
 
 الجدول `counts` هو **ما تعلّمه نموذجنا من النصوص**: بعد كل كلمة، ما الكلمات التي جاءت بعدها، وكم مرة. في <L n={6} /> جاءت بعد `like` أربع كلمات، مجموعها 20 مرة. `coffee` جاءت 11 مرة منها، أي 55%، وهو أطول عمود في أول خطوة من المحاكاة.
 
 الحلقة في آخر الكود تجعل النموذج يكتب جملة كاملة، كلمةً بعد كلمة، مثل المحاكاة تمامًا.
 
+<Exercise id="1-1">
 **المطلوب:** في <L n={19} />، اكتب مكان `____` ما يجعل `max` تقارن الأعداد (كما في «عدّل»)، ثم اضغط «تحقّق».
-
-<Exercise id="1-1" />
+</Exercise>
 
 </Section>
 

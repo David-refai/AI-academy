@@ -15,6 +15,9 @@
   --code: light-dark(#f5f5f7, #161618);
   --code-string: light-dark(#c41a16, #ff8170);
   --code-number: light-dark(#1c00cf, #d9c97c);
+  /* «Predict before you run» box only (docs/design-refs/section-side-by-side-wide.png) */
+  --amber: light-dark(#b25000, #ffc95c);
+  --amber-bg: light-dark(#fff6e5, #2e2614);
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 40px rgba(0, 0, 0, 0.08);
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -160,7 +163,7 @@
   .lesson-text section:first-of-type { border-top: 0; }
   .lesson-text h2 { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
   /* Section number above the title: «01» */
-  .lesson-text section > h2::before {
+  .lesson-text section:not(.lesson-card) > h2::before {
     counter-increment: lesson-section;
     content: counter(lesson-section, decimal-leading-zero);
     display: block; margin-bottom: 2px;
@@ -209,8 +212,42 @@
 }
 .lesson-bar-btn:hover, .lesson-bar-btn[aria-expanded="true"] { background: var(--alt); }
 
-/* One centred column; simulation and code take its full width, text lines stay ~65 characters */
-.lesson-text { max-width: 760px; margin-inline: auto; padding-inline: 20px; }
+/* One centred column: plain sections ~760px, split cards ~1100px (docs/DESIGN.md draft 4) */
+.lesson-text { max-width: 1140px; margin-inline: auto; padding-inline: 20px; }
+.lesson-text > :not(.lesson-card) { max-width: 760px; margin-inline: auto; }
+.lesson-text > :not(.lesson-card) + .lesson-card, .lesson-card + .lesson-card { margin-top: 8px; }
+.lesson-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 22px 24px 24px; margin-block: 24px;
+}
+.lesson-text section.lesson-card { border-top: 1px solid var(--line); padding-block: 22px 24px; }
+.lesson-card + section:not(.lesson-card) { border-top: 0; }
+.lesson-card > h2 { font-size: 20px; }
+.stage-label { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--blue); }
+
+/* Inside a card: questions (start side, ~40%) | code (end side, ~60%); stacked on narrow screens */
+.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start; margin-top: 14px; }
+.split-side { display: flex; flex-direction: column; gap: 10px; }
+.split-side > * { margin: 0; }
+/* The code column stays in view while the questions beside it are read */
+@media (min-width: 1000px) { .split > :last-child { position: sticky; top: 72px; } }
+@media (max-width: 999.98px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+/* Clickable question cards (Investigate) */
+.q-card {
+  font: inherit; text-align: start; width: 100%; cursor: pointer; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.q-card:hover { border-color: var(--blue); }
+.q-card.is-open { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 8%, var(--card)); cursor: default; }
+.q-card-label { display: block; font-size: 12px; font-weight: 600; color: var(--blue); }
+.q-card-hint { display: block; font-size: 12.5px; color: var(--sub); margin-top: 2px; }
+
+/* «Predict before you run» */
+.predict-box { border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); background: var(--amber-bg); border-radius: 12px; padding: 12px 14px; }
+.predict-badge { display: inline-block; font-size: 12px; font-weight: 700; color: #1d1d1f; background: #ffc95c; border-radius: 980px; padding: 2px 10px; }
+.predict-box .opt { font-family: var(--font-mono); font-size: 13px; width: 100%; }
 .lesson-text section { scroll-margin-top: 56px; }
 .lesson-head { padding-top: 28px; }
 .lesson-head h1 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }

@@ -1,6 +1,6 @@
 ---
 /**
- * PRIMM "Make". Usage in MDX:  <Exercise id="1-1" />
+ * PRIMM "Make", split card. Usage in MDX (inside a card <Section>):  <Exercise id="1-1">the task</Exercise>
  * Reads exercise.py, tests.py, solution.py and exercise.<lang>.json from src/data/lessons/<id>/.
  */
 import ExerciseIsland from './ExerciseIsland';
@@ -32,4 +32,6 @@ const parsons = lines.length > 1 ? { lines, order: shuffledOrder(lines.length, i
   text={lessonJson<ExerciseText>(id, 'exercise', lang)}
   parsons={parsons}
   lang={lang}
-/>
+>
+  <slot />
+</ExerciseIsland>

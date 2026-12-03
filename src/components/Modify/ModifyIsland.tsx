@@ -17,8 +17,8 @@ interface Props {
 }
 
 /**
- * PRIMM "Modify": the precise instruction, the editor, then (once the check passes)
- * the "what changed, and why?" question that completes the step.
+ * PRIMM "Modify", split card: instruction (and, once the check passes, the "what changed,
+ * and why?" question that completes the step) beside the editor.
  */
 export default function ModifyIsland({ lessonId, draftId, code, check, filename, text, lang }: Props) {
   const t = useTranslations(lang);
@@ -31,8 +31,13 @@ export default function ModifyIsland({ lessonId, draftId, code, check, filename,
   };
 
   return (
-    <div>
-      <div className="note">{renderInline(text.instruction)}</div>
+    <div className="split">
+      <div className="split-side">
+        <div className="note">{renderInline(text.instruction)}</div>
+        {passed && (
+          <McqQuestion data={text.reflection} prefix={t('modify.why')} chosen={why} onChoose={choose} lang={lang} />
+        )}
+      </div>
       <ModifyEditor
         draftId={draftId}
         code={code}
@@ -42,11 +47,6 @@ export default function ModifyIsland({ lessonId, draftId, code, check, filename,
         lang={lang}
         onPassed={() => setPassed(true)}
       />
-      {passed && (
-        <div className="mt-4">
-          <McqQuestion data={text.reflection} prefix={t('modify.why')} chosen={why} onChoose={choose} lang={lang} />
-        </div>
-      )}
     </div>
   );
 }

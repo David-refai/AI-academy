@@ -96,5 +96,11 @@
   "unit.progress": "{done} of {total} lessons completed",
   "status.done": "Done",
   "status.started": "Started · {done}/{total}",
-  "status.new": "Not started"
+  "status.new": "Not started",
+  "lesson.stage": "Stage {n} • {name}",
+  "predict.badge": "Predict before you run",
+  "investigate.card": "Investigate question {n}",
+  "investigate.cardHint": "Click to highlight the lines",
+  "code.highlighting": "Highlighted: {lines}",
+  "code.lines": "lines {from}–{to}"
 }

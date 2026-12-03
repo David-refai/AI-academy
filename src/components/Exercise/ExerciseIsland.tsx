@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import CodeEditor from '@/components/CodeEditor/CodeEditor';
 import ParsonsIsland from '@/components/Parsons/ParsonsIsland';
 import { useTranslations, type Lang } from '@/i18n';
@@ -18,15 +18,17 @@ interface Props {
   /** "Order the lines" help: the solution's function lines and a starting shuffle. */
   parsons: { lines: string[]; order: number[] } | null;
   lang: Lang;
+  /** The task from the MDX, shown at the top of the questions column */
+  children?: ReactNode;
 }
 
 const TRIES_BEFORE_SOLUTION = 2;
 
 /**
- * PRIMM "Make": the editor, then help in order of how much it gives away:
- * Hint → Order the lines → Show solution (after 2 checks).
+ * PRIMM "Make", split card: the task and help (in order of how much it gives away:
+ * Hint → Order the lines → Show solution after 2 checks) beside the editor and its results.
  */
-export default function ExerciseIsland({ exerciseId, lessonId, starter, tests, solution, text, parsons, lang }: Props) {
+export default function ExerciseIsland({ exerciseId, lessonId, starter, tests, solution, text, parsons, lang, children }: Props) {
   const t = useTranslations(lang);
   const [code, setCode] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
@@ -56,71 +58,74 @@ export default function ExerciseIsland({ exerciseId, lessonId, starter, tests, s
   };
 
   return (
-    <div>
-      <ExerciseEditor
-        lessonId={lessonId}
-        code={code}
-        editorKey={editorKey}
-        onChange={save}
-        starter={starter}
-        onChecked={(passed) => {
-          setTries((n) => n + 1);
-          if (passed) setDone(true);
-        }}
-        tests={tests}
-        text={text}
-        lang={lang}
-      />
+    <div className="split">
+      <div className="split-side">
+        {children && <div className="text-[14.5px]">{children}</div>}
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)} aria-expanded={showHint}>
+            {t('exercise.hint')}
+          </button>
+          {parsons && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowParsons((v) => !v)}
+              aria-expanded={showParsons}
+            >
+              {t('parsons.open')}
+            </button>
+          )}
+          {canShowSolution && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSolution(true)} disabled={showSolution}>
+              {t('exercise.showSolution')}
+            </button>
+          )}
+        </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowHint((v) => !v)} aria-expanded={showHint}>
-          {t('exercise.hint')}
-        </button>
-        {parsons && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setShowParsons((v) => !v)}
-            aria-expanded={showParsons}
-          >
-            {t('parsons.open')}
-          </button>
+        {showHint && (
+          <div className="note">
+            {t('exercise.hintPrefix')} {renderInline(text.hint)}
+          </div>
         )}
-        {canShowSolution && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowSolution(true)} disabled={showSolution}>
-            {t('exercise.showSolution')}
-          </button>
+
+        {showParsons && parsons && (
+          <ParsonsIsland
+            lines={parsons.lines}
+            initialOrder={parsons.order}
+            lang={lang}
+            onUse={(lines) => {
+              // The arranged function replaces the one in the editor (remount with the new code).
+              if (code !== null) {
+                save(replaceFunction(code, lines));
+                setEditorKey((k) => k + 1);
+              }
+              setShowParsons(false);
+            }}
+          />
         )}
       </div>
-
-      {showHint && (
-        <div className="note">
-          {t('exercise.hintPrefix')} {renderInline(text.hint)}
-        </div>
-      )}
-
-      {showParsons && parsons && (
-        <ParsonsIsland
-          lines={parsons.lines}
-          initialOrder={parsons.order}
-          lang={lang}
-          onUse={(lines) => {
-            // The arranged function replaces the one in the editor (remount with the new code).
-            if (code !== null) {
-              save(replaceFunction(code, lines));
-              setEditorKey((k) => k + 1);
-            }
-            setShowParsons(false);
+      <div>
+        <ExerciseEditor
+          lessonId={lessonId}
+          code={code}
+          editorKey={editorKey}
+          onChange={save}
+          starter={starter}
+          onChecked={(passed) => {
+            setTries((n) => n + 1);
+            if (passed) setDone(true);
           }}
+          tests={tests}
+          text={text}
+          lang={lang}
         />
-      )}
-
-      {showSolution && canShowSolution && (
-        <div className="code-card mt-3">
-          <div className="code-head">{t('exercise.solutionLabel')}</div>
-          <CodeEditor initialValue={solution} readOnly ariaLabel={t('exercise.solutionLabel')} />
-        </div>
-      )}
+        {showSolution && canShowSolution && (
+          <div className="code-card mt-3">
+            <div className="code-head">{t('exercise.solutionLabel')}</div>
+            <CodeEditor initialValue={solution} readOnly ariaLabel={t('exercise.solutionLabel')} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

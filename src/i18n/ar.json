@@ -96,5 +96,11 @@
   "unit.progress": "{done} من {total} دروس مكتملة",
   "status.done": "مكتمل",
   "status.started": "بدأته · {done}/{total}",
-  "status.new": "لم يبدأ"
+  "status.new": "لم يبدأ",
+  "lesson.stage": "المرحلة {n} • {name}",
+  "predict.badge": "توقّع قبل التشغيل (Predict)",
+  "investigate.card": "سؤال البحث {n}",
+  "investigate.cardHint": "انقر لتظليل الأسطر",
+  "code.highlighting": "تظليل: {lines}",
+  "code.lines": "الأسطر {from}–{to}"
 }

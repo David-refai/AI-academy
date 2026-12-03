@@ -1,22 +1,43 @@
 ---
 /**
- * One section of the explanation pane.
- * Usage in MDX:  <Section id="predict" title="توقّع، ثم شغّل" tool="predict"> ... </Section>
- * `tool` names the editor in this section that «السطر 3» links (<L n={3} />) highlight.
+ * One section of the lesson.
+ *   Plain:  <Section id="idea" title="الفكرة"> ... </Section>               (reading width, numbered «01»)
+ *   Card:   <Section id="modify" title="…" stage="3" stageName="Modify" tool="modify"> ... </Section>
+ * A card is a section with code (docs/DESIGN.md draft 4): a stage label, the title, a short intro,
+ * then the PRIMM component, which splits itself into questions | code.
+ * `tool` names the editor that «السطر 3» links (<L n={3} />) in this section highlight.
  * Sections whose id is a progress step (simulation, predict, ...) get a ✓ in the index.
  */
 import type { ToolName } from '@/lib/lesson-state';
+import { toLang, useTranslations } from '@/i18n';
 
 interface Props {
   id: string;
   title: string;
   tool?: ToolName;
+  /** PRIMM stage number(s), e.g. "3" or "1–2". Makes the section a card. */
+  stage?: string;
+  /** e.g. "Modify" */
+  stageName?: string;
 }
 
-const { id, title, tool } = Astro.props;
+const { id, title, tool, stage, stageName } = Astro.props;
+const t = useTranslations(toLang(Astro.currentLocale));
+// "المرحلة {n} • {name}": the Latin stage name is isolated so it does not flip the line in RTL.
+const [beforeName, afterName = ''] = t('lesson.stage').replace('{n}', stage ?? '').split('{name}');
 ---
 
-<section id={id} data-section data-title={title} data-tool={tool}>
-  <h2>{title}</h2>
-  <slot />
-</section>
+{
+  stage ? (
+    <section id={id} data-section data-title={title} data-tool={tool} class="lesson-card">
+      <p class="stage-label">{beforeName}<bdi>{stageName}</bdi>{afterName}</p>
+      <h2>{title}</h2>
+      <slot />
+    </section>
+  ) : (
+    <section id={id} data-section data-title={title} data-tool={tool}>
+      <h2>{title}</h2>
+      <slot />
+    </section>
+  )
+}
