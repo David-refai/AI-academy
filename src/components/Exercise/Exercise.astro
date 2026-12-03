@@ -1,12 +1,14 @@
 ---
 /**
  * PRIMM "Make", split card. Usage in MDX (inside a card <Section>):  <Exercise id="1-1">the task</Exercise>
- * Reads exercise.py, tests.py, solution.py and exercise.<lang>.json from src/data/lessons/<id>/.
+ * Reads exercise.py (the lesson's code file with blanks), tests.py, the code file itself (the solution)
+ * and exercise.<lang>.json from src/data/lessons/<id>/.
+ * Help: «اختر الصحيح» when exercise.py has a blank, «رتّب السطور» when the task is a whole function.
  */
 import ExerciseIsland from './ExerciseIsland';
 import type { ExerciseText } from './types';
 import { toLang } from '@/i18n';
-import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+import { codeVersion, lessonCode, lessonJson, lessonMainCode, toLessonId } from '@/lib/lesson-data';
 import { parsonsLines, shuffledOrder } from '@/lib/parsons';
 
 interface Props {
@@ -15,10 +17,15 @@ interface Props {
 
 const { id } = Astro.props;
 const lang = toLang(Astro.currentLocale);
-const solution = lessonCode(id, 'solution.py').trimEnd();
+const { filename, code } = lessonMainCode(id);
+const solution = code.trimEnd();
+const starter = lessonCode(id, 'exercise.py');
+const text = lessonJson<ExerciseText>(id, 'exercise', lang);
+const hasBlank = starter.split('\n').some((line) => line.split('#')[0].includes('____'));
 
-// "Order the lines" uses the first function in solution.py, shuffled the same way on every build.
-const lines = parsonsLines(solution);
+// "Order the lines" only for a whole function to write: the solution's first function,
+// shuffled the same way on every build.
+const lines = hasBlank ? [] : parsonsLines(solution);
 const parsons = lines.length > 1 ? { lines, order: shuffledOrder(lines.length, id) } : null;
 ---
 
@@ -26,10 +33,13 @@ const parsons = lines.length > 1 ? { lines, order: shuffledOrder(lines.length, i
   client:visible
   exerciseId={id}
   lessonId={toLessonId(id)}
-  starter={lessonCode(id, 'exercise.py')}
+  starter={starter}
+  draftVersion={codeVersion(starter)}
+  filename={filename}
   tests={lessonCode(id, 'tests.py')}
   solution={solution}
-  text={lessonJson<ExerciseText>(id, 'exercise', lang)}
+  text={text}
+  choices={hasBlank ? (text.choices ?? null) : null}
   parsons={parsons}
   lang={lang}
 >

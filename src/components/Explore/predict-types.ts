@@ -1,4 +1,4 @@
-/** src/data/lessons/<id>/predict.<lang>.json (the code itself is primm.py). */
+/** src/data/lessons/<id>/predict.<lang>.json (the code itself is the lesson's code file, tiny_llm.py). */
 export interface PredictText {
   /** e.g. "ماذا سيطبع هذا الكود برأيك؟" */
   question: string;

@@ -142,5 +142,21 @@
     "ar": "",
     "def": "يُنهي الدالة ويعيد قيمتها إلى من استدعاها.",
     "lesson": "1.1"
+  },
+  {
+    "id": "break",
+    "category": "python",
+    "term": "`break`",
+    "ar": "",
+    "def": "يُنهي الحلقة فورًا، حتى لو بقيت لها مرات. في `tiny_llm.py` يوقف كتابة الجملة حين لا توجد كلمة تالية.",
+    "lesson": "1.1"
+  },
+  {
+    "id": "is-none",
+    "category": "python",
+    "term": "`is None`",
+    "ar": "",
+    "def": "يسأل: هل هذه القيمة هي `None`؟ والجواب `True` أو `False`. نكتب `word is None` بدل `word == None`، لأن `None` قيمة واحدة فقط في Python، و `is` تتحقق أنها هي نفسها.",
+    "lesson": "1.1"
   }
 ]

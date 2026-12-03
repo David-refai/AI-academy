@@ -84,9 +84,12 @@ const theme = EditorView.theme({
   '.cm-activeLine, .cm-activeLineGutter': {
     backgroundColor: 'color-mix(in srgb, var(--blue) 6%, transparent)',
   },
-  '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+  // The selection is blue only while the editor has focus. A selection left behind (e.g. after
+  // select-all, then a click elsewhere) used to keep the whole code blue for no visible reason.
+  '&.cm-focused .cm-selectionBackground, &.cm-focused ::selection': {
     backgroundColor: 'color-mix(in srgb, var(--blue) 22%, transparent) !important',
   },
+  '.cm-selectionBackground': { backgroundColor: 'transparent !important' },
   '.cm-cursor': { borderLeftColor: 'var(--blue)', borderLeftWidth: '2px' },
   '.cm-hl-line': {
     backgroundColor: 'color-mix(in srgb, var(--blue) 16%, transparent)',

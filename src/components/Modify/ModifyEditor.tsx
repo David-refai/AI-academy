@@ -13,6 +13,7 @@ import type { ModifyText } from './types';
 
 interface Props {
   draftId: string; // "1-1-modify"
+  draftVersion: string;
   code: string;
   check: string;
   filename: string;
@@ -23,7 +24,7 @@ interface Props {
 }
 
 /** The editor of Modify: the editable code, Reset / Run / Check, and what is still missing. */
-export default function ModifyEditor({ draftId, code, check, filename, checks, lang, onPassed }: Props) {
+export default function ModifyEditor({ draftId, draftVersion, code, check, filename, checks, lang, onPassed }: Props) {
   const t = useTranslations(lang);
   const [initialCode, setInitialCode] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
@@ -39,15 +40,15 @@ export default function ModifyEditor({ draftId, code, check, filename, checks, l
   const checkButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    void progressStore.getDraft(draftId).then((draft) => {
+    void progressStore.getDraft(draftId, draftVersion).then((draft) => {
       setInitialCode(draft ?? code);
       setCurrent(draft ?? code);
     });
-  }, [draftId, code]);
+  }, [draftId, draftVersion, code]);
 
   const onChange = (next: string) => {
     setCurrent(next);
-    void progressStore.saveDraft(draftId, next);
+    void progressStore.saveDraft(draftId, draftVersion, next);
   };
 
   const run = async () => {
@@ -73,7 +74,7 @@ export default function ModifyEditor({ draftId, code, check, filename, checks, l
     setEditorKey((k) => k + 1);
     setResult(null);
     setMissing(null);
-    void progressStore.saveDraft(draftId, code);
+    void progressStore.saveDraft(draftId, draftVersion, code);
   };
 
   return (

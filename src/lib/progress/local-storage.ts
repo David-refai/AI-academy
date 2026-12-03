@@ -109,12 +109,20 @@ export class LocalStorageProgressStore implements ProgressStore {
     this.emit(lessonId);
   }
 
-  async getDraft(exerciseId: string): Promise<string | null> {
-    return read(draftKey(exerciseId));
+  async getDraft(exerciseId: string, version: string): Promise<string | null> {
+    // Stored as {"v": version, "code": "..."}; older plain-text drafts have no version.
+    const raw = read(draftKey(exerciseId));
+    if (!raw) return null;
+    try {
+      const draft = JSON.parse(raw) as { v?: unknown; code?: unknown };
+      return draft.v === version && typeof draft.code === 'string' ? draft.code : null;
+    } catch {
+      return null;
+    }
   }
 
-  async saveDraft(exerciseId: string, code: string): Promise<void> {
-    write(draftKey(exerciseId), code);
+  async saveDraft(exerciseId: string, version: string, code: string): Promise<void> {
+    write(draftKey(exerciseId), JSON.stringify({ v: version, code }));
   }
 
   async getFlag(name: string): Promise<boolean> {

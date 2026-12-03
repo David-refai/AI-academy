@@ -44,7 +44,8 @@ function Line({ id, text, handleLabel, status }: { id: number; text: string; han
       aria-roledescription={handleLabel}
     >
       <span aria-hidden="true" className="cursor-grab text-sub">⋮⋮</span>
-      <pre className="m-0 flex-1 overflow-x-auto bg-transparent p-0 text-[14.5px]">{text}</pre>
+      {/* Shown without indentation, which would give the order away; it comes back in the editor */}
+      <pre className="m-0 flex-1 overflow-x-auto bg-transparent p-0 text-[14.5px]">{text.trimStart()}</pre>
     </li>
   );
 }

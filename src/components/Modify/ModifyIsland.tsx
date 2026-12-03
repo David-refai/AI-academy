@@ -9,6 +9,8 @@ import type { ModifyText } from './types';
 interface Props {
   lessonId: string;
   draftId: string; // "1-1-modify"
+  /** Fingerprint of `code`: a draft saved for another version is ignored */
+  draftVersion: string;
   code: string;
   check: string;
   filename: string;
@@ -20,7 +22,7 @@ interface Props {
  * PRIMM "Modify", split card: instruction (and, once the check passes, the "what changed,
  * and why?" question that completes the step) beside the editor.
  */
-export default function ModifyIsland({ lessonId, draftId, code, check, filename, text, lang }: Props) {
+export default function ModifyIsland({ lessonId, draftId, draftVersion, code, check, filename, text, lang }: Props) {
   const t = useTranslations(lang);
   const [passed, setPassed] = useState(false);
   const [why, setWhy] = useState<number | undefined>(undefined);
@@ -40,6 +42,7 @@ export default function ModifyIsland({ lessonId, draftId, code, check, filename,
       </div>
       <ModifyEditor
         draftId={draftId}
+        draftVersion={draftVersion}
         code={code}
         check={check}
         filename={filename}

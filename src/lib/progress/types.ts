@@ -33,11 +33,14 @@ export interface ProgressStore {
   /** Mark one step as done. Safe to call more than once. */
   completeStep(lessonId: string, step: LessonStep): Promise<void>;
 
-  /** The learner's unsaved code for an exercise, or null if none. */
-  getDraft(exerciseId: string): Promise<string | null>;
+  /**
+   * The learner's code for an exercise, or null if none. `version` is the fingerprint of the
+   * exercise's starting code (codeVersion): a draft saved for another version returns null.
+   */
+  getDraft(exerciseId: string, version: string): Promise<string | null>;
 
-  /** Save the learner's code for an exercise. */
-  saveDraft(exerciseId: string, code: string): Promise<void>;
+  /** Save the learner's code for an exercise, tagged with the exercise's version. */
+  saveDraft(exerciseId: string, version: string, code: string): Promise<void>;
 
   /** A site-wide yes/no marker, e.g. "editor-tour-seen". False if never set. */
   getFlag(name: string): Promise<boolean>;

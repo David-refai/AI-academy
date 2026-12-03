@@ -2,8 +2,11 @@ import type { Lang } from '@/i18n';
 
 /**
  * Lesson data files live in src/data/lessons/<id>/ (docs/TECH.md):
- *   example.py, exercise.py, solution.py, tests.py   → shared by all languages
+ *   <name>.py (the lesson's one code file, e.g. tiny_llm.py), exercise.py, tests.py,
+ *   modify-check.py                                     → shared by all languages
  *   quiz.ar.json, simulation.ar.json, exercise.ar.json → one per language
+ * The one code file runs through the whole lesson (LESSON_TEMPLATE.md): Predict, Investigate
+ * and Modify show it as is, and exercise.py is the same file with blanks (____).
  * Used at build time only (from .astro files).
  */
 const pythonFiles = import.meta.glob<string>('/src/data/lessons/*/*.py', {
@@ -34,6 +37,37 @@ export function lessonJson<T>(id: string, name: string, lang: Lang): T {
 
 /** "1-1" (folder / URL form) → "1.1" (frontmatter id, used by ProgressStore). */
 export const toLessonId = (id: string) => id.replace('-', '.');
+
+/** Files with a fixed role; any other .py file in the folder is the lesson's code file. */
+const ROLE_FILES = ['exercise.py', 'tests.py', 'modify-check.py'];
+
+/** Name of the lesson's one code file ("tiny_llm.py"), or null if the lesson has no code. */
+export function lessonCodeFile(id: string): string | null {
+  const prefix = `/src/data/lessons/${id}/`;
+  const files = Object.keys(pythonFiles)
+    .filter((p) => p.startsWith(prefix))
+    .map((p) => p.slice(prefix.length))
+    .filter((f) => !ROLE_FILES.includes(f));
+  if (files.length > 1) throw new Error(`src/data/lessons/${id}/ has more than one code file: ${files.join(', ')}`);
+  return files[0] ?? null;
+}
+
+/** The lesson's code file and its text; throws if there is none. */
+export function lessonMainCode(id: string): { filename: string; code: string } {
+  const filename = lessonCodeFile(id);
+  if (!filename) throw new Error(`src/data/lessons/${id}/ has no code file`);
+  return { filename, code: lessonCode(id, filename) };
+}
+
+/**
+ * A short fingerprint of a starting code (FNV-1a). Saved drafts carry it, so a draft from an
+ * older version of an exercise is ignored instead of hiding the new one.
+ */
+export function codeVersion(code: string): string {
+  let h = 2166136261;
+  for (const c of code) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return (h >>> 0).toString(36);
+}
 
 /** Does src/data/lessons/<id>/<file> exist? e.g. hasLessonFile("1-1", "exercise.py") */
 export function hasLessonFile(id: string, file: string): boolean {

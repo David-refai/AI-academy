@@ -22,6 +22,8 @@
   "exercise.someFailed": "{passed} of {total} tests passed.",
   "exercise.codeError": "Your code has an error.",
   "exercise.codeErrorHelp": "Read the error message above and try again.",
+  "exercise.choose": "Pick the right one",
+  "exercise.chooseAgain": "Try another option",
   "exercise.showSolution": "Show solution",
   "exercise.solutionLabel": "Solution",
   "quiz.correct": "Correct.",

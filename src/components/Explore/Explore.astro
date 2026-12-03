@@ -2,14 +2,14 @@
 /**
  * PRIMM Predict + Run + Investigate in one split card. Usage in MDX (inside a card <Section>):
  *   <Explore id="1-1">optional text for the questions column</Explore>
- * Reads primm.py, predict.<lang>.json and investigate.<lang>.json from src/data/lessons/<id>/.
+ * Reads the lesson's code file (tiny_llm.py), predict.<lang>.json and investigate.<lang>.json from src/data/lessons/<id>/.
  * This is the lesson's first code, so it also carries the "real Python in your browser" note.
  */
 import ExploreIsland from './ExploreIsland';
 import type { InvestigateQuestion } from './investigate-types';
 import type { PredictText } from './predict-types';
 import { toLang, useTranslations } from '@/i18n';
-import { lessonCode, lessonJson, toLessonId } from '@/lib/lesson-data';
+import { lessonJson, lessonMainCode, toLessonId } from '@/lib/lesson-data';
 
 interface Props {
   id: string;
@@ -18,13 +18,14 @@ interface Props {
 const { id } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const { filename, code } = lessonMainCode(id);
 ---
 
 <ExploreIsland
   client:visible
   lessonId={toLessonId(id)}
-  code={lessonCode(id, 'primm.py').trimEnd()}
-  filename="primm.py"
+  code={code.trimEnd()}
+  filename={filename}
   predict={lessonJson<PredictText>(id, 'predict', lang)}
   questions={lessonJson<InvestigateQuestion[]>(id, 'investigate', lang)}
   lang={lang}

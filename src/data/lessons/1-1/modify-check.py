@@ -6,8 +6,8 @@ def _check(name, test):
         return name, False
 
 _results = [
-    _check("tea5", lambda: next_words.get("tea") == 5),
-    _check("coffee2", lambda: next_words.get("coffee") == 2),
-    _check("best", lambda: best == "tea"),
+    _check("tea12", lambda: counts["like"].get("tea") == 12),
+    _check("coffee11", lambda: counts["like"].get("coffee") == 11),
+    _check("sentence", lambda: sentence == "i like tea"),
 ]
 print("__R__" + ",".join(f"{name}:{1 if ok else 0}" for name, ok in _results))

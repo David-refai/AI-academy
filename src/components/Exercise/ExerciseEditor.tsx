@@ -19,6 +19,8 @@ interface Props {
   onChange: (code: string) => void;
   /** The starting code, to size the placeholder while the draft loads. */
   starter: string;
+  /** Shown in the header ("tiny_llm.py") */
+  filename: string;
   /** Called after every «تحقّق» that ran the tests. */
   onChecked: (passed: boolean) => void;
   tests: string;
@@ -38,7 +40,7 @@ const BLANK = '____';
 const hasBlank = (code: string) => code.split('\n').some((line) => line.split('#')[0].includes(BLANK));
 
 /** The editor of the exercise: «شغّل», «تحقّق», output and test results. */
-export default function ExerciseEditor({ lessonId, code, editorKey, onChange, starter, onChecked, tests, text, lang }: Props) {
+export default function ExerciseEditor({ lessonId, code, editorKey, onChange, starter, filename, onChecked, tests, text, lang }: Props) {
   const t = useTranslations(lang);
   const [result, setResult] = useState<RunResult | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
@@ -88,7 +90,7 @@ export default function ExerciseEditor({ lessonId, code, editorKey, onChange, st
   return (
     <div className="code-card">
       <div className="code-head">
-        <span dir="ltr">exercise.py</span>
+        <span dir="ltr">{filename}</span>
         <span className="flex-1" />
         <PythonStatusBadge lang={lang} />
         <button type="button" className="btn btn-ghost btn-sm" onClick={run} disabled={running || code === null}>

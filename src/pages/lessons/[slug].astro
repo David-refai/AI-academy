@@ -6,6 +6,7 @@
 import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
 import { getLessons, lessonHref, lessonSteps, type Lesson } from '@/lib/lessons';
+import { checkLesson } from '@/lib/lesson-checks';
 
 const LANG = 'ar' as const;
 
@@ -24,6 +25,8 @@ interface Props {
 }
 
 const { entry, prev, next } = Astro.props;
+// Lines, blanks and help must match the code shown (LESSON_TEMPLATE.md): the build stops otherwise.
+checkLesson(entry.data.id.replace('.', '-'), LANG, entry.body ?? '');
 const { Content } = await render(entry);
 const steps = lessonSteps(entry, LANG);
 

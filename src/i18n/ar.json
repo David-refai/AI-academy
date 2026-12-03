@@ -22,6 +22,8 @@
   "exercise.someFailed": "{passed} من {total} اختبارات نجحت.",
   "exercise.codeError": "الكود فيه خطأ.",
   "exercise.codeErrorHelp": "اقرأ رسالة الخطأ أعلاه وحاول مرة أخرى.",
+  "exercise.choose": "اختر الصحيح",
+  "exercise.chooseAgain": "جرّب خيارًا آخر",
   "exercise.showSolution": "اعرض الحل",
   "exercise.solutionLabel": "الحل",
   "quiz.correct": "صحيح.",
