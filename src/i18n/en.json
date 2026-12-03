@@ -102,5 +102,20 @@
   "investigate.card": "Investigate question {n}",
   "investigate.cardHint": "Click to highlight the lines",
   "code.highlighting": "Highlighted: {lines}",
-  "code.lines": "lines {from}–{to}"
+  "code.lines": "lines {from}–{to}",
+  "home.title": "Learn to build AI Agents",
+  "nav.curriculum": "Curriculum",
+  "nav.progress": "My progress",
+  "nav.projects": "Projects",
+  "nav.continue": "Continue lesson →",
+  "nav.menu": "Menu",
+  "nav.otherLang": "ع",
+  "nav.otherLangLabel": "العربية",
+  "nav.main": "Main navigation",
+  "nav.prev": "Previous",
+  "nav.next": "Next",
+  "nav.home": "Home page",
+  "lesson.sections": "Sections",
+  "home.projectsTitle": "Projects",
+  "home.projectsLead": "Every unit ends with a small working project, up to the final project."
 }

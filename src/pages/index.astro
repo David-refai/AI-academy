@@ -11,9 +11,5 @@ const units = await getUnits(lang);
 ---
 
 <BaseLayout title={t('site.name')} lang={lang}>
-  <header class="mx-auto max-w-[960px] px-5 pt-10 pb-6">
-    <h1 class="m-0 text-[28px] leading-tight font-bold">{t('site.name')}</h1>
-    <p class="mt-1 mb-0 text-[15px] text-sub">{t('home.lead')}</p>
-  </header>
   <HomeIsland client:load units={units} lang={lang} />
 </BaseLayout>

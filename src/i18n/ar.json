@@ -102,5 +102,20 @@
   "investigate.card": "سؤال البحث {n}",
   "investigate.cardHint": "انقر لتظليل الأسطر",
   "code.highlighting": "تظليل: {lines}",
-  "code.lines": "الأسطر {from}–{to}"
+  "code.lines": "الأسطر {from}–{to}",
+  "home.title": "تعلّم بناء AI Agents بالعربية",
+  "nav.curriculum": "المنهاج",
+  "nav.progress": "تقدّمي",
+  "nav.projects": "المشاريع",
+  "nav.continue": "تابع الدرس ←",
+  "nav.menu": "القائمة",
+  "nav.otherLang": "EN",
+  "nav.otherLangLabel": "English",
+  "nav.main": "التنقل الرئيسي",
+  "nav.prev": "السابق",
+  "nav.next": "التالي",
+  "nav.home": "الصفحة الرئيسية",
+  "lesson.sections": "الأقسام",
+  "home.projectsTitle": "المشاريع",
+  "home.projectsLead": "كل وحدة تنتهي بمشروع صغير يعمل، حتى مشروع التخرج."
 }
