@@ -199,7 +199,10 @@
   backdrop-filter: saturate(180%) blur(20px);
   background: color-mix(in srgb, var(--bg) 72%, transparent);
 }
-.lesson-title { flex: 1; margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-title { flex: none; max-width: 45%; margin: 0; font-size: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-current { flex: 1; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lesson-current:not(:empty)::before { content: "/"; margin-inline: 2px 8px; color: var(--line); }
+@media (max-width: 639.98px) { .lesson-title { flex: 1; max-width: none; } .lesson-current { display: none; } }
 .lesson-bar-btn {
   font: inherit; font-size: 18px; color: var(--ink); background: transparent; border: 0;
   width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
@@ -250,10 +253,19 @@
 .workspace-root .code-body > * { flex: 1 0 auto; display: flex; flex-direction: column; }
 .workspace-root [data-editor] > .cm-editor { flex: 1 0 auto; }
 
+/* Active section: a thin blue line on its start side (the part the workspace follows) */
+.lesson-text section { position: relative; }
+.lesson-text section::after {
+  content: ""; position: absolute; inset-block: 32px; inset-inline-start: -18px; width: 3px;
+  border-radius: 3px; background: var(--blue); opacity: 0; transition: opacity 0.25s;
+}
+.lesson-text section[data-active]::after { opacity: 1; }
+
 /* Small screens: no split, two tabs */
 @media (max-width: 1023.98px) {
   .lesson-shell { display: block; }
   .lesson-shell .lesson-text section { scroll-margin-top: 96px; }
+  .lesson-text section::after { inset-inline-start: -12px; }
   .lesson-splitter { display: none; }
   .lesson-tabs {
     display: flex;

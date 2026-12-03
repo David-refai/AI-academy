@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations, type Lang } from '@/i18n';
-import { lessonState } from '@/lib/lesson-state';
+import { lessonState, useStore } from '@/lib/lesson-state';
 import { progressStore, type LessonStep } from '@/lib/progress';
 
 interface Props {
@@ -22,6 +22,7 @@ export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [done, setDone] = useState<string[]>([]);
   const box = useRef<HTMLDivElement>(null);
+  const current = useStore(lessonState, (s) => s.section);
 
   // 1. Sections come from the page itself (<Section> marks them with data-section).
   useEffect(() => {
@@ -75,7 +76,10 @@ export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
               <li key={e.id}>
                 <a
                   href={`#${e.id}`}
-                  className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-[14px] text-ink no-underline hover:bg-alt"
+                  aria-current={e.id === current ? 'location' : undefined}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[14px] no-underline hover:bg-alt ${
+                    e.id === current ? 'bg-alt font-semibold text-accent' : 'text-ink'
+                  }`}
                   onClick={() => {
                     lessonState.set({ tab: 'text' }); // small screens: the section is in the text tab
                     setOpen(false);

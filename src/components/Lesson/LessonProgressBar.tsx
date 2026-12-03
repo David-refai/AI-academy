@@ -33,15 +33,15 @@ export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
       aria-valuenow={count}
       aria-valuetext={format(t('lesson.progress'), { done: count, total })}
     >
-      <span className="flex gap-1" aria-hidden="true">
+      <span className="flex gap-1.5" aria-hidden="true">
         {steps.map((s) => (
           <i
             key={s}
-            className={`block size-2 rounded-full transition-colors ${done.includes(s) ? 'bg-accent' : 'bg-line'}`}
+            className={`block size-[9px] rounded-full transition-colors ${done.includes(s) ? 'bg-accent' : 'bg-line'}`}
           />
         ))}
       </span>
-      <span dir="ltr">{format(t('lesson.progressShort'), { done: count, total })}</span>
+      <span dir="ltr" className="font-medium text-ink tabular-nums">{format(t('lesson.progressShort'), { done: count, total })}</span>
     </div>
   );
 }

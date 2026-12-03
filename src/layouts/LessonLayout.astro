@@ -28,6 +28,7 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
   <header class="lesson-bar">
     <LessonIndex client:load lessonId={lesson.id} steps={steps} home={home} lang={lang} />
     <h1 class="lesson-title"><span class="text-sub">{lesson.id}</span> {lesson.title}</h1>
+    <span class="lesson-current" data-current-section aria-live="off"></span>
     <LessonProgressBar client:load lessonId={lesson.id} steps={steps} lang={lang} />
   </header>
 
@@ -78,8 +79,9 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
     const panels = Array.from(shell.querySelectorAll<HTMLElement>('[data-tool-panel]'));
     const tabButtons = Array.from(shell.querySelectorAll<HTMLButtonElement>('[data-tab-button]'));
 
-    // 1. Show the tool and the tab that lesson-state asks for.
+    // 1. Show the tool, the active section and the tab that lesson-state asks for.
     let shownTool: ToolName | null = null;
+    let shownSection: string | null = null;
     let shownTab: 'text' | 'code' | null = null;
     const scrollByTab = { text: 0, code: 0 };
     const render = () => {
@@ -91,6 +93,13 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
           panel.classList.toggle('tool-in', on); // quiet fade (off with reduced motion)
         }
         shownTool = tool;
+      }
+      const { section } = lessonState.get();
+      if (section !== shownSection) {
+        for (const s of sections) s.toggleAttribute('data-active', s.id === section);
+        const label = document.querySelector<HTMLElement>('[data-current-section]');
+        if (label) label.textContent = sections.find((s) => s.id === section)?.dataset.title ?? '';
+        shownSection = section;
       }
       if (tab !== shownTab) {
         if (shownTab) scrollByTab[shownTab] = window.scrollY;
@@ -123,6 +132,9 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
       sections.forEach((s, i) => {
         if (s.getBoundingClientRect().top <= line) index = i;
       });
+      // At the very bottom the last section is the one being read, even if it is short.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) index = sections.length - 1;
+      if (sections[index].id !== lessonState.get().section) lessonState.set({ section: sections[index].id });
       for (let i = index; i >= 0; i--) {
         const tool = sections[i].dataset.tool as ToolName | undefined;
         if (!tool) continue;

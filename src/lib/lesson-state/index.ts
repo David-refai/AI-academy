@@ -8,6 +8,8 @@ export type ToolName = 'simulation' | 'predict' | 'investigate' | 'modify' | 'ex
 export interface LessonState {
   /** The tool shown in the workspace. Sections without a tool keep the last one. */
   tool: ToolName | null;
+  /** id of the section being read (marked in the text, the index and the top bar). */
+  section: string | null;
   /** Small screens only: which tab is open. */
   tab: 'text' | 'code';
   /** Lines to highlight in a tool's editor (from "line 3" links or Investigate). */
@@ -17,6 +19,7 @@ export interface LessonState {
 /** Page-level state shared by the lesson shell, the explanation and the workspace. */
 export const lessonState = createStore<LessonState>({
   tool: null,
+  section: null,
   tab: 'text',
   highlight: { tool: null, lines: [] },
 });
