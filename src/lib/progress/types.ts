@@ -8,7 +8,7 @@
  */
 
 /** A part of a lesson the learner can finish. Each lesson uses the steps it has. */
-export type LessonStep = 'simulation' | 'predict' | 'modify' | 'exercise' | 'quiz';
+export type LessonStep = 'simulation' | 'predict' | 'modify' | 'exercise' | 'setup' | 'quiz';
 
 export interface LessonProgress {
   /** Lesson id from frontmatter, e.g. "2.1" */
@@ -63,6 +63,12 @@ export interface ProgressStore {
 
   /** Set a site-wide marker (it stays until reset()). */
   setFlag(name: string): Promise<void>;
+
+  /** A site-wide choice, e.g. pref "os" → "windows". Null if never chosen. */
+  getPref(name: string): Promise<string | null>;
+
+  /** Remember a site-wide choice (it stays until reset()). */
+  setPref(name: string, value: string): Promise<void>;
 
   /** Every note, oldest first. */
   getNotes(): Promise<LessonNote[]>;

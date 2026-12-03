@@ -6,6 +6,7 @@ const PREFIX = 'ai-academy:v1:';
 const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:2.1"
 const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:2-1"
 const flagKey = (name: string) => `${PREFIX}flag:${name}`; // "ai-academy:v1:flag:editor-tour-seen"
+const prefKey = (name: string) => `${PREFIX}pref:${name}`; // "ai-academy:v1:pref:os"
 const NOTES_KEY = `${PREFIX}notes`; // all «هذا غير واضح» notes, one JSON array
 
 const emptyProgress = (lessonId: string): LessonProgress => ({
@@ -220,6 +221,14 @@ export class LocalStorageProgressStore implements ProgressStore {
 
   async setFlag(name: string): Promise<void> {
     write(flagKey(name), '1');
+  }
+
+  async getPref(name: string): Promise<string | null> {
+    return read(prefKey(name));
+  }
+
+  async setPref(name: string, value: string): Promise<void> {
+    write(prefKey(name), value);
   }
 
   async getNotes(): Promise<LessonNote[]> {

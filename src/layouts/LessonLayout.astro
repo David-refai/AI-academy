@@ -14,7 +14,7 @@ import { format, toLang, useTranslations } from '@/i18n';
 import type { LessonStep } from '@/lib/progress';
 
 interface Props {
-  lesson: { id: string; title: string; level: number; objectives: string[]; duration_min: number };
+  lesson: { id: string; title: string; level: number; objectives: string[]; duration_min: number; verified?: string };
   steps: LessonStep[];
   /** Neighbouring written lessons, null at either end */
   prevHref: string | null;
@@ -27,6 +27,8 @@ const t = useTranslations(lang);
 const home = lang === 'ar' ? '/' : `/${lang}/`;
 // Arrows point the way the page reads: in RTL "previous" points right.
 const [prevArrow, nextArrow] = lang === 'ar' ? ['→', '←'] : ['←', '→'];
+// «تحققنا من هذه الخطوات بتاريخ {date}»: the date is isolated so it reads left to right in RTL.
+const [verifiedBefore, verifiedAfter = ''] = t('lesson.verified').split('{date}');
 ---
 
 <BaseLayout title={`${format(t('lesson.kicker'), { id: lesson.id })} · ${lesson.title}`} lang={lang}>
@@ -58,6 +60,11 @@ const [prevArrow, nextArrow] = lang === 'ar' ? ['→', '←'] : ['←', '→'];
         <strong>{t('lesson.goals')}</strong>
         {lesson.objectives.join(' · ')} · {format(t('lesson.minutes'), { n: lesson.duration_min })}
       </p>
+      {lesson.verified && (
+        <p class="lesson-verified">
+          {verifiedBefore}<bdi dir="ltr">{lesson.verified}</bdi>{verifiedAfter}
+        </p>
+      )}
     </header>
     <slot name="review" />
     <slot />

@@ -1,0 +1,29 @@
+---
+/**
+ * PRIMM Predict in the learner's own terminal. Usage in MDX:  <TerminalPredict id="0-0" item={0} />
+ * Reads item `item` of src/data/lessons/<id>/terminal-predict.<lang>.json (see ./types.ts), so each
+ * prediction sits next to the step it belongs to. Finishing every item of the file completes the
+ * lesson's "predict" step.
+ */
+import TerminalPredictIsland from './TerminalPredictIsland';
+import type { TerminalPredictItem } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  item: number;
+}
+
+const { id, item } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const items = lessonJson<TerminalPredictItem[]>(id, 'terminal-predict', lang);
+if (!items[item]) throw new Error(`terminal-predict.${lang}.json of lesson ${id} has no item ${item}`);
+---
+
+<TerminalPredictIsland client:visible lessonId={toLessonId(id)} data={items[item]} item={item} count={items.length} lang={lang} />
+
+<script>
+  import { initOsTabs } from '@/lib/os-tabs';
+  initOsTabs();
+</script>

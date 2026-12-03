@@ -1,0 +1,382 @@
+---
+id: "0.0"
+title: "جهّز بيئتك"
+level: 0
+duration_min: 25
+prerequisites: []
+objectives:
+  - "تثبّت Python وتنشئ بيئة افتراضية لمشروعك"
+  - "تثبّت الحزم بـ pip داخل البيئة"
+  - "تشغّل Ollama ونموذجًا لغويًا على جهازك"
+has_simulation: true
+live_env: required
+verified: "2026-12-03"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import Terminal from '@/components/Lesson/Terminal.astro';
+import OsTabs from '@/components/Lesson/OsTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import TerminalPredict from '@/components/TerminalPredict/TerminalPredict.astro';
+import SetupCheck from '@/components/SetupCheck/SetupCheck.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* درس تثبيت (LESSON_TEMPLATE.md «دروس التثبيت»): كل خطوة لـ Mac و Windows و Linux، وكل أمر من التوثيق الرسمي.
+    تحقّقت من كل المصادر في 2026-12-03 (Python 3.15.2 هو الأحدث يومها). */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+من مشروع الوحدة 0 فصاعدًا، تكتب برامج تعمل على **جهازك أنت**، لا في المتصفح. تحتاج لذلك ثلاثة أشياء، تجهّزها في هذا الدرس مرة واحدة:
+
+1. **Python:** اللغة التي نكتب بها كل شيء.
+2. <Term id="venv">**بيئة افتراضية**</Term> لمشروعك، و <Term id="pip">**pip**</Term> لتثبيت <Term id="package">الحزم</Term> فيها.
+3. <Term id="ollama">**Ollama**</Term> ونموذج لغوي يعمل على جهازك، مجانًا وبلا إنترنت بعد التنزيل.
+
+تكتب الأوامر في <Term id="terminal">**الطرفية**</Term>. اختر نظام جهازك مرة واحدة في أي خطوة، فتتغير كل الخطوات معه.
+
+الدرس 25 دقيقة، **إضافة إلى وقت التنزيل**: Python و Ollama والنموذج معًا حوالي 4 GB.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="أين يعيش كل شيء؟">
+
+قبل أن تثبّت شيئًا، شاهد أين سيذهب كل جزء، وكيف يصل سكربت الفحص في آخر الدرس إلى النموذج.
+
+<Simulation id="0-0" />
+
+</Section>
+
+{/* المصادر:
+    - https://www.python.org/downloads/ — الإصدار 3.15.2، ومثبّت macOS (.pkg)، و Python install manager لـ Windows، وجدول «Active Python releases» (أقدم إصدار مدعوم: 3.11)
+    - https://docs.python.org/3/using/mac.html#installation-steps — Install Certificates.command، والأمر python3، و /usr/bin/python3 من Apple
+    - https://docs.python.org/3/using/windows.html — Python install manager (المتجر أو python.org)، والأمر python، والمثبّت التقليدي deprecated منذ 3.14، وجدول troubleshooting (app execution aliases، والمشغّل القديم py)
+    - https://docs.python.org/3/using/unix.html#on-linux — مثبّتة مسبقًا في أغلب التوزيعات، وإلا من مدير الحزم */}
+<Section id="python" title="ثبّت Python">
+
+تحتاج **Python 3.11 أو أحدث**: أقدم إصدار ما زال [مدعومًا من python.org](https://www.python.org/downloads/).
+
+<OsTabs>
+<Fragment slot="mac">
+
+1. من [python.org/downloads](https://www.python.org/downloads/) نزّل مثبّت macOS (ملف `.pkg`)، وشغّله بالخيارات الافتراضية.
+2. في آخر التثبيت تفتح نافذة المجلد `/Applications/Python 3.15/`. انقر مرتين على `Install Certificates.command` لإكمال التثبيت، [كما يطلب التوثيق](https://docs.python.org/3/using/mac.html#installation-steps).
+3. افتح **Terminal** (من Spotlight)، واكتب:
+
+<Terminal code={`python3 --version`} output={`Python 3.15.2`} />
+
+**على Mac الأمر هو `python3`، لا `python`.** وفي جهازك نسخة أقدم من Apple في `/usr/bin/python3` تأتي مع أدوات Xcode: [التوثيق يقول](https://docs.python.org/3/using/mac.html#installation-steps) لا تعدّلها ولا تحذفها، والمثبّت يجعل `python3` يشير إلى النسخة الجديدة. إذا ظهر إصدار أقدم من 3.11، أغلق Terminal وافتح نافذة جديدة.
+
+</Fragment>
+<Fragment slot="windows">
+
+1. ثبّت **Python install manager**، [الطريقة التي يوصي بها التوثيق](https://docs.python.org/3/using/windows.html): من [Microsoft Store](https://apps.microsoft.com/detail/9NQ7512CXL7T)، أو من [python.org/downloads](https://www.python.org/downloads/). النسختان متطابقتان.
+2. افتح **PowerShell** (أو Terminal من قائمة Start)، واكتب:
+
+<Terminal shell="PowerShell" code={`python --version`} output={`Python 3.15.2`} />
+
+**على Windows الأمر هو `python`**، والتوثيق يوصي به. الأمر `py` يعمل أيضًا.
+
+**مشكلتان معروفتان، من [جدول المشاكل في التوثيق](https://docs.python.org/3/using/windows.html#troubleshooting):**
+- **`python` يفتح Microsoft Store، أو يقول إن الأمر غير موجود:** افتح Start، ثم «Manage app execution aliases»، وتأكد أن «Python (default)» مفعّل.
+- **`py` يعطي خطأ «can't open file»:** السبب غالبًا المشغّل القديم. أزل «Python launcher» من Installed apps.
+
+المثبّت التقليدي (ملف `.exe`) [لم يعد يُنصح به](https://docs.python.org/3/using/windows.html) منذ Python 3.14، ولن يصدر لـ 3.16.
+
+</Fragment>
+<Fragment slot="linux">
+
+Python [مثبّتة مسبقًا في أغلب التوزيعات](https://docs.python.org/3/using/unix.html#on-linux). افتح Terminal واكتب:
+
+<Terminal code={`python3 --version`} output={`Python 3.13.5`} />
+
+**على Linux الأمر هو `python3`.** إذا لم يكن موجودًا، ثبّته من مدير الحزم في توزيعتك. وإذا كان الإصدار أقدم من 3.11، فتوزيعتك قديمة: حدّثها، أو ثبّت إصدارًا أحدث من مدير الحزم إن وُجد.
+
+</Fragment>
+</OsTabs>
+
+رقمك قد يكون مختلفًا. المهم أن يكون 3.11 أو أحدث.
+
+</Section>
+
+{/* المصادر:
+    - https://docs.python.org/3/library/venv.html — إنشاء البيئة، وجدول أوامر التفعيل لكل نظام، وملاحظة Set-ExecutionPolicy، و deactivate، و sys.prefix != sys.base_prefix
+    - https://docs.python.org/3/tutorial/venv.html — python -m pip install
+    - https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies — RemoteSigned
+    - https://packages.debian.org/stable/python3-venv و https://packages.ubuntu.com/python3-venv — الحزمة python3-venv */}
+<Section id="predict" title="البيئة الافتراضية و pip">
+
+**أنشئ مجلدًا لمشروعك وادخل إليه.** هنا ستعيش كل ملفات الدورة:
+
+<OsTabs>
+<Fragment slot="mac">
+
+<Terminal code={`mkdir ai-academy
+cd ai-academy`} />
+
+</Fragment>
+<Fragment slot="windows">
+
+<Terminal shell="PowerShell" code={`mkdir ai-academy
+cd ai-academy`} />
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`mkdir ai-academy
+cd ai-academy`} />
+
+</Fragment>
+</OsTabs>
+
+**أنشئ البيئة.** هذا ينشئ مجلدًا اسمه `.venv` داخل مشروعك، [حسب التوثيق](https://docs.python.org/3/library/venv.html#creating-virtual-environments):
+
+<OsTabs>
+<Fragment slot="mac">
+
+<Terminal code={`python3 -m venv .venv`} />
+
+</Fragment>
+<Fragment slot="windows">
+
+<Terminal shell="PowerShell" code={`python -m venv .venv`} />
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`python3 -m venv .venv`} />
+
+</Fragment>
+</OsTabs>
+
+**على Debian و Ubuntu:** إذا ظهر خطأ يذكر `ensurepip`، فوحدة venv في حزمة منفصلة اسمها [`python3-venv`](https://packages.debian.org/stable/python3-venv) ([وفي Ubuntu](https://packages.ubuntu.com/python3-venv)). ثبّتها، ثم أعد الأمر السابق:
+
+<Terminal code={`sudo apt install python3-venv`} />
+
+**فعّل البيئة.** الأمر يختلف حسب النظام، [كما في جدول التوثيق](https://docs.python.org/3/library/venv.html#how-venvs-work):
+
+<OsTabs>
+<Fragment slot="mac">
+
+<Terminal code={`source .venv/bin/activate`} />
+
+</Fragment>
+<Fragment slot="windows">
+
+<Terminal shell="PowerShell" code={`.venv\\Scripts\\Activate.ps1`} />
+
+**إذا ظهر خطأ أن تشغيل السكربتات ممنوع:** [توثيق Python يذكر](https://docs.python.org/3/library/venv.html#creating-virtual-environments) أن السكربت `Activate.ps1` قد يحتاج تغيير سياسة التشغيل لحسابك:
+
+<Terminal shell="PowerShell" code={`Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`} />
+
+`RemoteSigned` يسمح بتشغيل السكربتات المكتوبة على جهازك، ويبقى السكربت المنزّل من الإنترنت محتاجًا توقيعًا ([توثيق Microsoft](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies)). ثم أعد أمر التفعيل.
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`source .venv/bin/activate`} />
+
+</Fragment>
+</OsTabs>
+
+يظهر `(.venv)` في أول سطر الطرفية: البيئة مفعّلة. **من الآن فصاعدًا يعمل الأمر `python` في الأنظمة الثلاثة**، لأن البيئة تضع مجلدها في أول <Term id="path">PATH</Term>.
+
+<TerminalPredict id="0-0" item={0} />
+
+<TerminalPredict id="0-0" item={1} />
+
+**ثبّت أول حزمة.** `requests` تستعملها في الوحدة 0 لإرسال طلبات HTTP. نكتب `python -m pip` كما في [الدرس الرسمي](https://docs.python.org/3/tutorial/venv.html#managing-packages-with-pip)، فيثبّت pip في Python التي تعمل الآن، أي في `.venv`:
+
+<Terminal code={`python -m pip install requests
+python -m pip list`} />
+
+تظهر الآن `requests` ومعها الحزم التي تحتاجها، كلها داخل `.venv`.
+
+<Note>**مهم في كل مرة تفتح فيها طرفية جديدة:** البيئة لا تبقى مفعّلة. ادخل إلى `ai-academy` وفعّلها من جديد بأمر التفعيل نفسه. وللخروج منها اكتب `deactivate`.</Note>
+
+</Section>
+
+{/* المصادر:
+    - https://ollama.com/download — Ollama.dmg، و OllamaSetup.exe، و curl -fsSL https://ollama.com/install.sh | sh
+    - https://docs.ollama.com/macos — macOS Sonoma (v14) أو أحدث، والسحب إلى Applications
+    - https://docs.ollama.com/windows — Windows 10 22H2 أو أحدث، بلا صلاحيات المدير، ويعمل في الخلفية على http://localhost:11434
+    - https://docs.ollama.com/linux — systemctl status ollama، و ollama -v
+    - https://docs.ollama.com/faq — يبدأ مع تسجيل الدخول على Mac و Windows
+    - https://ollama.com/library/qwen3.5 — qwen3.5:4b (3.3GB - 4.0GB)، و qwen3.5:0.8b (1.2GB - 1.3GB) */}
+<Section id="ollama" title="ثبّت Ollama وأول نموذج">
+
+<OsTabs>
+<Fragment slot="mac">
+
+يحتاج **macOS 14 Sonoma أو أحدث** ([التوثيق](https://docs.ollama.com/macos)).
+
+1. من [ollama.com/download](https://ollama.com/download) نزّل `Ollama.dmg`، وافتحه، واسحب Ollama إلى Applications.
+2. شغّل Ollama من Applications مرة واحدة. بعدها يعمل في الخلفية، ويبدأ وحده مع تسجيل الدخول ([الأسئلة الشائعة](https://docs.ollama.com/faq)).
+
+</Fragment>
+<Fragment slot="windows">
+
+يحتاج **Windows 10 22H2 أو أحدث** ([التوثيق](https://docs.ollama.com/windows)).
+
+1. من [ollama.com/download](https://ollama.com/download) نزّل `OllamaSetup.exe` وشغّله. لا يحتاج صلاحيات المدير، ويُثبَّت في مجلدك.
+2. بعد التثبيت يعمل Ollama في الخلفية، ويبدأ وحده مع تسجيل الدخول.
+
+</Fragment>
+<Fragment slot="linux">
+
+أمر التثبيت الرسمي من [ollama.com/download](https://ollama.com/download):
+
+<Terminal code={`curl -fsSL https://ollama.com/install.sh | sh`} />
+
+**هذا الأمر ينزّل سكربتًا ويشغّله فورًا.** إذا أردت أن تقرأه أولًا، وهي عادة جيدة مع أي سكربت من الإنترنت، فنزّله واقرأه ثم شغّله:
+
+<Terminal code={`curl -fsSL https://ollama.com/install.sh -o install.sh
+less install.sh
+sh install.sh`} />
+
+يعمل Ollama بعدها خدمة في الخلفية. تتأكد منها بـ ([التوثيق](https://docs.ollama.com/linux)):
+
+<Terminal code={`sudo systemctl status ollama`} />
+
+</Fragment>
+</OsTabs>
+
+**تأكد أن Ollama يعمل.** هذا الأمر يطبع رقم الإصدار:
+
+<Terminal code={`ollama -v`} />
+
+**نزّل النموذج** الذي تستعمله الدروس. حجمه بين 3.3 و 4.0 GB، فقد يأخذ وقتًا:
+
+<Terminal code={`ollama pull qwen3.5:4b`} />
+
+<Note>**جهازك ضعيف أو مساحته قليلة؟** النموذج الأصغر [`qwen3.5:0.8b`](https://ollama.com/library/qwen3.5) حجمه 1.2–1.3 GB. نزّله بدل الأول بـ `ollama pull qwen3.5:0.8b`، وغيّر السطر `MODEL` في سكربت الفحص إليه. إجاباته أضعف، لكنه يكفي للتجربة.</Note>
+
+يستقبل Ollama الطلبات على <Term id="localhost">`localhost:11434`</Term>، أي على جهازك نفسه.
+
+</Section>
+
+{/* 5. الفحص: سكربت واحد يتأكد من كل ما سبق (check_setup.py، يُفحص بـ /api/version و /api/tags من https://docs.ollama.com/api) */}
+<Section id="setup" title="افحص كل شيء">
+
+هذا السكربت يتأكد من الأقسام الثلاثة السابقة، ويطبع لكل فحص سطرًا: `✓` جاهز، أو `✗` ومعه ما يجب فعله. الرسائل بالإنجليزية لأن كثيرًا من الطرفيات تعرض العربية مقطّعة.
+
+1. نزّله أو انسخه، واحفظه باسم `check_setup.py` داخل مجلد `ai-academy`.
+2. تأكد أن البيئة مفعّلة (`(.venv)` في أول السطر)، ثم شغّله:
+
+<SetupCheck id="0-0" />
+
+<Terminal code={`python check_setup.py`} output={`✓ Python 3.15.2
+✓ Running inside a virtual environment: …/ai-academy/.venv
+✓ requests is installed in this environment
+✓ Ollama 0.12.6 answers at http://localhost:11434
+✓ The model qwen3.5:4b is downloaded
+
+All checks passed. Your environment is ready.`} />
+
+أرقام الإصدارات والمسار عندك قد تختلف، وهذا طبيعي.
+
+**إذا ظهر `✗`:**
+- **Python … is too old:** ارجع إلى [ثبّت Python](#python).
+- **Not inside a virtual environment:** فعّل `.venv`، [البيئة الافتراضية و pip](#predict).
+- **requests is missing here:** ثبّتها داخل البيئة المفعّلة، [البيئة الافتراضية و pip](#predict).
+- **No answer from Ollama:** شغّل Ollama، [ثبّت Ollama](#ollama).
+- **The model … is not downloaded yet:** نفّذ أمر `ollama pull` الذي يطبعه السطر.
+
+حين تظهر `✓` في كل السطور، اضغط:
+
+<SetupCheck id="0-0" done />
+
+</Section>
+
+{/* 6. اختبار قصير */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="0-0" />
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا: الخادم المنزلي (اختياري)
+    المصادر (تحقّقت منها في 2026-12-03):
+    - https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network — يستمع على 127.0.0.1:11434 افتراضيًا، ويُغيَّر بـ OLLAMA_HOST
+    - https://docs.ollama.com/faq — Setting environment variables on Mac (launchctl setenv)، و on Windows (Edit environment variables for your account)، و on Linux (systemd) */}
+<Section id="home-server" title="اختياري: Ollama على خادم منزلي">
+
+إذا كان عندك جهاز آخر في البيت يعمل دائمًا، يمكن أن يشغّل Ollama عليه، وتتصل به من جهازك. **هذا اختياري تمامًا:** كل الدروس تعمل مع Ollama على جهازك.
+
+**على الخادم:** [افتراضيًا](https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) يقبل Ollama الاتصال من الخادم نفسه فقط (`127.0.0.1`). لكي يقبله من أجهزة الشبكة، اضبط `OLLAMA_HOST` على `0.0.0.0:11434`، حسب نظام **الخادم** ([الأسئلة الشائعة](https://docs.ollama.com/faq)):
+
+<OsTabs>
+<Fragment slot="mac">
+
+<Terminal code={`launchctl setenv OLLAMA_HOST "0.0.0.0:11434"`} />
+
+ثم أعد تشغيل تطبيق Ollama.
+
+</Fragment>
+<Fragment slot="windows">
+
+1. أغلق Ollama من أيقونته في شريط المهام.
+2. ابحث في الإعدادات عن «environment variables»، واختر «Edit environment variables for your account».
+3. أضف متغيرًا اسمه `OLLAMA_HOST` وقيمته `0.0.0.0:11434`، ثم OK.
+4. شغّل Ollama من قائمة Start.
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`sudo systemctl edit ollama.service
+# أضف تحت [Service]:
+#   Environment="OLLAMA_HOST=0.0.0.0:11434"
+sudo systemctl daemon-reload
+sudo systemctl restart ollama`} />
+
+</Fragment>
+</OsTabs>
+
+ونزّل النموذج **على الخادم**: `ollama pull qwen3.5:4b`.
+
+**على جهازك:** أخبر سكربت الفحص بعنوان الخادم في شبكتك (هنا مثال `192.168.1.50`)، في الطرفية نفسها التي فيها البيئة مفعّلة:
+
+<OsTabs>
+<Fragment slot="mac">
+
+<Terminal code={`export OLLAMA_HOST=http://192.168.1.50:11434
+python check_setup.py`} />
+
+</Fragment>
+<Fragment slot="windows">
+
+<Terminal shell="PowerShell" code={`$env:OLLAMA_HOST = "http://192.168.1.50:11434"
+python check_setup.py`} />
+
+</Fragment>
+<Fragment slot="linux">
+
+<Terminal code={`export OLLAMA_HOST=http://192.168.1.50:11434
+python check_setup.py`} />
+
+</Fragment>
+</OsTabs>
+
+السطر الرابع يقول الآن `answers at http://192.168.1.50:11434`. وفي الدروس القادمة استبدل `localhost` بعنوان الخادم.
+
+<Note>**صراحة:** هذا يفتح Ollama لكل أجهزة شبكتك، بلا كلمة مرور. أبقه داخل الشبكة المنزلية، ولا توجّه المنفذ 11434 إلى الإنترنت.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- Python تُثبَّت مرة للجهاز كله. على Mac و Linux الأمر `python3`، وعلى Windows الأمر `python`.
+- لكل مشروع بيئة افتراضية `.venv`: تُنشأ بـ `-m venv`، وتُفعَّل في كل طرفية جديدة. بعد التفعيل يعمل `python` في كل الأنظمة، و `python -m pip install` يثبّت داخل البيئة فقط.
+- Ollama يعمل في الخلفية وينتظر على `localhost:11434`، والنموذج يُنزَّل بـ `ollama pull`. و `check_setup.py` يتأكد من كل ذلك.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

@@ -162,5 +162,21 @@
   "review.note": "من دروس سابقة · أقل من دقيقة · لا تُحسب في التقدم",
   "review.skip": "تخطَّ",
   "review.close": "أغلق",
-  "review.goBack": "راجع هذا في الدرس {id}: {title}"
+  "review.goBack": "راجع هذا في الدرس {id}: {title}",
+  "step.setup": "الفحص",
+  "lesson.verified": "تحققنا من هذه الخطوات بتاريخ {date}",
+  "os.label": "نظام جهازك",
+  "os.mac": "Mac",
+  "os.windows": "Windows",
+  "os.linux": "Linux",
+  "terminal.output": "الناتج المتوقع",
+  "tpredict.chooseFirst": "اختر توقّعك أولًا، ثم يظهر الأمر لتشغّله في طرفيتك.",
+  "tpredict.run": "شغّل هذا في طرفيتك:",
+  "tpredict.ran": "شغّلته، أظهر النتيجة",
+  "tpredict.expected": "ما يجب أن تراه:",
+  "tpredict.right": "توقّعك كان صحيحًا ✓",
+  "tpredict.wrong": "توقّعت غير ذلك. قارن:",
+  "setup.download": "نزّل {file}",
+  "setup.done": "ظهرت ✓ في كل السطور",
+  "setup.saved": "أحسنت، بيئتك جاهزة ✓"
 }

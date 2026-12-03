@@ -162,5 +162,21 @@
   "review.note": "From earlier lessons · under a minute · not part of your progress",
   "review.skip": "Skip",
   "review.close": "Close",
-  "review.goBack": "Review this in lesson {id}: {title}"
+  "review.goBack": "Review this in lesson {id}: {title}",
+  "step.setup": "Check",
+  "lesson.verified": "We checked these steps on {date}",
+  "os.label": "Your computer's system",
+  "os.mac": "Mac",
+  "os.windows": "Windows",
+  "os.linux": "Linux",
+  "terminal.output": "Expected output",
+  "tpredict.chooseFirst": "Pick your prediction first, then the command appears for you to run in your terminal.",
+  "tpredict.run": "Run this in your terminal:",
+  "tpredict.ran": "I ran it, show the result",
+  "tpredict.expected": "What you should see:",
+  "tpredict.right": "Your prediction was right ✓",
+  "tpredict.wrong": "You predicted something else. Compare:",
+  "setup.download": "Download {file}",
+  "setup.done": "Every line shows ✓",
+  "setup.saved": "Well done, your environment is ready ✓"
 }

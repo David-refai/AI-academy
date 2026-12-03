@@ -1,16 +1,57 @@
 ---
 /**
- * Terminal commands in a code card (not runnable in the browser).
- * Usage in MDX:  <Terminal code={`ollama pull qwen3.5:4b`} />
+ * Terminal commands in a code card (run on the learner's computer, not in the browser).
+ * Usage in MDX:
+ *   <Terminal code={`ollama pull qwen3.5:4b`} />
+ *   <Terminal shell="PowerShell" code={`python --version`} output={`Python 3.15.2`} />
+ * `shell` is the window name in the card's head ("Terminal" by default); `output`, if given,
+ * shows under the command as «الناتج المتوقع». «نسخ» copies the commands only.
  */
+import { toLang, useTranslations } from '@/i18n';
+
 interface Props {
   code: string;
+  shell?: string;
+  output?: string;
 }
 
-const { code } = Astro.props;
+const { code, shell = 'Terminal', output } = Astro.props;
+const t = useTranslations(toLang(Astro.currentLocale));
 ---
 
-<div class="code-card">
-  <div class="code-head"><span dir="ltr">Terminal</span></div>
-  <pre class="m-0 overflow-x-auto bg-code px-4 py-3 text-[13.5px] leading-[1.65]">{code.trim()}</pre>
+<div class="code-card my-3">
+  <div class="code-head">
+    <span dir="ltr">{shell}</span>
+    <span class="flex-1"></span>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm"
+      data-copy-cmd
+      data-label={t('code.copy')}
+      data-done={t('code.copied')}
+      data-failed={t('code.copyFailed')}>{t('code.copy')}</button
+    >
+  </div>
+  <pre class="term-cmd" data-cmd>{code.trim()}</pre>
+  {
+    output && (
+      <pre class="term-out"><span class="term-out-label">{t('terminal.output')}</span>{output.trim()}</pre>
+    )
+  }
 </div>
+
+<script>
+  // One listener for every Terminal card on the page.
+  document.addEventListener('click', async (e) => {
+    const button = (e.target as Element | null)?.closest?.<HTMLButtonElement>('[data-copy-cmd]');
+    const cmd = button?.closest('.code-card')?.querySelector<HTMLElement>('[data-cmd]');
+    if (!button || !cmd) return;
+    try {
+      await navigator.clipboard.writeText(cmd.textContent ?? '');
+      button.textContent = button.dataset.done ?? '';
+    } catch {
+      button.textContent = button.dataset.failed ?? '';
+    }
+    setTimeout(() => (button.textContent = button.dataset.label ?? ''), 1600);
+  });
+</script>

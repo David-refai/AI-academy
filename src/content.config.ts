@@ -18,6 +18,8 @@ const lessons = defineCollection({
     objectives: z.array(z.string()).min(1),
     has_simulation: z.boolean().default(false),
     live_env: z.enum(['none', 'optional', 'required']).default('none'),
+    /** Date the install or tool steps were last checked against the official docs (LESSON_TEMPLATE.md) */
+    verified: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'verified must look like "2026-12-03"').optional(),
   }),
 });
 

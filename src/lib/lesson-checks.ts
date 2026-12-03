@@ -1,8 +1,10 @@
 import type { McqData } from '@/components/Mcq/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
+import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Lang } from '@/i18n';
 import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
 
@@ -19,7 +21,8 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *  5. no comment gives an answer away: the Make answer in exercise.py, and the Predict and
  *     Investigate answers in the lesson's code file (spaces and brackets ignored);
  *  6. every quiz question names a `section` of this lesson (the quick review links there);
- *  7. a "temperature-bars" simulation shows the numbers the formula gives (its `expect`).
+ *  7. a "temperature-bars" simulation shows the numbers the formula gives (its `expect`);
+ *  8. every terminal Predict item has a valid answer, and texts per system name all three systems.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -163,6 +166,19 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
         if (got.join() !== scene.expect.join())
           problems.push(`simulation step ${i + 1}: expect [${scene.expect.join(', ')}] but the formula gives [${got.join(', ')}]`);
       });
+  }
+
+  // 8. Terminal Predict: the answer exists, and a per-system text covers Mac, Windows and Linux.
+  if (hasLessonFile(dataId, 'terminal-predict.ar.json')) {
+    lessonJson<TerminalPredictItem[]>(dataId, 'terminal-predict', lang).forEach((item, i) => {
+      if (!item.options[item.answer]) problems.push(`terminal-predict.${lang}.json item ${i + 1}: answer ${item.answer} is not an option`);
+      for (const field of ['command', 'output'] as const) {
+        const value = item[field];
+        if (typeof value !== 'string')
+          for (const os of OS_LIST)
+            if (!value?.[os]) problems.push(`terminal-predict.${lang}.json item ${i + 1}: "${field}" has no "${os}"`);
+      }
+    });
   }
 
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);

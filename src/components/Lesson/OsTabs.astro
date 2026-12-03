@@ -1,0 +1,59 @@
+---
+/**
+ * The same step for Mac, Windows and Linux (docs/LESSON_TEMPLATE.md «دروس التثبيت»). Usage in MDX:
+ *   <OsTabs>
+ *     <Fragment slot="mac">…</Fragment>
+ *     <Fragment slot="windows">…</Fragment>
+ *     <Fragment slot="linux">…</Fragment>
+ *   </OsTabs>
+ * Every slot is required: the build stops if one is missing.
+ * One choice switches every tab group on the page and is remembered (src/lib/os-tabs.ts).
+ * Without JavaScript all three panels show, each under its own name.
+ */
+import { toLang, useTranslations } from '@/i18n';
+import { OS_LIST } from '@/lib/os-tabs';
+
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
+for (const os of OS_LIST) {
+  if (!Astro.slots.has(os)) throw new Error(`<OsTabs> has no slot="${os}" (every step needs Mac, Windows and Linux)`);
+}
+const uid = `os-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<script is:inline>
+  // Before the panels are drawn: guess the system so the right panel shows without a flash.
+  // (The saved choice, if any, is applied by src/lib/os-tabs.ts right after.)
+  (function () {
+    var h = document.documentElement;
+    if (h.dataset.os) return;
+    var p = ((navigator.userAgentData && navigator.userAgentData.platform) || '') + ' ' + navigator.platform + ' ' + navigator.userAgent;
+    p = p.toLowerCase();
+    h.dataset.os = p.indexOf('win') >= 0 ? 'windows' : /mac|iphone|ipad/.test(p) ? 'mac' : 'linux';
+  })();
+</script>
+
+<div class="os-tabs">
+  <div class="os-tablist" role="tablist" aria-label={t('os.label')}>
+    {
+      OS_LIST.map((os) => (
+        <button type="button" role="tab" class="os-tab" id={`${uid}-${os}-tab`} aria-controls={`${uid}-${os}`} data-os-tab={os} tabindex="-1">
+          {t(`os.${os}`)}
+        </button>
+      ))
+    }
+  </div>
+  {
+    OS_LIST.map((os) => (
+      <div class="os-panel" role="tabpanel" id={`${uid}-${os}`} aria-labelledby={`${uid}-${os}-tab`} data-os-panel={os}>
+        <p class="os-panel-label">{t(`os.${os}`)}</p>
+        <slot name={os} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { initOsTabs } from '@/lib/os-tabs';
+  initOsTabs();
+</script>

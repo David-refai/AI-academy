@@ -1,0 +1,30 @@
+---
+/**
+ * The setup check of an install lesson (docs/LESSON_TEMPLATE.md «دروس التثبيت»). Usage in MDX:
+ *   <SetupCheck id="0-0" />                       → the script: copy, download, no «شغّل»
+ *   <SetupCheck id="0-0" done />                  → the «ظهرت ✓ في كل السطور» button
+ * Reads src/data/lessons/<id>/check_setup.py. The script runs on the learner's computer, so the
+ * learner reports the result, which completes the lesson's "setup" step.
+ */
+import CodeExampleIsland from '@/components/CodeExample/CodeExampleIsland';
+import SetupDone from './SetupDone';
+import { toLang } from '@/i18n';
+import { lessonCode, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  done?: boolean;
+}
+
+const FILE = 'check_setup.py';
+const { id, done = false } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+{
+  done ? (
+    <SetupDone client:visible lessonId={toLessonId(id)} lang={lang} />
+  ) : (
+    <CodeExampleIsland client:visible code={lessonCode(id, FILE).trimEnd()} filename={FILE} lang={lang} runnable={false} download />
+  )
+}

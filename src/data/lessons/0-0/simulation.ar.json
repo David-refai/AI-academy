@@ -1,0 +1,90 @@
+{
+  "view": "environment-map",
+  "steps": [
+    {
+      "caption": "كل ما في هذا الدرس يعيش على **جهازك**، وتتحكم فيه من **الطرفية**: نافذة تكتب فيها أوامر بدل الضغط على أزرار.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [{ "id": "terminal", "label": "الطرفية", "sub": "Terminal / PowerShell", "state": "active" }]
+      }
+    },
+    {
+      "caption": "**Python** تُثبَّت مرة واحدة للجهاز كله. نسميها هنا «Python العامة».",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "Terminal / PowerShell" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "active" }
+        ]
+      }
+    },
+    {
+      "caption": "لكل مشروع **بيئة افتراضية**: مجلد `.venv` داخل المشروع، فيه نسخته الخاصة من Python. بعد تفعيلها تستعملها الطرفية بدل العامة.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "(.venv)" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "dim" },
+          { "id": "venv", "label": "`.venv`: البيئة الافتراضية", "sub": "ai-academy/.venv", "state": "active" }
+        ],
+        "flow": ["الطرفية", "ai-academy/.venv"]
+      }
+    },
+    {
+      "caption": "`pip` يثبّت الحزم **داخل** `.venv` فقط. Python العامة لا تراها، ومشروع آخر لا يتأثر بها.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "(.venv)" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "dim" },
+          { "id": "venv", "label": "`.venv`: البيئة الافتراضية", "sub": "pip, requests", "state": "active" }
+        ],
+        "flow": ["python -m pip install requests", "ai-academy/.venv"]
+      }
+    },
+    {
+      "caption": "**Ollama** برنامج آخر، يعمل في الخلفية ويحفظ النماذج. ينتظر الطلبات على العنوان `localhost:11434`، و«localhost» تعني هذا الجهاز نفسه.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "(.venv)", "state": "dim" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "dim" },
+          { "id": "venv", "label": "`.venv`: البيئة الافتراضية", "sub": "pip, requests", "state": "dim" },
+          { "id": "ollama", "label": "Ollama", "sub": "localhost:11434", "state": "active" },
+          { "id": "model", "label": "النموذج", "sub": "qwen3.5:4b", "state": "active" }
+        ]
+      }
+    },
+    {
+      "caption": "سكربت الفحص يعمل بـ Python التي في `.venv`، ويسأل Ollama عبر `localhost:11434`. إذا ردّ Ollama ووُجد النموذج، فكل شيء في مكانه.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "(.venv)" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "dim" },
+          { "id": "venv", "label": "`.venv`: البيئة الافتراضية", "sub": "pip, requests", "state": "active" },
+          { "id": "ollama", "label": "Ollama", "sub": "localhost:11434", "state": "active" },
+          { "id": "model", "label": "النموذج", "sub": "qwen3.5:4b", "state": "active" },
+          { "id": "script", "label": "سكربت الفحص", "sub": "check_setup.py", "state": "active" }
+        ],
+        "flow": ["check_setup.py", ".venv", "localhost:11434", "Ollama", "qwen3.5:4b"]
+      }
+    },
+    {
+      "caption": "**اختياري:** إذا كان Ollama على جهاز آخر في شبكتك، يتغير العنوان فقط، والباقي كما هو.",
+      "scene": {
+        "computer": "جهازك",
+        "boxes": [
+          { "id": "terminal", "label": "الطرفية", "sub": "(.venv)" },
+          { "id": "python", "label": "Python العامة", "sub": "python3 / python", "state": "dim" },
+          { "id": "venv", "label": "`.venv`: البيئة الافتراضية", "sub": "pip, requests", "state": "active" },
+          { "id": "ollama", "label": "Ollama", "sub": "localhost:11434", "state": "dim" },
+          { "id": "model", "label": "النموذج", "sub": "qwen3.5:4b", "state": "dim" },
+          { "id": "script", "label": "سكربت الفحص", "sub": "check_setup.py", "state": "active" }
+        ],
+        "outside": { "id": "server", "label": "خادم منزلي (اختياري)", "sub": "192.168.1.50:11434", "state": "active" },
+        "flow": ["check_setup.py", ".venv", "192.168.1.50:11434", "Ollama على الخادم"]
+      }
+    }
+  ]
+}

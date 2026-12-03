@@ -1,0 +1,30 @@
+[
+  {
+    "question": "فعّلت البيئة. ماذا سيطبع هذا الأمر برأيك؟",
+    "options": [
+      { "text": "مسار Python العامة على جهازك" },
+      { "text": "مسار ينتهي بـ `.venv` داخل مجلد `ai-academy`" },
+      { "text": "خطأ: الأمر `python` غير موجود" }
+    ],
+    "answer": 1,
+    "command": "python -c \"import sys; print(sys.prefix)\"",
+    "output": {
+      "mac": "/Users/<اسمك>/ai-academy/.venv",
+      "windows": "C:\\Users\\<اسمك>\\ai-academy\\.venv",
+      "linux": "/home/<اسمك>/ai-academy/.venv"
+    },
+    "explanation": "`sys.prefix` هو مكان Python التي تعمل الآن. بعد التفعيل هي نسخة `.venv`، لذلك يعمل الأمر `python` حتى على Mac و Linux، حيث الأمر العام هو `python3`."
+  },
+  {
+    "question": "البيئة جديدة ومفعّلة، ولم تثبّت فيها شيئًا بعد. ماذا سيطبع هذا الأمر برأيك؟",
+    "options": [
+      { "text": "قائمة طويلة بكل الحزم المثبّتة على جهازك" },
+      { "text": "حزمة واحدة تقريبًا: `pip` نفسه" },
+      { "text": "لا شيء: القائمة فارغة تمامًا" }
+    ],
+    "answer": 1,
+    "command": "python -m pip list",
+    "output": "Package Version\n------- -------\npip     26.1.1",
+    "explanation": "البيئة الجديدة فارغة إلا من `pip`، فهي لا ترى حزم الجهاز. رقم الإصدار عندك قد يختلف، وفي Python 3.11 تظهر `setuptools` أيضًا. وقد يظهر بعدها سطر `notice` يقترح تحديث pip: لا بأس به."
+  }
+]

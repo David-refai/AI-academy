@@ -39,7 +39,7 @@ export function lessonJson<T>(id: string, name: string, lang: Lang): T {
 export const toLessonId = (id: string) => id.replace('-', '.');
 
 /** Files with a fixed role; any other .py file in the folder is the lesson's code file. */
-const ROLE_FILES = ['exercise.py', 'tests.py', 'modify-check.py'];
+const ROLE_FILES = ['exercise.py', 'tests.py', 'modify-check.py', 'check_setup.py'];
 
 /** Name of the lesson's one code file ("tiny_llm.py"), or null if the lesson has no code. */
 export function lessonCodeFile(id: string): string | null {

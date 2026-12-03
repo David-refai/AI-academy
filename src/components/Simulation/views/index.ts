@@ -1,4 +1,5 @@
 import type { SimulationView } from '../types';
+import EnvironmentMap from './EnvironmentMap';
 import ProbabilityBars from './ProbabilityBars';
 import TemperatureBars from './TemperatureBars';
 
@@ -7,6 +8,7 @@ import TemperatureBars from './TemperatureBars';
  * To add a simulation type (agent loop, RAG...), write a view and register it here.
  */
 export const simulationViews: Record<string, SimulationView> = {
+  'environment-map': EnvironmentMap as SimulationView,
   'probability-bars': ProbabilityBars as SimulationView,
   'temperature-bars': TemperatureBars as SimulationView,
 };

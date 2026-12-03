@@ -343,3 +343,29 @@
 .lesson-head h1 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 6px; }
 .lesson-goals { max-width: 65ch; margin: 0; font-size: 14px; color: var(--sub); }
 .lesson-goals strong { color: var(--ink); font-weight: 600; margin-inline-end: 4px; }
+.lesson-verified { margin: 6px 0 0; font-size: 13px; color: var(--sub); }
+
+/* Mac · Windows · Linux tabs (Lesson/OsTabs.astro, src/lib/os-tabs.ts): <html data-os> picks the panel */
+.os-tabs { margin: 14px 0; }
+.os-tablist { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--alt); margin-bottom: 10px; }
+.os-tab { font: inherit; font-size: 13.5px; border: 0; background: none; color: var(--sub); padding: 5px 14px; border-radius: var(--radius-pill); cursor: pointer; }
+.os-tab:hover { color: var(--ink); }
+.os-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.os-panel { display: none; }
+.os-panel > :first-child, .os-panel > .os-panel-label + * { margin-top: 0; }
+.os-panel-label { display: none; font-weight: 600; margin: 12px 0 4px; }
+html[data-os="mac"] .os-tab[data-os-tab="mac"],
+html[data-os="windows"] .os-tab[data-os-tab="windows"],
+html[data-os="linux"] .os-tab[data-os-tab="linux"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+html[data-os="mac"] .os-panel[data-os-panel="mac"],
+html[data-os="windows"] .os-panel[data-os-panel="windows"],
+html[data-os="linux"] .os-panel[data-os-panel="linux"] { display: block; }
+/* Without JavaScript: every panel, each under its name, and no tabs */
+html:not([data-os]) .os-panel, html:not([data-os]) .os-panel-label { display: block; }
+html:not([data-os]) .os-tablist { display: none; }
+
+/* Terminal card: copy button and expected output */
+.term-cmd { margin: 0; overflow-x: auto; background: var(--code); padding: 12px 16px; font: 13.5px/1.65 var(--font-mono); direction: ltr; text-align: left; }
+.term-out { margin: 0; border-top: 1px solid var(--line); padding: 10px 16px; font: 13px/1.55 var(--font-mono); direction: ltr; text-align: left; white-space: pre-wrap; color: var(--sub); }
+.term-out-label { display: block; font-family: var(--font-sans); font-size: 12px; margin-bottom: 4px; direction: rtl; text-align: start; }
+html[dir="ltr"] .term-out-label { direction: ltr; }
