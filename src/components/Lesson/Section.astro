@@ -7,7 +7,9 @@
  * then the PRIMM component, which splits itself into questions | code.
  * `tool` names the editor that «السطر 3» links (<L n={3} />) in this section highlight.
  * Sections whose id is a progress step (simulation, predict, ...) get a ✓ in the index.
+ * Every section has a «هذا غير واضح» button at the top, opposite the title (UnclearButton).
  */
+import UnclearButton from './UnclearButton';
 import type { ToolName } from '@/lib/lesson-state';
 import { toLang, useTranslations } from '@/i18n';
 
@@ -22,7 +24,8 @@ interface Props {
 }
 
 const { id, title, tool, stage, stageName } = Astro.props;
-const t = useTranslations(toLang(Astro.currentLocale));
+const lang = toLang(Astro.currentLocale);
+const t = useTranslations(lang);
 // "المرحلة {n} • {name}": the Latin stage name is isolated so it does not flip the line in RTL.
 const [beforeName, afterName = ''] = t('lesson.stage').replace('{n}', stage ?? '').split('{name}');
 ---
@@ -30,13 +33,21 @@ const [beforeName, afterName = ''] = t('lesson.stage').replace('{n}', stage ?? '
 {
   stage ? (
     <section id={id} data-section data-title={title} data-tool={tool} class="lesson-card">
-      <p class="stage-label">{beforeName}<bdi>{stageName}</bdi>{afterName}</p>
-      <h2>{title}</h2>
+      <div class="section-head">
+        <div>
+          <p class="stage-label">{beforeName}<bdi>{stageName}</bdi>{afterName}</p>
+          <h2>{title}</h2>
+        </div>
+        <UnclearButton client:idle sectionId={id} sectionTitle={title} lang={lang} />
+      </div>
       <slot />
     </section>
   ) : (
     <section id={id} data-section data-title={title} data-tool={tool}>
-      <h2>{title}</h2>
+      <div class="section-head">
+        <h2>{title}</h2>
+        <UnclearButton client:idle sectionId={id} sectionTitle={title} lang={lang} />
+      </div>
       <slot />
     </section>
   )

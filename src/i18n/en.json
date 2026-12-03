@@ -133,5 +133,22 @@
   "glossary.cat.python": "Python",
   "glossary.cat.tools": "Tools",
   "glossary.firstSeen": "First used: lesson {id} →",
-  "glossary.more": "On the glossary page →"
+  "glossary.more": "On the glossary page →",
+  "unclear.button": "This is unclear",
+  "unclear.title": "What wasn't clear here?",
+  "unclear.placeholder": "In your own words: where you got stuck, or what you expected that didn't happen…",
+  "unclear.attachCode": "Attach the current code from the editor",
+  "unclear.save": "Save",
+  "unclear.cancel": "Cancel",
+  "unclear.saved": "Note saved ✓",
+  "notes.count": "My notes: {n}",
+  "notes.copy": "Copy as Markdown",
+  "notes.copied": "Copied ✓",
+  "notes.show": "Show",
+  "notes.hide": "Hide",
+  "notes.delete": "Delete",
+  "notes.confirmDelete": "Confirm delete",
+  "notes.mdTitle": "My notes on the lessons",
+  "notes.mdLesson": "Lesson {id} · {title}",
+  "notes.mdCode": "The code at the time:"
 }

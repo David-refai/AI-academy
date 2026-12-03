@@ -133,5 +133,22 @@
   "glossary.cat.python": "Python",
   "glossary.cat.tools": "أدوات",
   "glossary.firstSeen": "أول ظهور: الدرس {id} ←",
-  "glossary.more": "في صفحة المصطلحات ←"
+  "glossary.more": "في صفحة المصطلحات ←",
+  "unclear.button": "هذا غير واضح",
+  "unclear.title": "ما الذي لم يكن واضحًا هنا؟",
+  "unclear.placeholder": "اكتب بكلماتك: أين توقفت، أو ما الذي توقعته ولم يحدث…",
+  "unclear.attachCode": "أرفق الكود الحالي من المحرر",
+  "unclear.save": "احفظ",
+  "unclear.cancel": "إلغاء",
+  "unclear.saved": "حُفظت ملاحظتك ✓",
+  "notes.count": "ملاحظاتي: {n}",
+  "notes.copy": "انسخ كـ Markdown",
+  "notes.copied": "نُسخت ✓",
+  "notes.show": "اعرض",
+  "notes.hide": "أخفِ",
+  "notes.delete": "احذف",
+  "notes.confirmDelete": "تأكيد الحذف",
+  "notes.mdTitle": "ملاحظاتي على الدروس",
+  "notes.mdLesson": "الدرس {id} · {title}",
+  "notes.mdCode": "الكود وقت الملاحظة:"
 }

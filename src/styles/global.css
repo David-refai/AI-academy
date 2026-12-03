@@ -192,7 +192,7 @@
   .lesson-text section:first-of-type { border-top: 0; }
   .lesson-text h2 { font-size: 22px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; }
   /* Section number above the title: «01» */
-  .lesson-text section:not(.lesson-card) > h2::before {
+  .lesson-text section:not(.lesson-card) > .section-head > h2::before {
     counter-increment: lesson-section;
     content: counter(lesson-section, decimal-leading-zero);
     display: block; margin-bottom: 2px;
@@ -286,7 +286,33 @@
 }
 .lesson-text section.lesson-card { border-top: 1px solid var(--line); padding-block: 22px 24px; }
 .lesson-card + section:not(.lesson-card) { border-top: 0; }
-.lesson-card > h2 { font-size: 20px; }
+.lesson-card .section-head h2 { font-size: 20px; }
+
+/* «هذا غير واضح»: top of each section, opposite the title; the note card opens under it */
+.section-head { display: flex; align-items: flex-start; gap: 12px; }
+.section-head > :first-child { flex: 1; min-width: 0; }
+.lesson-text section:not(.lesson-card) > .section-head > h2 { flex: 1; }
+.unclear { position: relative; flex-shrink: 0; }
+.unclear-btn {
+  font: inherit; font-size: 12.5px; color: var(--sub); background: none; border: 0;
+  padding: 4px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+}
+.unclear-btn:hover, .unclear-btn[aria-expanded="true"] { color: var(--blue); background: var(--alt); }
+.unclear-saved { display: inline-block; padding: 4px 6px; font-size: 12.5px; font-weight: 600; color: var(--green); white-space: nowrap; }
+.unclear-card {
+  position: absolute; z-index: 40; top: calc(100% + 4px); inset-inline-end: 0;
+  width: min(340px, calc(100vw - 32px)); padding: 12px 14px;
+}
+.unclear-field {
+  display: block; width: 100%; margin-top: 6px; padding: 8px 10px; resize: vertical;
+  font: inherit; font-size: 14px; line-height: 1.5; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+}
+/* Phones: the note card sits at the bottom of the screen, full width (like the term card) */
+@media (max-width: 639.98px) {
+  .unclear-card { position: fixed; top: auto; bottom: 16px; inset-inline: 16px; width: auto; }
+}
+.unclear-field:focus { outline: 2px solid color-mix(in srgb, var(--blue) 40%, transparent); outline-offset: 0; border-color: var(--blue); }
 .stage-label { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--blue); }
 
 /* Inside a card: questions (start side, ~40%) | code (end side, ~60%); stacked on narrow screens */

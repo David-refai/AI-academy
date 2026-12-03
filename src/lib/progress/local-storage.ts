@@ -1,10 +1,11 @@
-import type { LessonProgress, LessonStep, ProgressListener, ProgressStore } from './types';
+import type { LessonNote, LessonProgress, LessonStep, ProgressListener, ProgressStore } from './types';
 
 // 1. All keys share one prefix, so reset() can find them and nothing else is touched.
 const PREFIX = 'ai-academy:v1:';
 const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:1.1"
 const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:1-1"
 const flagKey = (name: string) => `${PREFIX}flag:${name}`; // "ai-academy:v1:flag:editor-tour-seen"
+const NOTES_KEY = `${PREFIX}notes`; // all «هذا غير واضح» notes, one JSON array
 
 const emptyProgress = (lessonId: string): LessonProgress => ({
   lessonId,
@@ -85,6 +86,7 @@ export class LocalStorageProgressStore implements ProgressStore {
       window.addEventListener('storage', (event) => {
         const prefix = `${PREFIX}lesson:`;
         if (event.key?.startsWith(prefix)) this.emit(event.key.slice(prefix.length));
+        if (event.key === NOTES_KEY) this.emit('notes');
       });
     }
   }
@@ -131,6 +133,31 @@ export class LocalStorageProgressStore implements ProgressStore {
 
   async setFlag(name: string): Promise<void> {
     write(flagKey(name), '1');
+  }
+
+  async getNotes(): Promise<LessonNote[]> {
+    try {
+      const notes = JSON.parse(read(NOTES_KEY) ?? '[]') as unknown;
+      return Array.isArray(notes) ? (notes as LessonNote[]).filter((n) => n && typeof n.text === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async addNote(note: Omit<LessonNote, 'id' | 'createdAt'>): Promise<LessonNote> {
+    const saved: LessonNote = {
+      ...note,
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      createdAt: new Date().toISOString(),
+    };
+    write(NOTES_KEY, JSON.stringify([...(await this.getNotes()), saved]));
+    this.emit('notes');
+    return saved;
+  }
+
+  async deleteNote(id: string): Promise<void> {
+    write(NOTES_KEY, JSON.stringify((await this.getNotes()).filter((n) => n.id !== id)));
+    this.emit('notes');
   }
 
   async markOpened(lessonId: string): Promise<void> {

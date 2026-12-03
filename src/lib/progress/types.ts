@@ -21,6 +21,22 @@ export interface LessonProgress {
   lastOpenedAt: string | null;
 }
 
+/** A «هذا غير واضح» note about one section of a lesson (docs/LESSON_TEMPLATE.md). */
+export interface LessonNote {
+  id: string;
+  /** "1.1" */
+  lessonId: string;
+  /** Section id and title when the note was written, e.g. "exercise", "اصنع: نموذج يكتب جملة" */
+  sectionId: string;
+  sectionTitle: string;
+  text: string;
+  /** The code in the section's editor at that moment, if the learner attached it */
+  code?: string;
+  /** ISO timestamp */
+  createdAt: string;
+}
+
+/** A lesson id, "*" after a full reset, or "notes" when the notes change. */
 export type ProgressListener = (lessonId: string) => void;
 
 export interface ProgressStore {
@@ -48,10 +64,19 @@ export interface ProgressStore {
   /** Set a site-wide marker (it stays until reset()). */
   setFlag(name: string): Promise<void>;
 
+  /** Every note, oldest first. */
+  getNotes(): Promise<LessonNote[]>;
+
+  /** Save a new note (id and date are added here). */
+  addNote(note: Omit<LessonNote, 'id' | 'createdAt'>): Promise<LessonNote>;
+
+  /** Delete one note. */
+  deleteNote(id: string): Promise<void>;
+
   /** Record that the learner opened this lesson now. */
   markOpened(lessonId: string): Promise<void>;
 
-  /** Erase progress for one lesson, or everything if no id is given. */
+  /** Erase progress for one lesson (notes stay), or everything, notes included, if no id is given. */
   reset(lessonId?: string): Promise<void>;
 
   /** Called whenever a lesson's progress changes (also from other tabs). Returns an unsubscribe function. */

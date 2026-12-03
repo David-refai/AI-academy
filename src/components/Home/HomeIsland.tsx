@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { format, useTranslations, type Lang } from "@/i18n";
 import { progressStore, type LessonProgress } from "@/lib/progress";
 import type { HomeLesson, HomeUnit } from "@/lib/units";
+import MyNotes from "./MyNotes";
 import SiteBar from "./SiteBar";
 
 interface Props {
@@ -123,6 +124,7 @@ export default function HomeIsland({ units, lang }: Props) {
               <Bar value={doneCount} total={lessons.length} label={overall} />
               <span className="shrink-0 tabular-nums">{overall}</span>
             </div>
+            <MyNotes lessons={lessons} lang={lang} />
           </section>
         )}
 
