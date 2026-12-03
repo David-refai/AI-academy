@@ -61,7 +61,7 @@ export default function UnclearButton({ sectionId, sectionTitle, lang }: Props) 
   const save = async () => {
     const note = text.trim();
     if (!note) return;
-    // The lesson id comes from the page (LessonLayout's <main data-lesson="1.1">).
+    // The lesson id comes from the page (LessonLayout's <main data-lesson="2.1">).
     const lessonId = document.querySelector<HTMLElement>('[data-lesson]')?.dataset.lesson ?? '';
     const code = attach && hasEditor ? sectionEditor(sectionId)?.state.doc.toString() : undefined;
     await progressStore.addNote({ lessonId, sectionId, sectionTitle, text: note, ...(code ? { code } : {}) });

@@ -48,6 +48,7 @@
   "lesson.progress": "{done} of {total}",
   "lesson.progressLabel": "Lesson progress",
   "lesson.next": "Next lesson",
+  "lesson.moved": "This lesson is now {id}: {title}",
   "lesson.nextSoon": "Coming soon",
   "lesson.finish": "I finished the lesson",
   "lesson.finished": "Well done, lesson complete ✓",

@@ -5,7 +5,7 @@ import { applyTemperature, sampleIndex, temperatureWeights } from '@/lib/tempera
 import type { SimulationViewProps } from '../types';
 
 /**
- * View "temperature-bars" (lesson 1.2): the learned probabilities of the next word, reshaped by
+ * View "temperature-bars" (lesson 2.2): the learned probabilities of the next word, reshaped by
  * Temperature with the same formula as the lesson's code (src/lib/temperature.ts).
  */
 export interface TemperatureBarsScene {

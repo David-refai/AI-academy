@@ -35,8 +35,8 @@
   },
   {
     "level": 1,
-    "title": "Understanding language models",
-    "outcome": "call a language model from code, control its output and work out what a request costs.",
+    "title": "Use Agents like a pro",
+    "outcome": "use Claude and ChatGPT like a pro (context, Projects, memory, connected tools, Skills, coding Agents), write a simple Skill, and design a complete Agent as a spec before any code.",
     "lessons": [
       {
         "id": "1.0",
@@ -44,91 +44,127 @@
       },
       {
         "id": "1.1",
-        "title": "What is an LLM?"
+        "title": "Context is everything"
       },
       {
         "id": "1.2",
-        "title": "How does it pick the word? Temperature and generation settings"
+        "title": "Projects and memory"
       },
       {
         "id": "1.3",
-        "title": "Tokens and the context window"
+        "title": "Connected tools"
       },
       {
         "id": "1.4",
-        "title": "Your first API call to a model"
+        "title": "Skills"
       },
       {
         "id": "1.5",
-        "title": "System prompts and writing good instructions"
+        "title": "Working with coding Agents"
       },
       {
         "id": "1.6",
-        "title": "Structured outputs (JSON)"
+        "title": "Design an Agent before you code it"
       },
       {
         "id": "1.7",
+        "title": "When not to trust it"
+      }
+    ],
+    "project": "No coding: a complete JobAgent spec (the task, the tools, the limits, when it asks for approval, and how success is measured), and a Skill that analyses a job ad and compares it with your CV inside Claude or ChatGPT."
+  },
+  {
+    "level": 2,
+    "title": "Understanding language models",
+    "outcome": "call a language model from code, control its output and work out what a request costs.",
+    "lessons": [
+      {
+        "id": "2.1",
+        "title": "What is an LLM?"
+      },
+      {
+        "id": "2.2",
+        "title": "How does it pick the word? Temperature and generation settings"
+      },
+      {
+        "id": "2.3",
+        "title": "Tokens and the context window"
+      },
+      {
+        "id": "2.4",
+        "title": "Your first API call to a model"
+      },
+      {
+        "id": "2.5",
+        "title": "System prompts and writing good instructions"
+      },
+      {
+        "id": "2.6",
+        "title": "Structured outputs (JSON)"
+      },
+      {
+        "id": "2.7",
         "title": "Cost: how to work it out and lower it"
       }
     ],
     "project": "A program that gives the model the text of a job ad and extracts its requirements as structured JSON (title, skills, experience, language, city)."
   },
   {
-    "level": 2,
+    "level": 3,
     "title": "Your first Agent from scratch ⭐",
     "outcome": "build an Agent that decides on its own when to use a tool, without any framework.",
     "lessons": [
       {
-        "id": "2.1",
+        "id": "3.1",
         "title": "Chatbot, Workflow or Agent: what is the difference?"
       },
       {
-        "id": "2.2",
+        "id": "3.2",
         "title": "Tool calling: giving the model tools"
       },
       {
-        "id": "2.3",
+        "id": "3.3",
         "title": "The Agent loop: think → act → observe → repeat"
       },
       {
-        "id": "2.4",
+        "id": "3.4",
         "title": "Defining a good tool, and the first safety rule"
       },
       {
-        "id": "2.5",
+        "id": "3.5",
         "title": "Errors: what if a tool fails?"
       },
       {
-        "id": "2.6",
+        "id": "3.6",
         "title": "When does the Agent stop? (step and cost limits)"
       },
       {
-        "id": "2.7",
+        "id": "3.7",
         "title": "Test the Agent: does it really work?"
       }
     ],
-    "project": "An Agent with tools: searching the ads file, reading your CV, and computing a match score. Ask it \"Which 3 jobs suit me best?\" and it decides on its own which tool to use. It comes with 10 test questions (from lesson 2.7)."
+    "project": "An Agent with tools: searching the ads file, reading your CV, and computing a match score. Ask it \"Which 3 jobs suit me best?\" and it decides on its own which tool to use. It comes with 10 test questions (from lesson 3.7)."
   },
   {
-    "level": 3,
+    "level": 4,
     "title": "Context, memory and RAG",
     "outcome": "make the Agent answer from your own documents and remember between sessions.",
     "project": "RAG over your CV (PDF) and your project descriptions, so it writes a precise match for each job: \"this is what is required, this is what you have, this is what is missing\"."
   },
   {
-    "level": 4,
+    "level": 5,
     "title": "MCP: connecting the Agent to the world",
     "outcome": "build an MCP server and connect it to any Agent or app that supports MCP.",
     "project": "An MCP server for the job-ads source, usable by any app that supports MCP, including your own Agent."
   },
   {
-    "level": 5,
+    "level": 6,
     "title": "Frameworks and multi-step systems",
     "outcome": "use a framework professionally, and build a Workflow or multi-Agent system when it is justified.",
     "project": "Three Agents: one searches for ads, one rates the match, one writes the cover letter (personligt brev). Nothing is sent without your approval."
   },
   {
-    "level": 6,
+    "level": 7,
     "title": "From prototype to production",
     "outcome": "measure an Agent's quality, monitor it, control its cost and deploy it.",
     "project": "The complete JobAgent: a service deployed on your server, with a chat interface, evaluation, monitoring and cost limits. (Or a project of the student's choice with the same standards.)",

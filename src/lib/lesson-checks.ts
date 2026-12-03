@@ -2,7 +2,8 @@ import type { McqData } from '@/components/Mcq/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { Lang } from '@/i18n';
-import { hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
 
 /**
@@ -165,4 +166,29 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   }
 
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/**
+ * The renumbering table (src/data/lesson-renames.json) agrees with the lessons that exist:
+ *  - an old id that still redirects is not a lesson again (else /lessons/<old> would be two pages:
+ *    remove it from `redirect` once the new lesson with that number is written);
+ *  - every redirect leads to a lesson that exists, and no new id is also an old one;
+ *  - a draft rename's `to` is the fingerprint of today's starting code.
+ */
+export function checkRenames(lessonIds: string[]): void {
+  const problems: string[] = [];
+  const { lessons, redirect, drafts } = lessonRenames;
+  for (const id of redirect) {
+    if (lessonIds.includes(id))
+      problems.push(`lesson ${id} exists again: remove "${id}" from "redirect" (the old link would now open it)`);
+    if (!lessons[id]) problems.push(`redirect "${id}" has no new id in "lessons"`);
+    else if (!lessonIds.includes(lessons[id])) problems.push(`redirect "${id}" leads to lesson ${lessons[id]}, which does not exist`);
+  }
+  for (const to of Object.values(lessons))
+    if (to in lessons) problems.push(`"${to}" is both an old and a new id`);
+  for (const d of drafts) {
+    const now = codeVersion(lessonCode(d.lesson, d.file));
+    if (now !== d.to) problems.push(`draft "${d.draft}": "to" is ${d.to} but ${d.lesson}/${d.file} is now ${now}`);
+  }
+  if (problems.length) throw new Error(`src/data/lesson-renames.json is not coherent:\n  - ${problems.join('\n  - ')}`);
 }

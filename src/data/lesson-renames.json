@@ -1,0 +1,26 @@
+{
+  "migration": "curriculum-v6",
+  "lessons": {
+    "1.1": "2.1",
+    "1.2": "2.2"
+  },
+  "redirect": ["1.1", "1.2"],
+  "drafts": [
+    {
+      "draft": "2-2",
+      "lesson": "2-2",
+      "file": "exercise.py",
+      "from": "1k1mijm",
+      "to": "1f0i3d9",
+      "replace": ["lesson 1.1)", "lesson 2.1)"]
+    },
+    {
+      "draft": "2-2-modify",
+      "lesson": "2-2",
+      "file": "tiny_llm.py",
+      "from": "yg2lpr",
+      "to": "3t8vmi",
+      "replace": ["lesson 1.1)", "lesson 2.1)"]
+    }
+  ]
+}

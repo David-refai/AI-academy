@@ -19,14 +19,14 @@ const jsonFiles = import.meta.glob<unknown>('/src/data/lessons/*/*.json', {
   eager: true,
 });
 
-/** Raw text of a Python file, e.g. lessonCode("1-1", "example.py"). */
+/** Raw text of a Python file, e.g. lessonCode("2-1", "example.py"). */
 export function lessonCode(id: string, file: string): string {
   const code = pythonFiles[`/src/data/lessons/${id}/${file}`];
   if (code === undefined) throw new Error(`Missing lesson file: src/data/lessons/${id}/${file}`);
   return code;
 }
 
-/** Text data for one language, falling back to Arabic: lessonJson("1-1", "quiz", "en"). */
+/** Text data for one language, falling back to Arabic: lessonJson("2-1", "quiz", "en"). */
 export function lessonJson<T>(id: string, name: string, lang: Lang): T {
   const data =
     jsonFiles[`/src/data/lessons/${id}/${name}.${lang}.json`] ??
@@ -35,7 +35,7 @@ export function lessonJson<T>(id: string, name: string, lang: Lang): T {
   return data as T;
 }
 
-/** "1-1" (folder / URL form) → "1.1" (frontmatter id, used by ProgressStore). */
+/** "2-1" (folder / URL form) → "2.1" (frontmatter id, used by ProgressStore). */
 export const toLessonId = (id: string) => id.replace('-', '.');
 
 /** Files with a fixed role; any other .py file in the folder is the lesson's code file. */
@@ -69,7 +69,7 @@ export function codeVersion(code: string): string {
   return (h >>> 0).toString(36);
 }
 
-/** Does src/data/lessons/<id>/<file> exist? e.g. hasLessonFile("1-1", "exercise.py") */
+/** Does src/data/lessons/<id>/<file> exist? e.g. hasLessonFile("2-1", "exercise.py") */
 export function hasLessonFile(id: string, file: string): boolean {
   const path = `/src/data/lessons/${id}/${file}`;
   return path in pythonFiles || path in jsonFiles;

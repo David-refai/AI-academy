@@ -1,12 +1,16 @@
 ---
 /**
- * Arabic lesson pages: /lessons/1-1, /lessons/2-3, ...
+ * Arabic lesson pages: /lessons/2-1, /lessons/3-3, ...
  * (English will live in src/pages/en/lessons/ with the same logic.)
+ * Old addresses of renumbered lessons (/lessons/1-1) are small pages that send the learner on
+ * to the new one (src/lib/renames.ts).
  */
 import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
 import { getLessons, lessonHref, lessonSteps, type Lesson } from '@/lib/lessons';
-import { checkLesson } from '@/lib/lesson-checks';
+import { checkLesson, checkRenames } from '@/lib/lesson-checks';
+import { lessonRenames, toDataId } from '@/lib/renames';
+import LessonRedirect from '@/components/Lesson/LessonRedirect.astro';
 import { hasLessonFile, lessonJson } from '@/lib/lesson-data';
 import QuickReview, { type ReviewLesson } from '@/components/Review/QuickReview';
 import type { QuizQuestion } from '@/components/Quiz/types';
@@ -15,10 +19,16 @@ const LANG = 'ar' as const;
 
 export async function getStaticPaths() {
   const lessons = await getLessons('ar'); // getStaticPaths cannot read module constants
-  return lessons.map((entry, i) => ({
-    params: { slug: entry.data.id.replace('.', '-') },
-    props: { entry, earlier: lessons.slice(0, i), prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
+  checkRenames(lessons.map((l) => l.data.id));
+  const pages = lessons.map((entry, i) => ({
+    params: { slug: toDataId(entry.data.id) },
+    props: { entry, earlier: lessons.slice(0, i), prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null, moved: false },
   }));
+  const redirects = lessonRenames.redirect.map((oldId) => ({
+    params: { slug: toDataId(oldId) },
+    props: { entry: lessons.find((l) => l.data.id === lessonRenames.lessons[oldId])!, earlier: [], prev: null, next: null, moved: true },
+  }));
+  return [...pages, ...redirects];
 }
 
 interface Props {
@@ -27,11 +37,13 @@ interface Props {
   earlier: Lesson[];
   prev: Lesson | null;
   next: Lesson | null;
+  /** An old address: the page only sends the learner on to `entry` */
+  moved: boolean;
 }
 
-const { entry, earlier, prev, next } = Astro.props;
+const { entry, earlier, prev, next, moved } = Astro.props;
 // Lines, blanks and help must match the code shown (LESSON_TEMPLATE.md): the build stops otherwise.
-checkLesson(entry.data.id.replace('.', '-'), LANG, entry.body ?? '');
+if (!moved) checkLesson(toDataId(entry.data.id), LANG, entry.body ?? '');
 const { Content } = await render(entry);
 const steps = lessonSteps(entry, LANG);
 
@@ -57,6 +69,9 @@ const finish = {
 };
 ---
 
+{moved ? (
+  <LessonRedirect href={lessonHref(entry, LANG)} id={entry.data.id} title={entry.data.title} lang={LANG} />
+) : (
 <LessonLayout
   lesson={entry.data}
   steps={steps}
@@ -66,3 +81,4 @@ const finish = {
   {review.length > 0 && <QuickReview slot="review" client:only="react" lessons={review} lang={LANG} />}
   <Content finish={finish} />
 </LessonLayout>
+)}

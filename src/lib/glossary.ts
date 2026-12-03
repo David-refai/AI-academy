@@ -13,7 +13,7 @@ export interface GlossaryTerm {
   term: string; // as programmers write it ("Token", "`max()`")
   ar: string; // Arabic name, "" when the term is used as is
   def: string; // one or two sentences
-  lesson: string; // first lesson that uses it ("1.1")
+  lesson: string; // first lesson that uses it ("2.1")
 }
 
 export const GLOSSARY_HREF = '/glossary';
@@ -32,7 +32,7 @@ export function getTerm(id: string): GlossaryTerm {
   return term;
 }
 
-/** "1.1" → /lessons/1-1 (Arabic) */
+/** "2.1" → /lessons/2-1 (Arabic) */
 export function termLessonHref(term: GlossaryTerm): string {
   return `/lessons/${term.lesson.replace('.', '-')}`;
 }

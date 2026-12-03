@@ -1,5 +1,5 @@
 /**
- * Temperature (lesson 1.2, docs/TECH.md): the same formula as the lesson's tiny_llm.py.
+ * Temperature (lesson 2.2, docs/TECH.md): the same formula as the lesson's tiny_llm.py.
  *  1. Raise each value (a count or a percent: the result is the same) to the power 1/T.
  *  2. Divide by the total, so the shares add up to 100%.
  * T = 0 is handled first: always the highest value (Greedy), with no division by zero.

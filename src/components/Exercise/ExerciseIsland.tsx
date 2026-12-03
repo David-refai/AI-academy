@@ -11,8 +11,8 @@ import ExerciseEditor from './ExerciseEditor';
 import type { ExerciseText } from './types';
 
 interface Props {
-  exerciseId: string; // "1-1"
-  lessonId: string; // "1.1"
+  exerciseId: string; // "2-1"
+  lessonId: string; // "2.1"
   starter: string;
   /** Fingerprint of `starter`: a draft saved for another version of the exercise is ignored */
   draftVersion: string;

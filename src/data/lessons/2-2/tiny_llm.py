@@ -1,6 +1,6 @@
 import random
 
-# 1. What the model learned from texts (the same counts as lesson 1.1)
+# 1. What the model learned from texts (the same counts as lesson 2.1)
 counts = {
     "i": {"like": 8, "drink": 2},
     "like": {"coffee": 11, "tea": 6, "water": 2, "milk": 1},
@@ -18,11 +18,11 @@ def predict_next(counts, word, temperature):
     # 4. Temperature 0 is handled first, before any division
     if temperature == 0:
         return max(options, key=options.get)
-    # 5. Reshape each count with the temperature
+    # 5. Raise each count to the power 1/temperature
     words = list(options)   # ["coffee", "tea", "water", "milk"]
     weights = []
     for w in words:
-        weights.append(options[w] ** ____)
+        weights.append(options[w] ** (1 / temperature))
     # 6. Draw one word, using the weights
     return random.choices(words, weights=weights)[0]
 

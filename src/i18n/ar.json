@@ -48,6 +48,7 @@
   "lesson.progress": "{done} من {total}",
   "lesson.progressLabel": "تقدّم الدرس",
   "lesson.next": "الدرس التالي",
+  "lesson.moved": "هذا الدرس صار {id}: {title}",
   "lesson.nextSoon": "قريبًا",
   "lesson.finish": "أنهيت الدرس",
   "lesson.finished": "أحسنت، الدرس مكتمل ✓",

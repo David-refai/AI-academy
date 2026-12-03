@@ -3,7 +3,7 @@ import type { SimulationViewProps } from '../types';
 
 /**
  * View "probability-bars": a text being written, with candidate next words
- * as horizontal bars (lesson 1.1, and any "model picks among options" scene).
+ * as horizontal bars (lesson 2.1, and any "model picks among options" scene).
  */
 export interface ProbabilityBarsScene {
   /** The text so far, e.g. "أحب أن أشرب" */

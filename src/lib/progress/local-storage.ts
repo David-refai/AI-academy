@@ -1,9 +1,10 @@
+import { lessonRenames, toDataId } from '@/lib/renames';
 import type { LessonNote, LessonProgress, LessonStep, ProgressListener, ProgressStore } from './types';
 
 // 1. All keys share one prefix, so reset() can find them and nothing else is touched.
 const PREFIX = 'ai-academy:v1:';
-const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:1.1"
-const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:1-1"
+const lessonKey = (lessonId: string) => `${PREFIX}lesson:${lessonId}`; // "ai-academy:v1:lesson:2.1"
+const draftKey = (exerciseId: string) => `${PREFIX}draft:${exerciseId}`; // "ai-academy:v1:draft:2-1"
 const flagKey = (name: string) => `${PREFIX}flag:${name}`; // "ai-academy:v1:flag:editor-tour-seen"
 const NOTES_KEY = `${PREFIX}notes`; // all «هذا غير واضح» notes, one JSON array
 
@@ -77,10 +78,96 @@ function parseLesson(lessonId: string, raw: string | null): LessonProgress {
   }
 }
 
+const latest = (a: string | null, b: string | null) => (a && b ? (a > b ? a : b) : (a ?? b));
+
+/** Old and new progress of the same lesson together: every finished step, the latest dates. */
+function mergeProgress(a: LessonProgress, b: LessonProgress): LessonProgress {
+  return {
+    lessonId: b.lessonId,
+    completedSteps: [...new Set([...b.completedSteps, ...a.completedSteps])],
+    updatedAt: latest(a.updatedAt, b.updatedAt),
+    lastOpenedAt: latest(a.lastOpenedAt, b.lastOpenedAt),
+  };
+}
+
+/** A draft moved to `newId`: if its starting code changed too and it was saved for the old one, follow it. */
+function renameDraft(newId: string, raw: string): string {
+  const rename = lessonRenames.drafts.find((d) => d.draft === newId);
+  if (!rename) return raw;
+  try {
+    const draft = JSON.parse(raw) as { v?: unknown; code?: unknown };
+    if (draft.v !== rename.from || typeof draft.code !== 'string') return raw;
+    const [before, after] = rename.replace;
+    return JSON.stringify({ v: rename.to, code: draft.code.split(before).join(after) });
+  } catch {
+    return raw;
+  }
+}
+
+/** Write, then read back: an old key is removed only once its data is safely under the new one. */
+function moved(key: string, value: string): boolean {
+  write(key, value);
+  return read(key) === value;
+}
+
+/**
+ * 4. Lessons that changed number (src/lib/renames.ts): move progress, drafts and notes to the
+ *    new ids, once. Runs before anything is read. If storage fails part way, nothing is
+ *    remembered and the next page load tries again; what already moved is not moved twice.
+ */
+function migrateRenames(): boolean {
+  const done = flagKey(`migrated:${lessonRenames.migration}`);
+  if (read(done) === '1') return false;
+  let ok = true;
+  let changed = false;
+
+  for (const [from, to] of Object.entries(lessonRenames.lessons)) {
+    // Progress: "lesson:1.1" → "lesson:2.1", merged with anything already there.
+    const oldProgress = read(lessonKey(from));
+    if (oldProgress !== null) {
+      const merged = mergeProgress(parseLesson(to, oldProgress), parseLesson(to, read(lessonKey(to))));
+      if (moved(lessonKey(to), JSON.stringify(merged))) remove(lessonKey(from));
+      else ok = false;
+      changed = true;
+    }
+    // Drafts: "draft:1-1" and "draft:1-1-modify" → "draft:2-1…" (not "draft:1-10").
+    const oldDraft = draftKey(toDataId(from));
+    for (const key of allKeys().filter((k) => k === oldDraft || k.startsWith(`${oldDraft}-`))) {
+      const newId = toDataId(to) + key.slice(oldDraft.length);
+      const raw = read(key);
+      if (raw === null) continue;
+      // A newer draft already under the new id wins.
+      if (read(draftKey(newId)) !== null || moved(draftKey(newId), renameDraft(newId, raw))) remove(key);
+      else ok = false;
+      changed = true;
+    }
+  }
+
+  // Notes: the lesson id inside each note.
+  const raw = read(NOTES_KEY);
+  if (raw !== null) {
+    try {
+      const notes = JSON.parse(raw) as unknown;
+      const newId = (n: unknown) => lessonRenames.lessons[(n as Partial<LessonNote> | null)?.lessonId ?? ''];
+      if (Array.isArray(notes) && notes.some(newId)) {
+        const renamed = notes.map((n) => (newId(n) ? { ...(n as LessonNote), lessonId: newId(n) } : n));
+        if (!moved(NOTES_KEY, JSON.stringify(renamed))) ok = false;
+        changed = true;
+      }
+    } catch {
+      // Unreadable notes are left as they are.
+    }
+  }
+
+  if (ok) write(done, '1');
+  return changed;
+}
+
 export class LocalStorageProgressStore implements ProgressStore {
   private listeners = new Set<ProgressListener>();
 
   constructor() {
+    if (typeof window !== 'undefined') migrateRenames();
     // 3. Changes made in another tab arrive as "storage" events.
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', (event) => {

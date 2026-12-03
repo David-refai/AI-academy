@@ -5,7 +5,7 @@ import type { LessonStep } from '@/lib/progress';
 
 export type Lesson = CollectionEntry<'lessons'>;
 
-/** "1.1" → 1001, so lessons sort by level, then by number (1.2 before 1.10). */
+/** "2.1" → 2001, so lessons sort by level, then by number (2.2 before 2.10). */
 const order = (lesson: Lesson) => {
   const [level, n] = lesson.data.id.split('.').map(Number);
   return level * 1000 + n;
@@ -17,7 +17,7 @@ export async function getLessons(lang: Lang): Promise<Lesson[]> {
   return lessons.sort((a, b) => order(a) - order(b));
 }
 
-/** URL of a lesson page: /lessons/1-1 (Arabic) or /en/lessons/1-1. */
+/** URL of a lesson page: /lessons/2-1 (Arabic) or /en/lessons/2-1. */
 export function lessonHref(lesson: Lesson, lang: Lang): string {
   const slug = lesson.data.id.replace('.', '-');
   return lang === 'ar' ? `/lessons/${slug}` : `/${lang}/lessons/${slug}`;
@@ -28,7 +28,7 @@ export function lessonHref(lesson: Lesson, lang: Lang): string {
  * and "started ◐ 3/5" on the home page). A part counts if the lesson has its data file.
  */
 export function lessonSteps(lesson: Lesson, lang: Lang): LessonStep[] {
-  const dataId = lesson.data.id.replace('.', '-'); // "1-1"
+  const dataId = lesson.data.id.replace('.', '-'); // "2-1"
   const steps: LessonStep[] = [];
   if (lesson.data.has_simulation) steps.push('simulation');
   if (hasLessonFile(dataId, `predict.${lang}.json`)) steps.push('predict');

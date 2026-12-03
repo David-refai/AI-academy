@@ -11,7 +11,7 @@ import { parseResults, visibleOutput } from '@/lib/python/results';
 import type { ExerciseText } from './types';
 
 interface Props {
-  lessonId: string; // "1.1"
+  lessonId: string; // "2.1"
   /** The learner's current code (null while the draft loads). */
   code: string | null;
   /** A new key remounts the editor with `code` (after "Order the lines"). */

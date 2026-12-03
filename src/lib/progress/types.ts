@@ -11,7 +11,7 @@
 export type LessonStep = 'simulation' | 'predict' | 'modify' | 'exercise' | 'quiz';
 
 export interface LessonProgress {
-  /** Lesson id from frontmatter, e.g. "1.1" */
+  /** Lesson id from frontmatter, e.g. "2.1" */
   lessonId: string;
   /** Steps finished so far, e.g. ["simulation", "quiz"] */
   completedSteps: LessonStep[];
@@ -24,7 +24,7 @@ export interface LessonProgress {
 /** A «هذا غير واضح» note about one section of a lesson (docs/LESSON_TEMPLATE.md). */
 export interface LessonNote {
   id: string;
-  /** "1.1" */
+  /** "2.1" */
   lessonId: string;
   /** Section id and title when the note was written, e.g. "exercise", "اصنع: نموذج يكتب جملة" */
   sectionId: string;

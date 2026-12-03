@@ -12,7 +12,7 @@ import { parseResults, visibleOutput } from '@/lib/python/results';
 import type { ModifyText } from './types';
 
 interface Props {
-  draftId: string; // "1-1-modify"
+  draftId: string; // "2-1-modify"
   draftVersion: string;
   code: string;
   check: string;

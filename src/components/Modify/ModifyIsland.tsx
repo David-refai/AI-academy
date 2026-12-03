@@ -8,7 +8,7 @@ import type { ModifyText } from './types';
 
 interface Props {
   lessonId: string;
-  draftId: string; // "1-1-modify"
+  draftId: string; // "2-1-modify"
   /** Fingerprint of `code`: a draft saved for another version is ignored */
   draftVersion: string;
   code: string;

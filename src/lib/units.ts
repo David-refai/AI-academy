@@ -22,7 +22,7 @@ interface UnitFile {
 }
 
 export interface HomeLesson {
-  id: string; // "1.1"
+  id: string; // "2.1"
   title: string;
   /** null = not written yet ("coming soon") */
   href: string | null;
