@@ -115,8 +115,8 @@ function revealVertically(el: HTMLElement) {
     box = box.parentElement;
   }
   const r = el.getBoundingClientRect();
-  // The page itself: keep clear of the sticky top bar (44px).
-  const top = box ? box.getBoundingClientRect().top + 8 : 56;
+  // The page itself: keep clear of the sticky lesson bar (72px).
+  const top = box ? box.getBoundingClientRect().top + 8 : 84;
   const bottom = box ? box.getBoundingClientRect().bottom - 8 : window.innerHeight - 8;
   const delta = r.top < top ? r.top - top : r.bottom > bottom ? r.bottom - bottom : 0;
   if (!delta) return;

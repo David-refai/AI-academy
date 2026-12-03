@@ -1,7 +1,8 @@
 ---
 /**
  * Lesson page frame — docs/DESIGN.md draft 3 (one column):
- *  - top bar (44px): ☰ index · lesson title / current section · progress dots
+ *  - lesson bar (56px + 4px progress, docs/design-refs/navbars.png "ب"): logo · unit / lesson
+ *    (/ current section) · ☰ sections · previous / next lesson, then the 5-part progress strip
  *  - one centred column: lesson title, "you will learn" line, then the sections
  *    (simulation and code sit inside their own section)
  * Page-level state (current section, highlighted lines) lives in src/lib/lesson-state.
@@ -15,19 +16,38 @@ import type { LessonStep } from '@/lib/progress';
 interface Props {
   lesson: { id: string; title: string; level: number; objectives: string[]; duration_min: number };
   steps: LessonStep[];
+  /** Neighbouring written lessons, null at either end */
+  prevHref: string | null;
+  nextHref: string | null;
 }
 
-const { lesson, steps } = Astro.props;
+const { lesson, steps, prevHref, nextHref } = Astro.props;
 const lang = toLang(Astro.currentLocale);
 const t = useTranslations(lang);
 const home = lang === 'ar' ? '/' : `/${lang}/`;
+// Arrows point the way the page reads: in RTL "previous" points right.
+const [prevArrow, nextArrow] = lang === 'ar' ? ['→', '←'] : ['←', '→'];
 ---
 
 <BaseLayout title={`${format(t('lesson.kicker'), { id: lesson.id })} · ${lesson.title}`} lang={lang}>
   <header class="lesson-bar">
-    <LessonIndex client:load lessonId={lesson.id} steps={steps} home={home} lang={lang} />
-    <span class="lesson-bar-title"><span class="text-sub">{lesson.id}</span> {lesson.title}</span>
-    <span class="lesson-current" data-current-section></span>
+    <div class="lesson-bar-row">
+      <a href={home} class="logo size-[26px] rounded-[7px] text-[11px] no-underline" aria-label={t('nav.home')}>AI</a>
+      <span class="lesson-path">
+        <span class="lesson-unit"><bdi>{format(t('unit.label'), { n: lesson.level })}</bdi><span class="px-1.5">/</span></span>
+        <bdi class="lesson-bar-title">{lesson.id} {lesson.title}</bdi>
+      </span>
+      <span class="lesson-current" data-current-section></span>
+      <LessonIndex client:load lessonId={lesson.id} steps={steps} home={home} lang={lang} />
+      <span class="flex gap-1">
+        <a href={prevHref ?? undefined} class="bar-btn" aria-label={t('nav.prev')} aria-disabled={prevHref ? undefined : 'true'}>
+          <span aria-hidden="true">{prevArrow}</span><span class="bar-btn-label">{t('nav.prev')}</span>
+        </a>
+        <a href={nextHref ?? undefined} class="bar-btn" aria-label={t('nav.next')} aria-disabled={nextHref ? undefined : 'true'}>
+          <span class="bar-btn-label">{t('nav.next')}</span><span aria-hidden="true">{nextArrow}</span>
+        </a>
+      </span>
+    </div>
     <LessonProgressBar client:load lessonId={lesson.id} steps={steps} lang={lang} />
   </header>
 
@@ -74,7 +94,7 @@ const home = lang === 'ar' ? '/' : `/${lang}/`;
     const spy = () => {
       queued = false;
       if (!sections.length) return;
-      const line = 44 + Math.min(120, window.innerHeight * 0.2);
+      const line = 72 + Math.min(120, window.innerHeight * 0.2); // under the 72px lesson bar
       let index = 0;
       sections.forEach((s, i) => {
         if (s.getBoundingClientRect().top <= line) index = i;

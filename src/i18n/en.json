@@ -80,7 +80,6 @@
   "parsons.sr.cancel": "Move cancelled; the line is back in its place.",
   "code.line": "line {n}",
   "lesson.index": "Lesson contents",
-  "lesson.progressShort": "{done}/{total}",
   "lesson.goals": "You will learn to",
   "home.continue": "Continue where you left off",
   "home.startHere": "Start here",
@@ -117,5 +116,10 @@
   "nav.home": "Home page",
   "lesson.sections": "Sections",
   "home.projectsTitle": "Projects",
-  "home.projectsLead": "Every unit ends with a small working project, up to the final project."
+  "home.projectsLead": "Every unit ends with a small working project, up to the final project.",
+  "step.simulation": "Simulation",
+  "step.predict": "Predict",
+  "step.modify": "Modify",
+  "step.exercise": "Exercise",
+  "step.quiz": "Quiz"
 }

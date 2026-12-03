@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { format, useTranslations, type Lang } from '@/i18n';
+import { format, useTranslations, type Lang, type TranslationKey } from '@/i18n';
+import { lessonState, useStore } from '@/lib/lesson-state';
 import { progressStore, type LessonStep } from '@/lib/progress';
 
 interface Props {
@@ -8,10 +9,15 @@ interface Props {
   lang: Lang;
 }
 
-/** "●●●○○ 3/5" in the top bar: one dot per lesson step. Updates live through ProgressStore. */
+/**
+ * The 4px strip under the lesson bar (docs/design-refs/navbars.png "ب"): one segment per
+ * lesson part (simulation · predict · modify · exercise · quiz). Green = done, blue = the
+ * part being read now, grey = not started. Updates live through ProgressStore.
+ */
 export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
   const t = useTranslations(lang);
   const [done, setDone] = useState<LessonStep[]>([]);
+  const section = useStore(lessonState, (s) => s.section);
 
   useEffect(() => {
     const refresh = () => progressStore.getLesson(lessonId).then((p) => setDone(p.completedSteps));
@@ -22,26 +28,20 @@ export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
   }, [lessonId]);
 
   const count = steps.filter((s) => done.includes(s)).length;
-  const total = steps.length;
   return (
     <div
-      className="flex items-center gap-2 text-[13px] text-sub"
+      className="lesson-strip"
       role="progressbar"
       aria-label={t('lesson.progressLabel')}
       aria-valuemin={0}
-      aria-valuemax={total}
+      aria-valuemax={steps.length}
       aria-valuenow={count}
-      aria-valuetext={format(t('lesson.progress'), { done: count, total })}
+      aria-valuetext={format(t('lesson.progress'), { done: count, total: steps.length })}
     >
-      <span className="flex gap-1.5" aria-hidden="true">
-        {steps.map((s) => (
-          <i
-            key={s}
-            className={`block size-[9px] rounded-full transition-colors ${done.includes(s) ? 'bg-accent' : 'bg-line'}`}
-          />
-        ))}
-      </span>
-      <span dir="ltr" className="font-medium text-ink tabular-nums">{format(t('lesson.progressShort'), { done: count, total })}</span>
+      {steps.map((s) => {
+        const state = done.includes(s) ? 'is-done' : s === section ? 'is-current' : '';
+        return <i key={s} className={state} title={t(`step.${s}` as TranslationKey)} />;
+      })}
     </div>
   );
 }

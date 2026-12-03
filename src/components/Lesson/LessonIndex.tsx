@@ -58,16 +58,15 @@ export default function LessonIndex({ lessonId, steps, home, lang }: Props) {
     <div ref={box} className="relative">
       <button
         type="button"
-        className="lesson-bar-btn"
+        className="bar-btn"
         aria-expanded={open}
         aria-controls="lesson-index"
-        aria-label={t('lesson.index')}
         onClick={() => setOpen((v) => !v)}
       >
-        ☰
+        <span aria-hidden="true">☰</span> {t('lesson.sections')}
       </button>
       {open && (
-        <nav id="lesson-index" aria-label={t('lesson.index')} className="card absolute start-0 top-[38px] z-30 w-[260px] p-1.5 shadow-soft">
+        <nav id="lesson-index" aria-label={t('lesson.index')} className="card absolute end-0 top-[38px] z-30 w-[260px] p-1.5 shadow-soft">
           <a href={home} className="block rounded-lg px-3 py-1.5 text-[13px] text-sub no-underline hover:bg-alt">
             {t('site.name')}
           </a>

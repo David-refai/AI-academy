@@ -13,16 +13,17 @@ export async function getStaticPaths() {
   const lessons = await getLessons('ar'); // getStaticPaths cannot read module constants
   return lessons.map((entry, i) => ({
     params: { slug: entry.data.id.replace('.', '-') },
-    props: { entry, next: lessons[i + 1] ?? null },
+    props: { entry, prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
   }));
 }
 
 interface Props {
   entry: Lesson;
+  prev: Lesson | null;
   next: Lesson | null;
 }
 
-const { entry, next } = Astro.props;
+const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 const steps = lessonSteps(entry, LANG);
 
@@ -38,6 +39,11 @@ const finish = {
 };
 ---
 
-<LessonLayout lesson={entry.data} steps={steps}>
+<LessonLayout
+  lesson={entry.data}
+  steps={steps}
+  prevHref={prev ? lessonHref(prev, LANG) : null}
+  nextHref={next ? lessonHref(next, LANG) : null}
+>
   <Content finish={finish} />
 </LessonLayout>

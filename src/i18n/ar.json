@@ -80,7 +80,6 @@
   "parsons.sr.cancel": "أُلغي التحريك، وعاد السطر إلى مكانه.",
   "code.line": "السطر {n}",
   "lesson.index": "فهرس الدرس",
-  "lesson.progressShort": "{done}/{total}",
   "lesson.goals": "ستتعلّم",
   "home.continue": "تابع من حيث توقفت",
   "home.startHere": "ابدأ من هنا",
@@ -117,5 +116,10 @@
   "nav.home": "الصفحة الرئيسية",
   "lesson.sections": "الأقسام",
   "home.projectsTitle": "المشاريع",
-  "home.projectsLead": "كل وحدة تنتهي بمشروع صغير يعمل، حتى مشروع التخرج."
+  "home.projectsLead": "كل وحدة تنتهي بمشروع صغير يعمل، حتى مشروع التخرج.",
+  "step.simulation": "المحاكاة",
+  "step.predict": "توقّع",
+  "step.modify": "عدّل",
+  "step.exercise": "التمرين",
+  "step.quiz": "الاختبار"
 }
