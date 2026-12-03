@@ -132,7 +132,7 @@
       },
       {
         "id": "3.3",
-        "title": "The Agent loop: think → act → observe → repeat"
+        "title": "The agent loop (ReAct): think → act → observe → repeat"
       },
       {
         "id": "3.4",
