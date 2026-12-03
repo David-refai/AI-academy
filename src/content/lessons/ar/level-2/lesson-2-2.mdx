@@ -119,8 +119,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
     - https://docs.ollama.com/api/generate — الحقل options.temperature، والمثال الرسمي يستخدم curl إلى localhost:11434/api/generate
     - https://docs.ollama.com/modelfile — temperature: "(Default: 0.8)"
     - https://ollama.com/library/qwen3.5:4b — params: temperature 1, top_k 20, top_p 0.95
-    - https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network — Ollama يستمع على 127.0.0.1:11434 افتراضيًا، ويُغيَّر بـ OLLAMA_HOST
-    - https://docs.ollama.com/faq#how-do-i-configure-ollama-server — خطوات systemd على Linux */}
+    - إعداد الخادم المنزلي ومصادره في الدرس 0.0 (القسم home-server) */}
 <Section id="try-real" title="جرّبها حقيقيًا">
 
 اختياري. الطلب نفسه إلى <Term id="ollama">Ollama</Term> بحرارتين مختلفتين، 3 مرات لكل منهما. نرسل الحرارة في الحقل `options.temperature` كما في [التوثيق الرسمي](https://docs.ollama.com/api/generate):
@@ -134,15 +133,9 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 
 شغّله 3 مرات، ثم غيّر `0` إلى `1` وشغّله 3 مرات أخرى. الإجابة في الحقل `"response"`. عند 0 تتطابق الإجابات **عادةً**، لا دائمًا: فروق الحساب الدقيقة قد تغيّر كلمة نادرًا. وعند 1 تختلف كثيرًا.
 
-**إذا كان Ollama على خادم آخر:** الأمر أعلاه يعمل كما هو إذا شغّلته على الخادم نفسه. من جهاز آخر، استبدل `localhost` بعنوان الخادم في شبكتك، مثل `http://192.168.1.50:11434`. ولكي يقبل Ollama ذلك، يجب أن يستمع على الشبكة: [افتراضيًا](https://docs.ollama.com/faq#how-can-i-expose-ollama-on-my-network) يقبل الاتصال من الخادم نفسه فقط (`127.0.0.1`)، ويُغيَّر هذا بمتغير البيئة `OLLAMA_HOST`. على Linux، [حسب التوثيق](https://docs.ollama.com/faq#how-do-i-configure-ollama-server):
+**إذا كان Ollama على خادم آخر:** استبدل `localhost` بعنوان الخادم في شبكتك، مثل `http://192.168.1.50:11434`. خطوات إعداد الخادم في [القسم الاختياري من الدرس 0.0](/lessons/0-0#home-server).
 
-<Terminal code={`sudo systemctl edit ollama.service
-# أضف تحت [Service]:
-#   Environment="OLLAMA_HOST=0.0.0.0:11434"
-sudo systemctl daemon-reload
-sudo systemctl restart ollama`} />
-
-<Note>**صراحة:** هذا يفتح Ollama لكل أجهزة شبكتك، بلا كلمة مرور. أبقه داخل الشبكة المنزلية، ولا توجّه المنفذ 11434 إلى الإنترنت. **الحرارة الافتراضية:** إذا لم ترسل `temperature`، يستخدم Ollama إعداد النموذج: [`qwen3.5:4b`](https://ollama.com/library/qwen3.5:4b) يضبطها على 1، والقيمة العامة الافتراضية في [توثيق Modelfile](https://docs.ollama.com/modelfile) هي 0.8. **التكلفة:** مجانية بالكامل.</Note>
+<Note>**الحرارة الافتراضية:** إذا لم ترسل `temperature`، يستخدم Ollama إعداد النموذج: [`qwen3.5:4b`](https://ollama.com/library/qwen3.5:4b) يضبطها على 1، والقيمة العامة الافتراضية في [توثيق Modelfile](https://docs.ollama.com/modelfile) هي 0.8. **التكلفة:** مجانية بالكامل.</Note>
 
 </Section>
 
