@@ -8,17 +8,21 @@ import type { SimulationData } from '@/components/Simulation/types';
 import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
 import type { ContextBuildScene } from '@/components/Simulation/views/ContextBuild';
 import type { ContextLayersScene } from '@/components/Simulation/views/ContextLayers';
+import type { RequestJourneyScene } from '@/components/Simulation/views/RequestJourney';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
+import type { Setting, ToolPermissionsData } from '@/components/ToolPermissions/types';
 import type { Lang } from '@/i18n';
 import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson, rawLessonJson } from '@/lib/lesson-data';
 import { HAND_REF, resolveJsonRefs } from '@/lib/lesson-ref';
 import { composePrompt, composeReply, goalsMet, replyText } from '@/lib/context-builder';
 import { goalsMet as reachGoalsMet, placesFor, REACH } from '@/lib/context-reach';
+import { comesBefore, curriculumIndex } from '@/lib/curriculum';
 import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mock-llm';
 import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
+import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutcome, SETTINGS } from '@/lib/tool-permissions';
 
 /**
  * Build-time coherence checks for one lesson (docs/LESSON_TEMPLATE.md, «قائمة فحص الترابط»).
@@ -55,6 +59,14 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *     and the context-layers simulation follows the same rule: project instructions and files appear
  *     only in a chat of the project, what is `missing` there is something that does not always
  *     reach it, and a temporary chat saves nothing to memory.
+ * 14. «ينفّذ أم يسأل؟» (1.4): every tool's `access` matches the verb of its name (search_ reads,
+ *     send_ writes, delete_ deletes), so a tool that sends is never shown as one that reads; Predict
+ *     and Modify name tools that exist; the starting settings do not meet every goal, `solution` does,
+ *     and in `solution` nothing that writes or deletes runs without asking; and every call and log
+ *     line of the request-journey simulation follows Predict's settings and the rule
+ *     (src/lib/tool-permissions.ts), with an approval decision only where the outcome is "asks".
+ * 15. (checkReview, called by the lesson page) the quick review only asks about lessons that come
+ *     before this one in the curriculum.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -238,6 +250,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 13. «هل يصل؟» and its simulation follow the reach rule.
   if (hasLessonFile(dataId, 'context-reach.ar.json')) problems.push(...checkContextReach(dataId, lang));
 
+  // 14. «ينفّذ أم يسأل؟» and its simulation follow the permission rule.
+  if (hasLessonFile(dataId, 'tool-permissions.ar.json')) problems.push(...checkToolPermissions(dataId, lang));
+
   // 12. Lesson and unit references.
   problems.push(...checkRefs(dataId, lang, mdx));
 
@@ -267,6 +282,81 @@ export function checkRenames(lessonIds: string[]): void {
     if (now !== d.to) problems.push(`draft "${d.draft}": "to" is ${d.to} but ${d.lesson}/${d.file} is now ${now}`);
   }
   if (problems.length) throw new Error(`src/data/lesson-renames.json is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/**
+ * Check 15: the quick review of a lesson only asks about lessons that come before it in the
+ * curriculum (units.<lang>.json order): for 1.4 that is 0.0 and 1.0–1.3, never 2.x, even when the
+ * learner has finished 2.x. A question from a later lesson would test what has not been taught yet.
+ */
+export function checkReview(lessonId: string, reviewIds: string[], lang: Lang): void {
+  const problems: string[] = [];
+  if (curriculumIndex(lessonId, lang) === -1) problems.push(`lesson ${lessonId} is not in src/data/units.${lang}.json`);
+  for (const id of reviewIds)
+    if (!comesBefore(id, lessonId, lang)) problems.push(`the quick review asks about lesson ${id}, which does not come before ${lessonId} in the curriculum`);
+  if (problems.length) throw new Error(`lesson ${lessonId}: quick review is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/** Check 14: tools, Predict, Modify and the request-journey simulation follow one rule (src/lib/tool-permissions.ts). */
+function checkToolPermissions(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const data = lessonJson<ToolPermissionsData>(dataId, 'tool-permissions', lang);
+  const tools = new Map(data.tools.map((x) => [x.id, x]));
+  for (const tool of data.tools) {
+    const fromName = accessFromName(tool.id);
+    if (!ACCESSES.includes(tool.access)) problems.push(`tool "${tool.id}": no access "${tool.access}"`);
+    else if (fromName === null) problems.push(`tool "${tool.id}": its name does not start with a known verb (search_, send_, delete_, …)`);
+    else if (fromName !== tool.access) problems.push(`tool "${tool.id}" is marked "${tool.access}", but its name says "${fromName}"`);
+  }
+  const known = (id: string, where: string) => {
+    if (!tools.has(id)) problems.push(`${where}: no tool "${id}"`);
+    return tools.get(id);
+  };
+  const policy = data.predict.policy;
+  for (const a of ACCESSES) if (!SETTINGS.includes(policy[a])) problems.push(`predict.policy: no valid setting for "${a}"`);
+  data.predict.calls.forEach((c, i) => known(c.tool, `predict call ${i + 1}`));
+  for (const g of data.modify.goals) known(g.tool, `modify goal "${g.label}"`);
+
+  const start = Object.fromEntries(data.tools.map((x) => [x.id, data.modify.start])) as Record<string, Setting>;
+  if (permGoalsMet(data.modify.goals, start).every(Boolean)) problems.push('modify: the starting settings already meet every goal');
+  permGoalsMet(data.modify.goals, data.modify.solution).forEach((ok, i) => {
+    if (!ok) problems.push(`modify: the solution does not meet "${data.modify.goals[i].label}"`);
+  });
+  for (const tool of data.tools) {
+    const set = data.modify.solution[tool.id];
+    if (!set) problems.push(`modify.solution: no setting for "${tool.id}"`);
+    else if (tool.access !== 'read' && permOutcome(set) === 'runs')
+      problems.push(`modify.solution: "${tool.id}" ${tool.access === 'delete' ? 'deletes' : 'writes'} without asking`);
+  }
+
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'request-journey')
+      sim.steps.forEach((step, i) => {
+        const scene = step.scene as RequestJourneyScene;
+        const at = `simulation step ${i + 1}`;
+        const expected = (id: string) => {
+          const tool = known(id, at);
+          return tool ? permOutcome(policy[tool.access]) : null;
+        };
+        if (scene.call) {
+          const c = scene.call;
+          const tool = known(c.tool, at);
+          if (scene.route === 'browser') problems.push(`${at}: a browser step has no tool call`);
+          if (tool && c.access !== tool.access) problems.push(`${at}: ${c.tool} is shown as "${c.access}", but it is "${tool.access}"`);
+          if (tool && c.setting !== policy[tool.access])
+            problems.push(`${at}: ${c.tool} has setting "${c.setting}", but Predict's setting for ${tool.access} tools is "${policy[tool.access]}"`);
+          if (c.outcome !== permOutcome(c.setting)) problems.push(`${at}: setting "${c.setting}" gives "${permOutcome(c.setting)}", not "${c.outcome}"`);
+          if (c.decision && c.outcome !== 'asks') problems.push(`${at}: an approval decision, but ${c.tool} does not ask`);
+        }
+        for (const l of scene.log ?? []) {
+          const want = expected(l.tool);
+          if (want && l.outcome !== want) problems.push(`${at}: the log says ${l.tool} "${l.outcome}", but the rule gives "${want}"`);
+          if (l.decision && l.outcome !== 'asks') problems.push(`${at}: the log has a decision for ${l.tool}, which does not ask`);
+        }
+      });
+  }
+  return problems;
 }
 
 /** Check 13: the reach grid, Modify and the context-layers simulation follow one rule (src/lib/context-reach.ts). */

@@ -1,0 +1,28 @@
+---
+/**
+ * «ينفّذ أم يسأل؟» (lesson 1.4). Usage in MDX:
+ *   <ToolPermissions id="1-4" part="explore" />   guess what happens to each tool call, then investigate
+ *   <ToolPermissions id="1-4" part="modify" />    set every tool until the goals are met
+ * Reads src/data/lessons/<id>/tool-permissions.<lang>.json (./types.ts).
+ */
+import ToolPermissionsIsland from './ToolPermissionsIsland';
+import type { ToolPermissionsData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ToolPermissionsIsland
+  client:visible
+  lessonId={toLessonId(id)}
+  data={lessonJson<ToolPermissionsData>(id, 'tool-permissions', lang)}
+  part={part}
+  lang={lang}
+/>

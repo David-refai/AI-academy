@@ -71,5 +71,6 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] الدرس 1.2 "السياق هو كل شيء": بطاقات الـ Prompt (`ContextBuilder`) بردود مكتوبة مسبقًا، ومحاكاة `context-build`، و«اصنع» لـ Prompt حقيقي (`PromptMake`) مع Prompt نموذجي، والفحص 11، وحذف "1.2" من redirect
 - [x] `LessonRef`: الإشارة إلى درس أو وحدة (`<LessonRef id="2.3" />`، و `[[2.3]]` في JSON) رابطًا إن كان الدرس مكتوبًا، والفحص 12، واستبدال الإشارات في كل الدروس المكتوبة
 - [x] الدرس 1.3 "Projects والذاكرة": قاعدة «هل يصل؟» (`ContextReach`)، ومحاكاة `context-layers`، و«اصنع» لتعليمات Project (`PromptMake`)، والفحص 13
-- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.4–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
+- [x] الدرس 1.4 "الأدوات الموصولة": قاعدة «ينفّذ أم يسأل؟» (`ToolPermissions`)، ومحاكاة `request-journey`، و«اصنع» لطلب يقرأ فقط، والفحص 14. والمراجعة السريعة من الدروس السابقة في ترتيب المنهاج فقط (الفحص 15)
+- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.5–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
 - [ ] بقية دروس المستويات 0–2

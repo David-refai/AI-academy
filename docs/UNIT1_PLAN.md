@@ -71,10 +71,10 @@
 
 ### 1.4 الأدوات الموصولة
 - **الهدف:** توصل الـ Agent ببريدك أو ملفاتك، وتعرف ما الذي سمحت له به.
-- **المحتوى:** الـ Connector يرث صلاحياتك في الخدمة. القراءة مقابل الكتابة. متى يطلب الموافقة. MCP كاسم للمعيار (التفاصيل في الوحدة 5).
-- **المحاكاة:** رحلة الطلب: أنت ← الـ Agent ← الأداة ← النتيجة.
-- **نوع خاص: Agents المتصفح والحاسوب (Computer use):** الـ Agent يرى الصفحة أو الشاشة ويضغط ويكتب بنفسه. متى تفيد (مواقع بلا Connector)، ولماذا هي الأخطر: كل ما على الشاشة قد يحمل تعليمات مخفية، والأفعال حقيقية. القاعدة: مهام قراءة أولًا، وموافقتك قبل أي إرسال أو دفع. (التفاصيل والميزات الحالية من التوثيق الرسمي وقت الكتابة.)
-- **تطبيق:** ربط Google Drive أو بريد في Claude، وطلب قراءة فقط.
+- **المحتوى:** الـ Connector يرث صلاحياتك في الخدمة. ما يقرأ مقابل ما يكتب أو يرسل أو يحذف (هل يمكن التراجع؟). متى يطلب الموافقة: ثلاث قيم «اسمح دائمًا» و«اسألني أولًا» و«امنع». التعليمات المخفية (Prompt injection) بمستوى مبتدئ، والتفاصيل في 1.9. MCP كاسم للمعيار (التفاصيل في الوحدة 5).
+- **المحاكاة:** رحلة الطلب: أنت ← الـ Agent ← الأداة ← النتيجة، مع رسالة فيها سطر مخفي (يطلب الـ Agent إرسالًا لم تطلبه، فترفضه)، وطريق Agent المتصفح في آخرها.
+- **نوع خاص: Agents المتصفح والحاسوب (Computer use):** الـ Agent يرى الصفحة أو الشاشة ويضغط ويكتب بنفسه. متى تفيد (مواقع بلا Connector)، ولماذا هي الأخطر: كل ما على الشاشة قد يحمل تعليمات مخفية، والأفعال حقيقية. القاعدة: مهام قراءة أولًا، وموافقتك قبل أي إرسال أو دفع. (توثيق 2026-12-04: Claude in Chrome و Computer use في Claude Desktop للخطط المدفوعة؛ ChatGPT agent و Atlas لم يعودا متاحين، وحلّ محلهما Work والمتصفح السحابي.)
+- **تطبيق:** ربط Google Drive في Claude أو ChatGPT، وطلب يقرأ فقط، ثم فصل الـ Connector. «القراءة فقط» تأتي من الطلب ومن إعداد الأدوات التي تكتب على «Always ask»، لا من الـ Connector نفسه: Google Drive في Claude يشارك الملفات وينقلها ويحذفها إلى سلة المهملات.
 
 ### 1.5 الـ Skills: أهمها، واكتب أول Skill لك
 - **الهدف:** تعرف متى تحتاج Skill، وتستخدم أهم الـ Skills الجاهزة، وتكتب أول Skill لك.
@@ -138,12 +138,20 @@
 | 2026-12-04 | **الدرس 1.3: قاعدة «هل يصل؟» واحدة للأداتين** (`src/lib/context-reach.ts`): تعليمات المشروع وملفاته تصل دائمًا إلى محادثات المشروع ولا تصل خارجه؛ ما قيل أو أُرفق في محادثة واحدة «قد يصل» (عبر الذاكرة أو البحث في المحادثات)، ولا يُقال «لا يصل» قاطعًا؛ والمحادثة المؤقتة لا تصل. الخيارات الثلاثة في «توقّع» و«عدّل»: «يصل دائمًا» و«قد يصل» و«لا يصل»، مع سطر يشرح «قد يصل» | الإجابة الصحيحة لا تعاقب ما يراه الطالب حين يجرّب: في الخطط المدفوعة يبحث Claude في محادثات المشروع، و ChatGPT يرجع إليها |
 | 2026-12-04 | **الدرس 1.3: الفرق بين الأداتين يُذكر حيث يختلفان فقط** (محاكاة واحدة عامة، وملاحظة، والتفاصيل في جدول «جرّبها حقيقيًا»). ذاكرة ChatGPT المجانية تُكتب «تختلف حسب خطتك ومنطقتك» لأن التوثيق لا يفصّلها. وفي Claude، ما يُحفظ في ذاكرة مشروع قد يصل إلى المحادثات خارج المشروعات إلا إن أُطفئ «Use account memory» (توثيق 2026-12-04) | لا ادعاء بلا مصدر |
 | 2026-12-04 | **الأسماء في 1.3:** Project بالإنجليزية، و«الذاكرة» (Memory)، و«المحادثة المؤقتة» (Temporary chat و Incognito معًا)، و«التعليمات العامة» (Custom instructions و Instructions for Claude معًا) | اسم عربي واحد لكل مفهوم |
+| 2026-12-04 | **الدرس 1.4، الأدوات في توثيق اليوم:** «ChatGPT agent» لم يعد متاحًا (حلّ محله Work والمتصفح السحابي)، و Atlas متقاعد فلا يُذكر. وتعارض المجاني في ChatGPT («Limited ChatGPT Work access on desktop» في صفحة الأسعار، والمتصفح السحابي للمدفوع عدا Free و Go) يُكتب بالحقيقتين ومصدريهما، دون دمجهما في جملة | التوثيق هو المرجع إن خالف الخطة |
+| 2026-12-04 | **الدرس 1.4، القيم الثلاث وأسماؤها:** المحاكاة و«توقّع» و«عدّل» بـ«اسمح دائمًا» و«اسألني أولًا» و«امنع» فقط (قاعدة واحدة `src/lib/tool-permissions.ts`، والفحص 14). وفي «جرّبها حقيقيًا» جدول يربطها بالأسماء الموثّقة: في Claude، «Always ask» يسأل في كل وضع، و«Needs approval» يسأل في Manual وقد ينفّذ دون سؤال في Auto؛ وفي ChatGPT، الإعداد لكل تطبيق («Always ask» و«Allow read-only tools» و«Allow low-risk tools» الافتراضي). والإعداد لكل أداة هو القاعدة الأساسية، والأوضاع (Manual و Auto و Skip) جملة واحدة | الطالب يتعلم المفهوم، ويعرف أين يجده في كل أداة |
+| 2026-12-04 | **الدرس 1.4، المحاكاة تُظهر الـ Agent وقد اتبع النص المخفي** (يطلب `send_email`)، مع جملة صريحة: نموذج جيد يتجاهله غالبًا، لكن لا ضمان | بدون ذلك لا معنى للموافقة |
+| 2026-12-04 | **الدرس 1.4، الأسماء:** «Connector» اسم واحد في الدرس، مع جملة: في ChatGPT تجدها في قائمة Plugins، والـ Plugin حزمة أكبر تُعرَّف في 1.6. و«التعليمات المخفية» (Prompt injection) تُقدَّم هنا بمستوى مبتدئ، ومحاكاة الصفحة والتفاصيل في 1.9 | اسم عربي واحد لكل مفهوم، ولا تكرار بين الدرسين |
+| 2026-12-04 | **الدرس 1.4، عادة الأمان:** آخر خطوة في «جرّبها حقيقيًا» لكل أداة «افصل الـ Connector إن لم تعد تحتاجه» بمسارها الموثّق، ونقطة في الخلاصة: كل Connector باب مفتوح، افتح ما تحتاجه فقط وأغلقه بعدها. والتجربة على Google Drive لا Gmail: البريد مليء برسائل كتبها آخرون، وهي باب التعليمات المخفية، فابدأ بمصدر تتحكم أنت في محتواه | أقل صلاحيات ممكنة، ولأقصر وقت |
+| 2026-12-04 | **الدرس 1.4، الطول:** Agents المتصفح والحاسوب قسم بجدول، وخطوة أخيرة في المحاكاة، بلا تمرين خاص بها | البقاء في 25 دقيقة |
 
 ## المصادر (تحقق 2026-12-03)
 - Claude Skills: https://support.claude.com/en/articles/12512176-what-are-skills ، https://support.claude.com/en/articles/12512180-use-skills-in-claude
 - دليل الـ Skills والـ Connectors والـ Plugins في Claude: https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory
 - Claude Projects والذاكرة: https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects ، https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context
-- Claude Connectors: https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities
+- Claude Connectors: https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities ، Google Workspace https://support.claude.com/en/articles/10166901 ، الأوضاع وصلاحيات الأدوات https://support.claude.com/en/articles/13345190 (تحقق 2026-12-04)
+- Claude في المتصفح والحاسوب (تحقق 2026-12-04): https://support.claude.com/en/articles/12012173 ، https://support.claude.com/en/articles/12902446 ، https://support.claude.com/en/articles/12902428 ، https://support.claude.com/en/articles/14128542
+- ChatGPT: التطبيقات وصلاحياتها https://help.openai.com/en/articles/11487775 ، https://help.openai.com/articles/20001495 ، الفصل https://help.openai.com/articles/20001494 ، Google Drive https://help.openai.com/articles/10929079 ، Work https://help.openai.com/en/articles/11752874 ، المتصفح السحابي https://help.openai.com/articles/20001280 ، تقاعد Atlas https://help.openai.com/en/articles/12591856 (تحقق 2026-12-04)
 - Claude Code: الذاكرة و CLAUDE.md https://code.claude.com/docs/en/memory ، أفضل الممارسات https://code.claude.com/docs/en/best-practices ، Skills https://code.claude.com/docs/en/skills ، Plugins https://code.claude.com/docs/en/plugins/overview ، تثبيت Plugins https://code.claude.com/docs/en/plugins/install ، marketplaces Anthropic https://code.claude.com/docs/en/plugins/anthropic-marketplaces
 - ChatGPT Skills: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
 - ChatGPT Projects والذاكرة: https://help.openai.com/en/articles/10169521-projects-in-chatgpt ، https://help.openai.com/en/articles/8590148

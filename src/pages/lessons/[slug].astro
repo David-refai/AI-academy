@@ -8,7 +8,8 @@
 import { render } from 'astro:content';
 import LessonLayout from '@/layouts/LessonLayout.astro';
 import { getLessons, lessonHref, lessonSteps, type Lesson } from '@/lib/lessons';
-import { checkLesson, checkRenames } from '@/lib/lesson-checks';
+import { checkLesson, checkRenames, checkReview } from '@/lib/lesson-checks';
+import { comesBefore } from '@/lib/curriculum';
 import { lessonRenames, toDataId } from '@/lib/renames';
 import LessonRedirect from '@/components/Lesson/LessonRedirect.astro';
 import { hasLessonFile, lessonJson } from '@/lib/lesson-data';
@@ -22,7 +23,7 @@ export async function getStaticPaths() {
   checkRenames(lessons.map((l) => l.data.id));
   const pages = lessons.map((entry, i) => ({
     params: { slug: toDataId(entry.data.id) },
-    props: { entry, earlier: lessons.slice(0, i), prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null, moved: false },
+    props: { entry, earlier: lessons.filter((l) => comesBefore(l.data.id, entry.data.id, 'ar')), prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null, moved: false },
   }));
   const redirects = lessonRenames.redirect.map((oldId) => ({
     params: { slug: toDataId(oldId) },
@@ -33,7 +34,7 @@ export async function getStaticPaths() {
 
 interface Props {
   entry: Lesson;
-  /** Lessons before this one, in curriculum order (for the quick review) */
+  /** Lessons before this one in the curriculum (units.ar.json order), for the quick review */
   earlier: Lesson[];
   prev: Lesson | null;
   next: Lesson | null;
@@ -56,6 +57,8 @@ const review: ReviewLesson[] = earlier
     href: lessonHref(l, LANG),
     questions: lessonJson<QuizQuestion[]>(l.data.id.replace('.', '-'), 'quiz', LANG),
   }));
+// Only lessons that come before this one (check 15), even if the learner finished later ones.
+if (!moved) checkReview(entry.data.id, review.map((r) => r.lessonId), LANG);
 
 const finish = {
   lessonId: entry.data.id,

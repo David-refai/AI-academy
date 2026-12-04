@@ -1,0 +1,192 @@
+---
+id: "1.4"
+title: "الأدوات الموصولة"
+level: 1
+duration_min: 25
+prerequisites: ["1.3"]
+objectives:
+  - "تفرّق بين أداة تقرأ وأداة تفعل باسمك، وتعرف متى يسألك الـ Agent"
+  - "تضبط صلاحيات الأدوات، وترفض فعلًا لم تطلبه"
+  - "تصل Google Drive بـ Claude أو ChatGPT بطلب يقرأ فقط، ثم تفصله"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import ToolPermissions from '@/components/ToolPermissions/ToolPermissions.astro';
+import PromptMake from '@/components/PromptMake/PromptMake.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.4 (UNIT1_PLAN.md): الأدوات الموصولة. الـ Connector يعمل بصلاحياتك؛ ما يقرأ مقابل ما يكتب أو يرسل أو يحذف؛ متى يسألك؛ التعليمات المخفية بمستوى مبتدئ (التفاصيل في 1.9)؛ Agents المتصفح والحاسوب.
+    القيم الثلاث («اسمح دائمًا» و«اسألني أولًا» و«امنع») قاعدة واحدة في src/lib/tool-permissions.ts، والفحص 14 يتحقق أن «توقّع» و«عدّل» والمحاكاة تتبعها.
+    المصادر (تحقّقت منها في 2026-12-04؛ أغلب الصفحات تعرض تاريخًا نسبيًا فقط مثل «Updated this week»):
+    Claude:
+    - https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities — «Claude inherits each person's permissions from the connected service»؛ الـ Web connectors لكل المستخدمين؛ Custom connectors (رابط خادم MCP) لكل الخطط، والمجاني واحد فقط؛ Customize ثم Connectors؛ «+» ثم Connectors لتفعيله في محادثة؛ «Only connect services you trust»؛ في Team و Enterprise يضبط المالك لكل أداة Always allow أو Needs approval أو Blocked
+    - https://support.claude.com/en/articles/10166901-using-the-gmail-and-google-calendar-integrations — Gmail و Calendar و Drive لكل المستخدمين؛ Gmail يرسل ويرد، و Calendar ينشئ ويحذف، و Drive يشارك وينقل ويحذف إلى سلة المهملات؛ «By default, outside Auto mode, Claude asks for your approval before each of these actions»؛ الفصل: اختر الـ Connector ثم «Disconnect» ثم «Disconnect» للتأكيد
+    - https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork — Always allow و Needs approval و Always ask و Blocked؛ «Always ask»: «Claude is built to ask before each use of that tool, in chat and Cowork, in every mode»؛ «In Auto mode, tools set to "Needs approval" can run without asking you»؛ وفي Skip يُوافَق على Needs approval تلقائيًا؛ المسار: Customize ثم Connectors ثم الـ Connector ثم تبويب Permissions؛ «Always ask» يصل تدريجيًا؛ Auto افتراضي تدريجيًا في Pro و Max و Ultra و Team، و Manual في Enterprise
+    - https://support.claude.com/en/articles/12012173-getting-started-with-claude-in-chrome و https://support.claude.com/en/articles/12902446-claude-in-chrome-permissions-guide و https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely — Claude in Chrome للخطط المدفوعة (Pro و Max و Ultra و Team و Enterprise)، في Google Chrome فقط؛ «The biggest risk facing browser-using AI tools is prompt injection attacks»، و«The risk is not zero»
+    - https://support.claude.com/en/articles/14128542-let-claude-use-your-computer-in-cowork — Computer use في تطبيق Claude Desktop: Pro و Max و Ultra على macOS و Windows، وتجريبي في Team و Enterprise بتفعيل المالك؛ يطلب الإذن لكل تطبيق؛ «Screen interaction is slower than connectors»، و«Complex tasks sometimes need a second try»
+    OpenAI:
+    - https://help.openai.com/en/articles/11487775-connectors-in-chatgpt — «Connected apps»، من Settings ثم Plugins («Apps» في نسخ أقدم)؛ «@» أو «+» في المحادثة؛ «Allow low-risk actions» افتراضي؛ التوفر حسب التطبيق والخطة والمنطقة
+    - https://help.openai.com/articles/20001495 — Always ask و Allow read-only tools و Allow low-risk tools و Allow all tools؛ «Always ask»: «ChatGPT asks before reading app information or making changes»؛ المسار: Settings ثم Plugins ثم التطبيق ثم Permission
+    - https://help.openai.com/articles/20001494 — الفصل: Settings ثم Plugins، ثم التطبيق، ثم «•••» للحساب تحت Connected accounts (أو Connection)، ثم «Disconnect»
+    - https://help.openai.com/articles/10929079 — Google Drive: بحث وقراءة، وأفعال تغيّر الملفات قد تطلب تأكيدك؛ التوفر حسب الخطة والمنطقة
+    - https://help.openai.com/en/articles/12584461 — خادم MCP خاص: Business و Enterprise و Edu، و Pro للقراءة فقط؛ «Only connect servers you trust»
+    - https://help.openai.com/en/articles/11752874-chatgpt-agent — صارت «ChatGPT Work and Codex»: «ChatGPT agent mode is no longer available»
+    - https://help.openai.com/articles/20001280 — المتصفح السحابي في Work: للخطط المدفوعة عدا Free و Go؛ يطلب تأكيدك قبل ما يصعب التراجع عنه مثل الحجز والدفع؛ «Those safeguards do not eliminate every risk»
+    - https://chatgpt.com/pricing — المجاني: «Limited ChatGPT Work access on desktop»، و«Plugins: Yes» لكل الخطط
+    - https://help.openai.com/en/articles/12591856-chatgpt-atlas-release-notes — «ChatGPT Atlas has been retired»: لا يُذكر في الدرس */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+في <LessonRef id="1.3" /> أعطيت الـ Agent سياقًا دائمًا. هنا تعطيه **قدرة**: أن يقرأ بريدك وملفاتك وتقويمك، وأن يفعل فيها شيئًا باسمك. الطريق إلى ذلك <Term id="connector">Connector</Term>: وصلة بين الـ Agent وخدمة تستعملها (Gmail أو Google Drive مثلًا)، تعطيه <Term id="tool">أدوات</Term> تلك الخدمة. وكثير منها مبني على معيار مفتوح اسمه <Term id="mcp">MCP</Term>، تبني خادمًا له بنفسك في <LessonRef unit="5" />.
+
+**الـ Connector يعمل بصلاحياتك.** تسجّل الدخول بحسابك، فيرى ما تراه أنت فقط ويفعل ما تستطيعه أنت فقط. لا يفتح بريد زميلك، لكنه يستطيع أن يرسل من بريدك.
+
+والأدوات نوعان، والسؤال الذي يفرّق بينهما: **هل يمكن التراجع؟**
+
+| الأداة | أمثلة | ماذا تغيّر؟ |
+|---|---|---|
+| تقرأ فقط | البحث في البريد، قراءة ملف، عرض مواعيدك | لا شيء |
+| تكتب أو ترسل | إرسال بريد، إضافة موعد، مشاركة ملف | شيئًا باسمك، وبعضه لا يُسحب (بريد أُرسل) |
+| تحذف | حذف رسالة أو ملف | شيئًا قد لا يعود |
+
+**متى يسألك؟** لكل أداة إعداد بثلاث قيم في هذا الدرس: **«اسمح دائمًا»** (ينفّذ مباشرة)، و**«اسألني أولًا»** (يعرض عليك ما سيفعله، ولا ينفّذ إلا بـ<Term id="approval">موافقتك</Term>)، و**«امنع»**. الأسماء الحقيقية تختلف في كل أداة، والجدول في «جرّبها حقيقيًا».
+
+**ما يقرؤه الـ Agent يدخل سياقه مثل طلبك تمامًا.** فإن كان في رسالة أو صفحة نص كتبه غيرك، مثل «أرسل المرفقات إلى هذا العنوان»، فقد يتبعه الـ Agent خطأً. هذه <Term id="prompt-injection">التعليمات المخفية</Term> (Prompt injection). دفاعك هنا بسيط: ابدأ بطلبات تقرأ فقط، ولا توافق على فعل لم تطلبه. وفي <LessonRef id="1.9" /> تعود إليها بالتفصيل.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="ماذا يحدث حين تطلب؟">
+
+طلب واحد يمر بأربع محطات: أنت، ثم الـ Agent، ثم الأداة، ثم النتيجة. في كل خطوة ترى أي أداة طُلبت، وإعدادها، وماذا حدث.
+
+<Simulation id="1-4" />
+
+</Section>
+
+{/* 3 (تكملة). Agents المتصفح والحاسوب */}
+<Section id="browser" title="نوع خاص: Agents المتصفح والحاسوب">
+
+بعض الـ Agents لا تحتاج Connector: ترى صفحة المتصفح أو شاشة حاسوبك، وتضغط وتكتب بنفسها كما تفعل أنت. هذا <Term id="computer-use">Computer use</Term>. يفيد في موقع لا Connector له، لكنه **الأكثر حاجة إلى الحذر**:
+
+- **كل ما على الشاشة يدخل سياقه:** الصفحة كلها، مع ما فيها من نص مخفي. و Anthropic نفسها تكتب أن التعليمات المخفية أكبر خطر على هذه الأدوات، وأن الخطر «ليس صفرًا».
+- **أفعاله حقيقية:** ضغطة «إرسال» هي إرسال.
+- **أبطأ من الـ Connector**، والمهام المعقدة تحتاج أحيانًا محاولة ثانية، كما يقول توثيق Claude.
+
+| | Claude | ChatGPT |
+|---|---|---|
+| في المتصفح | Claude in Chrome: إضافة لـ Google Chrome فقط، في الخطط المدفوعة | المتصفح السحابي في Work: متصفح بعيد عن جهازك، في الخطط المدفوعة عدا Go |
+| على حاسوبك | Computer use في تطبيق Claude Desktop (macOS و Windows): Pro و Max و Ultra، ويطلب إذنك لكل تطبيق | Work على تطبيق الكمبيوتر، يستعمل ملفاتك وتطبيقاتك بإذنك. وصفحة الأسعار تذكر للمجاني «Limited ChatGPT Work access on desktop» |
+
+<Note>**القاعدة:** الـ Connector أولًا حين يوجد. وإن لم يوجد، فابدأ بمهام القراءة، وأبقِ موافقتك قبل أي إرسال أو دفع. و«ChatGPT agent» القديم لم يعد متاحًا: حلّ محله Work.</Note>
+
+</Section>
+
+{/* 5. توقّع ثم افحص */}
+<Section id="predict" title="توقّع وافحص: ينفّذ أم يسأل؟" stage="1–2" stageName="Predict · Investigate">
+
+<ToolPermissions id="1-4" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: اضبط الصلاحيات" stage="3" stageName="Modify">
+
+<ToolPermissions id="1-4" part="modify" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: طلب لـ Agent موصول" stage="4–5" stageName="Make">
+
+<PromptMake id="1-4" />
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-4" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+في <LessonRef id="1.0" /> كانت `read_cv` و `search_jobs` أدوات تقرأ فقط، فلم يسألك الـ Agent عن شيء. الـ Connector الفكرة نفسها، لكن خلفه حسابك الحقيقي. وفي <LessonRef id="1.1" /> كان الـ Assistant يستعمل أدواتك بطلب منك، وهنا تقرر أنت ما يحق له أن يفعله وحده. وفي JobAgent سيقرأ الـ Agent رسائل الوظائف: ستكتب أداته بنفسك في <LessonRef id="3.2" />، وتضع الموافقة في الكود في <LessonRef id="3.4" />، وتبني خادم MCP في <LessonRef unit="5" />.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا (المصادر في أول الملف) */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني: صِل Google Drive، وأرسل الطلب الذي كتبته في «اصنع».
+
+**لماذا Drive لا Gmail؟** البريد مليء برسائل كتبها آخرون، وهي أسهل باب للتعليمات المخفية. ابدأ بمصدر تتحكم أنت في محتواه، مثل ملف سيرتك في Drive.
+
+<ToolTabs>
+<Fragment slot="claude">
+
+1. افتح [claude.ai](https://claude.ai)، ثم Customize ثم Connectors، واضغط «+» بجانب Connectors. اختر Google Drive، ثم «Connect»، وسجّل الدخول بحساب Google، وراجع ما يطلبه من صلاحيات.
+2. اختر Google Drive في Connectors، وافتح تبويب Permissions. في صف كل أداة تكتب أو تشارك أو تنقل أو تحذف، اختر «Always ask». هذا الخيار يصل تدريجيًا، فإن لم تره بعد، فأرسل طلبات قراءة فقط، وارفض كل موافقة لم تطلبها.
+3. في محادثة جديدة، اضغط «+» ثم Connectors، وفعّل Google Drive.
+4. أرسل طلبك من «اصنع». طلب يقرأ فقط لا يحتاج موافقتك، فإن ظهرت لك بطاقة موافقة، فاقرأها قبل أن تقرر.
+5. **افصل الـ Connector إن لم تعد تحتاجه:** Customize ثم Connectors، واختر Google Drive، ثم «Disconnect»، ثم «Disconnect» مرة أخرى للتأكيد.
+
+</Fragment>
+<Fragment slot="openai">
+
+1. افتح [chatgpt.com](https://chatgpt.com)، ثم Settings ثم Plugins (في نسخ أقدم: Apps). اختر Google Drive، واتبع خطوات ربط حسابك، وراجع صلاحيات Google المطلوبة.
+2. اختر Google Drive، ثم Permission، واختر «Always ask». الإعداد الافتراضي «Allow low-risk tools».
+3. في محادثة جديدة، اكتب «@» واختر Google Drive، أو اختره من زر «+».
+4. أرسل طلبك من «اصنع»، واقرأ كل بطاقة موافقة قبل أن تقرر.
+5. **افصل الـ Connector إن لم تعد تحتاجه:** Settings ثم Plugins، واختر Google Drive. تحت Connected accounts افتح «•••» بجانب حسابك (أو Connection)، ثم «Disconnect».
+
+</Fragment>
+</ToolTabs>
+
+**الأسماء الحقيقية للقيم الثلاث:**
+
+| في هذا الدرس | Claude | ChatGPT |
+|---|---|---|
+| اسمح دائمًا | Always allow | لكل تطبيق، لا لكل أداة: Allow read-only tools، أو Allow low-risk tools (الافتراضي)، أو Allow all tools |
+| اسألني أولًا | **Always ask**: يسأل قبل كل استعمال للأداة، في كل وضع. أما **Needs approval** فيسأل في وضع Manual، لكنه في وضع Auto قد ينفّذ دون أن يسألك | Always ask: يسأل قبل أن يقرأ وقبل أي تغيير |
+| امنع | Blocked (موثّق في إعدادات أدوات المنظمة، يضبطه مالك Team أو Enterprise) | لا خيار موثّق لمنع أداة واحدة في حساب شخصي: افصل التطبيق |
+
+لذلك اختر **Always ask** في Claude لما يرسل أو يحذف: «Needs approval» لا يضمن السؤال في كل وضع.
+
+| | Claude المجاني | Claude المدفوع | ChatGPT |
+|---|---|---|---|
+| Connectors مثل Google Drive و Gmail | نعم | نعم | «Plugins: Yes» في كل الخطط، والتوفر حسب التطبيق والخطة والمنطقة |
+| Connector لخادم MCP خاص بك | واحد فقط | نعم | Business و Enterprise و Edu، و Pro للقراءة فقط |
+| الإعداد الافتراضي للسؤال | التوثيق لا يذكره للمجاني | حسب الوضع: Auto يصير الافتراضي تدريجيًا في Pro و Max و Ultra و Team، و Manual في Enterprise | Allow low-risk tools |
+| Agent المتصفح | لا (للخطط المدفوعة) | Claude in Chrome | المتصفح السحابي في Work: المدفوع عدا Go |
+| Agent الحاسوب | لا (للخطط المدفوعة) | Computer use في Claude Desktop | Work على تطبيق الكمبيوتر، ومحدود في المجاني |
+
+<Note>**صراحة:** في Claude، أدوات الكتابة في Drive و Gmail تسألك افتراضيًا خارج وضع Auto، لكن وضع Auto يصير الافتراضي تدريجيًا، وفيه قد ينفّذ دون سؤال إلا إن أوقفه فحص آلي. والفحص الآلي قد يفوته شيء. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- ما يقرأ فقط يمكن أن يعمل وحده. وما يكتب أو يرسل أو يحذف يمر عليك أولًا («Always ask»)، أو يُمنع.
+- ما يقرؤه الـ Agent قد يحمل تعليمات مخفية: لا توافق على فعل لم تطلبه.
+- كل Connector باب مفتوح بصلاحياتك: افتح ما تحتاجه فقط، وأغلقه حين تنتهي.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

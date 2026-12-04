@@ -366,5 +366,45 @@
     "ar": "التعليمات العامة",
     "def": "تعليمات على مستوى حسابك كله تُضاف إلى كل محادثاتك. اسمها Instructions for Claude في Claude و Custom instructions في ChatGPT.",
     "lesson": "1.3"
+  },
+  {
+    "id": "connector",
+    "category": "ai",
+    "term": "Connector",
+    "ar": "",
+    "def": "وصلة تعطي الـ Agent أدوات لخدمة تستعملها (بريد، ملفات، تقويم) باسمك وبصلاحياتك فيها: يرى ما تراه أنت فقط. في ChatGPT تجدها في قائمة Plugins.",
+    "lesson": "1.4"
+  },
+  {
+    "id": "mcp",
+    "category": "ai",
+    "term": "MCP",
+    "ar": "",
+    "def": "Model Context Protocol: معيار مفتوح لوصل الـ Agents بالأدوات والبيانات. كثير من الـ Connectors مبني عليه، وستبني خادم MCP بنفسك لاحقًا.",
+    "lesson": "1.4"
+  },
+  {
+    "id": "approval",
+    "category": "ai",
+    "term": "Approval",
+    "ar": "الموافقة",
+    "def": "توقف الـ Agent قبل أن يستعمل أداة، ليعرض عليك ما سيفعله وينتظر قرارك. اجعلها لكل ما يكتب أو يرسل أو يحذف.",
+    "lesson": "1.4"
+  },
+  {
+    "id": "prompt-injection",
+    "category": "ai",
+    "term": "Prompt injection",
+    "ar": "التعليمات المخفية",
+    "def": "نص كتبه غيرك في صفحة أو ملف أو بريد يقرؤه الـ Agent، يحاول أن يجعله يفعل ما لم تطلبه. ما يقرؤه الـ Agent يدخل سياقه مثل طلبك، فقد يتبعه.",
+    "lesson": "1.4"
+  },
+  {
+    "id": "computer-use",
+    "category": "ai",
+    "term": "Computer use",
+    "ar": "",
+    "def": "Agent يرى الشاشة أو صفحة المتصفح، ويضغط ويكتب بنفسه كما تفعل أنت. يفيد حيث لا Connector، لكنه أبطأ، وكل ما على الشاشة يدخل سياقه.",
+    "lesson": "1.4"
   }
 ]

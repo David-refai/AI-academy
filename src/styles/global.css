@@ -462,3 +462,23 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .layer-from { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sub); }
 .layer-saved { margin: 8px 0 0; padding: 6px 9px; border-radius: 9px; border: 1px dashed var(--amber); font-size: 13px; }
 .layer-model { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+
+/* «ينفّذ أم يسأل؟» (lesson 1.4): outcome, access and setting labels, and the request-journey simulation */
+.perm-chip, .access-chip, .setting-chip { display: inline-block; font-size: 11.5px; font-weight: 600; line-height: 1.6; padding: 0 7px; border-radius: 980px; white-space: nowrap; }
+.perm-chip.is-runs { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.perm-chip.is-asks { background: color-mix(in srgb, var(--amber) 24%, transparent); }
+.perm-chip.is-blocked { background: color-mix(in srgb, var(--red) 16%, transparent); }
+.access-chip { border: 1px solid var(--line); color: var(--sub); }
+.access-chip.is-write, .access-chip.is-delete { border-color: color-mix(in srgb, var(--amber) 60%, var(--line)); color: var(--ink); }
+.setting-chip { background: var(--alt); border: 1px solid var(--line); }
+.perm-call { border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; }
+.journey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; padding: 0; list-style: none; }
+.journey-stop { font-size: 12.5px; font-weight: 600; color: var(--sub); border: 1px solid var(--line); border-radius: 980px; padding: 2px 9px; }
+.journey-arrow { color: var(--sub); font-size: 13px; margin-inline: 5px; }
+.journey-stop.is-active { color: var(--ink); border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--card)); }
+.journey-hidden { margin-top: 4px; padding: 5px 8px; border-radius: 8px; border: 1px dashed var(--amber); font-size: 13px; }
+.journey-call { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 10px; }
+.journey-approval { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 7px; padding: 6px 9px; border-radius: 9px; border: 1px solid var(--amber); }
+.journey-decision { font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 980px; }
+.journey-decision.is-approved { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.journey-decision.is-declined { background: color-mix(in srgb, var(--red) 16%, transparent); }

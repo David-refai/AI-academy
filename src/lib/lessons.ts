@@ -31,9 +31,9 @@ export function lessonSteps(lesson: Lesson, lang: Lang): LessonStep[] {
   const dataId = lesson.data.id.replace('.', '-'); // "2-1"
   const steps: LessonStep[] = [];
   if (lesson.data.has_simulation) steps.push('simulation');
-  // The agent playground (1.0), the concept cards (1.1), the prompt cards (1.2) and «هل يصل؟» (1.3) have a Predict part
-  // and a Modify part in one file.
-  const agent = ['agent-playground', 'classify', 'context-builder', 'context-reach'].some((name) => hasLessonFile(dataId, `${name}.${lang}.json`));
+  // The agent playground (1.0), the concept cards (1.1), the prompt cards (1.2), «هل يصل؟» (1.3) and «ينفّذ أم يسأل؟» (1.4)
+  // have a Predict part and a Modify part in one file.
+  const agent = ['agent-playground', 'classify', 'context-builder', 'context-reach', 'tool-permissions'].some((name) => hasLessonFile(dataId, `${name}.${lang}.json`));
   if (agent || hasLessonFile(dataId, `predict.${lang}.json`) || hasLessonFile(dataId, `terminal-predict.${lang}.json`)) steps.push('predict');
   if (agent || hasLessonFile(dataId, `modify.${lang}.json`)) steps.push('modify');
   // «اصنع»: code with blanks, or a prompt the learner writes (1.2).
