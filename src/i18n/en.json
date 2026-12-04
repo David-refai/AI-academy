@@ -363,5 +363,10 @@
   "audit.extra": "{n} marked line(s) that are not signs.",
   "audit.wrongVerdict": "The verdict does not fit what you found.",
   "audit.passed": "Well done ✓ A full review.",
-  "audit.solution": "Show the answer"
+  "audit.solution": "Show the answer",
+  "script.where": "Claude Code or Codex, on your computer",
+  "script.running": "Running on your computer now:",
+  "script.reading": "You read it before installing:",
+  "script.output": "Script output",
+  "script.leaves": "left your computer"
 }

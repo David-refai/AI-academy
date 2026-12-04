@@ -7,6 +7,7 @@ import FourWays from './FourWays';
 import ProbabilityBars from './ProbabilityBars';
 import RequestJourney from './RequestJourney';
 import SkillLoading from './SkillLoading';
+import SkillScript from './SkillScript';
 import TemperatureBars from './TemperatureBars';
 
 /**
@@ -22,6 +23,7 @@ export const simulationViews: Record<string, SimulationView> = {
   'probability-bars': ProbabilityBars as SimulationView,
   'request-journey': RequestJourney as SimulationView,
   'skill-loading': SkillLoading as SimulationView,
+  'skill-script': SkillScript as SimulationView,
   'temperature-bars': TemperatureBars as SimulationView,
 };
 

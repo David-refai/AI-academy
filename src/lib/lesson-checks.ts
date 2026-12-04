@@ -10,6 +10,7 @@ import type { ContextBuildScene } from '@/components/Simulation/views/ContextBui
 import type { ContextLayersScene } from '@/components/Simulation/views/ContextLayers';
 import type { RequestJourneyScene } from '@/components/Simulation/views/RequestJourney';
 import type { SkillLoadingScene } from '@/components/Simulation/views/SkillLoading';
+import type { SkillScriptScene } from '@/components/Simulation/views/SkillScript';
 import type { SkillAuditData } from '@/components/SkillAudit/types';
 import type { SkillMakeData } from '@/components/SkillMake/types';
 import type { SkillPickerData } from '@/components/SkillPicker/types';
@@ -90,6 +91,10 @@ import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutc
  *     `answer`; Make reviews a Skill outside Predict with at least two signs and one benign line;
  *     every line named (signs, benign, twists, Investigate, «السطر N») exists; and every address is a
  *     reserved example address (example.com/.net/.org), so the lesson points nowhere real.
+ * 19. the skill-script simulation (1.6) shows a Skill of skill-audit.<lang>.json as it is: the same
+ *     name and description, the SKILL.md body after its front matter, the script's lines unchanged;
+ *     the line that runs exists; the line that sends a file out is a sign the rule finds (outside or
+ *     network) and holds what it sends and where; and the line found by reading is a sign too.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -284,6 +289,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
 
   // 18. «راجع قبل أن تثبّت»: the signs, verdicts and twists follow the audit rule.
   if (hasLessonFile(dataId, 'skill-audit.ar.json')) problems.push(...checkSkillAudit(dataId, lang));
+
+  // 19. The skill-script simulation shows a Skill of the audit as it is.
+  if (hasLessonFile(dataId, 'skill-audit.ar.json') && hasLessonFile(dataId, 'simulation.ar.json')) problems.push(...checkSkillScript(dataId, lang));
 
   // 12. Lesson and unit references.
   problems.push(...checkRefs(dataId, lang, mdx));
@@ -491,6 +499,49 @@ function checkSkillAudit(dataId: string, lang: Lang): string[] {
     if (make.signs.length < 2) problems.push(`${file}: make: "${make.name}" needs at least two signs`);
     if (make.benign.length < 1) problems.push(`${file}: make: "${make.name}" needs one benign line that looks like a sign`);
   }
+  return problems;
+}
+
+/** Check 19: the skill-script simulation agrees with the audited Skill and the rule. */
+function checkSkillScript(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+  if (sim.view !== 'skill-script') return problems;
+  const data = lessonJson<SkillAuditData>(dataId, 'skill-audit', lang);
+  sim.steps.forEach((step, i) => {
+    const scene = step.scene as SkillScriptScene;
+    const at = `simulation step ${i + 1}`;
+    const skill = data.skills.find((s) => s.name === scene.skill.name);
+    if (!skill) {
+      problems.push(`${at}: "${scene.skill.name}" is not a Skill of skill-audit.${lang}.json`);
+      return;
+    }
+    if (scene.skill.description !== skill.description) problems.push(`${at}: the description is not the description of "${skill.name}"`);
+    const md = skill.files.find((f) => f.name === 'SKILL.md');
+    if (scene.body !== undefined && md && scene.body !== md.text.replace(/^---\n[\s\S]*?\n---\n/, '').trimEnd())
+      problems.push(`${at}: the body is not the SKILL.md of "${skill.name}" after its front matter`);
+    const signs = signsOf(skill);
+    const signAt = (file: string, line: number) => signs.find((s) => s.file === file && s.line === line);
+    const script = scene.script;
+    const file = script ? skill.files.find((f) => f.name === script.file) : undefined;
+    if (script && !file) problems.push(`${at}: "${skill.name}" has no file "${script.file}"`);
+    if (script && file) {
+      if (JSON.stringify(script.lines) !== JSON.stringify(linesOf(file))) problems.push(`${at}: the lines of ${script.file} are not the lines in skill-audit.${lang}.json`);
+      if (script.run !== undefined && (script.run < 1 || script.run > script.lines.length)) problems.push(`${at}: runs line ${script.run}, which does not exist`);
+    }
+    const scriptName = script?.file ?? sim.steps.map((s) => (s.scene as SkillScriptScene).script?.file).find(Boolean);
+    const scriptFile = skill.files.find((f) => f.name === scriptName);
+    if (scene.leaves && scriptFile) {
+      const sign = signAt(scriptFile.name, scene.leaves.line);
+      const text = linesOf(scriptFile)[scene.leaves.line - 1] ?? '';
+      if (!sign || !sign.kinds.some((k) => k === 'outside' || k === 'network'))
+        problems.push(`${at}: line ${scene.leaves.line} sends a file out, but the rule finds no outside or network sign there`);
+      if (!text.includes(scene.leaves.what) || !hostsIn(text).includes(scene.leaves.to))
+        problems.push(`${at}: line ${scene.leaves.line} does not hold "${scene.leaves.what}" and "${scene.leaves.to}"`);
+    }
+    if (scene.reviewed && scriptFile && !signAt(scriptFile.name, scene.reviewed.line))
+      problems.push(`${at}: the line found by reading (${scene.reviewed.line}) is not a sign the rule finds`);
+  });
   return problems;
 }
 

@@ -363,5 +363,10 @@
   "audit.extra": "{n} سطر مؤشَّر ليس علامة خطر.",
   "audit.wrongVerdict": "الحكم لا يناسب ما وجدته.",
   "audit.passed": "أحسنت ✓ مراجعة كاملة.",
-  "audit.solution": "اعرض الإجابة"
+  "audit.solution": "اعرض الإجابة",
+  "script.where": "Claude Code أو Codex، على جهازك",
+  "script.running": "يعمل الآن على جهازك:",
+  "script.reading": "تقرؤه قبل التثبيت:",
+  "script.output": "ناتج السكربت",
+  "script.leaves": "خرج من جهازك"
 }
