@@ -2,6 +2,8 @@
   "site.name": "أكاديمية AI",
   "site.tagline": "من أساسيات البرمجة إلى بناء AI Agents حقيقية.",
   "home.lead": "دروس قصيرة، ومحاكاة تُظهر ما يحدث خطوة بخطوة، وتمارين Python تعمل في متصفحك.",
+  "ref.lesson": "الدرس {id}",
+  "ref.unit": "الوحدة {n}",
   "code.run": "شغّل",
   "code.running": "يعمل…",
   "code.copy": "نسخ",

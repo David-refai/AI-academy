@@ -15,6 +15,7 @@ verified: "2026-12-04"
 
 import Section from '@/components/Lesson/Section.astro';
 import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import ToolTabs from '@/components/Lesson/ToolTabs.astro';
@@ -40,7 +41,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 
 في هذا الدرس Agent بأداتين: `read_cv` تقرأ سيرتك الذاتية، و `search_jobs` تبحث في إعلانات الوظائف. والأهم: الـ Agent لا يرى الأداة نفسها، بل **اسمها و<Term id="tool-description">وصفها</Term> فقط**، ومنهما يقرر.
 
-هنا تشاهده وتغيّره فقط، بلا كود. في الوحدة 3 تبني هذا بيدك.
+هنا تشاهده وتغيّره فقط، بلا كود. في <LessonRef unit="3" /> تبني هذا بيدك.
 
 </Section>
 
@@ -81,7 +82,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 {/* 7. أين هذا في الـ Agent؟ */}
 <Section id="agent" title="أين هذا في الـ Agent؟">
 
-ما شاهدته هو الـ Agent كله: قائمة رسائل، ونموذج يقرر، وبرنامج يشغّل الأداة التي طلبها ويعيد نتيجتها، في حلقة تتوقف حين يرد النموذج بنص. في الوحدة 3 تكتب هذه الحلقة بـ Python، بنفس شكل الرسائل الذي رأيته في «ما تحت الغطاء». وكل درس قبلها يشرح جزءًا منها: كيف يكتب النموذج (الوحدة 2)، وكيف تعطيه سياقًا وأدوات (بقية هذه الوحدة).
+ما شاهدته هو الـ Agent كله: قائمة رسائل، ونموذج يقرر، وبرنامج يشغّل الأداة التي طلبها ويعيد نتيجتها، في حلقة تتوقف حين يرد النموذج بنص. في <LessonRef unit="3" /> تكتب هذه الحلقة بـ Python، بنفس شكل الرسائل الذي رأيته في «ما تحت الغطاء». وكل درس قبلها يشرح جزءًا منها: كيف يكتب النموذج (<LessonRef unit="2" />)، وكيف تعطيه سياقًا وأدوات (بقية هذه الوحدة).
 
 </Section>
 

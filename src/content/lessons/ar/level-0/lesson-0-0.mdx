@@ -15,6 +15,7 @@ verified: "2026-12-03"
 
 import Section from '@/components/Lesson/Section.astro';
 import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import Terminal from '@/components/Lesson/Terminal.astro';
@@ -31,7 +32,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 {/* 1–3. لماذا يهمك + الشرح */}
 <Section id="idea" title="الفكرة">
 
-من مشروع الوحدة 0 فصاعدًا، تكتب برامج تعمل على **جهازك أنت**، لا في المتصفح. تحتاج لذلك ثلاثة أشياء، تجهّزها في هذا الدرس مرة واحدة:
+من مشروع <LessonRef unit="0" /> فصاعدًا، تكتب برامج تعمل على **جهازك أنت**، لا في المتصفح. تحتاج لذلك ثلاثة أشياء، تجهّزها في هذا الدرس مرة واحدة:
 
 1. **Python:** اللغة التي نكتب بها كل شيء.
 2. <Term id="venv">**بيئة افتراضية**</Term> لمشروعك، و <Term id="pip">**pip**</Term> لتثبيت <Term id="package">الحزم</Term> فيها.
@@ -190,7 +191,7 @@ cd ai-academy`} />
 
 <TerminalPredict id="0-0" item={1} />
 
-**ثبّت أول حزمة.** `requests` تستعملها في الوحدة 0 لإرسال طلبات HTTP. نكتب `python -m pip` كما في [الدرس الرسمي](https://docs.python.org/3/tutorial/venv.html#managing-packages-with-pip)، فيثبّت pip في Python التي تعمل الآن، أي في `.venv`:
+**ثبّت أول حزمة.** `requests` تستعملها في <LessonRef unit="0" /> لإرسال طلبات HTTP. نكتب `python -m pip` كما في [الدرس الرسمي](https://docs.python.org/3/tutorial/venv.html#managing-packages-with-pip)، فيثبّت pip في Python التي تعمل الآن، أي في `.venv`:
 
 <Terminal code={`python -m pip install requests
 python -m pip list`} />

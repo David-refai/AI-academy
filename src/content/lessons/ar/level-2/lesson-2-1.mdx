@@ -15,6 +15,7 @@ live_env: optional
 import Section from '@/components/Lesson/Section.astro';
 import L from '@/components/Lesson/L.astro';
 import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import Terminal from '@/components/Lesson/Terminal.astro';
@@ -40,7 +41,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 لا يوجد «ملف إجابات» داخله: الإجابة الطويلة هي هذه الحلقة مكرّرة مئات المرات.
 
 {/* المصدر: tokenizer.json في https://huggingface.co/Qwen/Qwen3.5-4B — 248,070 رمزًا (config.json يذكر vocab_size = 248,320 لأنه يشمل خانات فارغة للحشو) */}
-**بالأرقام:** النموذج لا يعمل بالكلمات بالضبط، بل بقطع أصغر اسمها <Term id="token">**Tokens**</Term>. نموذج Qwen3.5-4B الذي ستشغّله في آخر الدرس يعرف 248,070 Token، فهو في كل خطوة يحسب 248,070 احتمالًا ليختار Token واحدًا. نقول «كلمة» هنا للتبسيط، وفي الدرس 2.3 نرى الـ Tokens كما هي.
+**بالأرقام:** النموذج لا يعمل بالكلمات بالضبط، بل بقطع أصغر اسمها <Term id="token">**Tokens**</Term>. نموذج Qwen3.5-4B الذي ستشغّله في آخر الدرس يعرف 248,070 Token، فهو في كل خطوة يحسب 248,070 احتمالًا ليختار Token واحدًا. نقول «كلمة» هنا للتبسيط، وفي <LessonRef id="2.3" /> نرى الـ Tokens كما هي.
 
 </Section>
 
@@ -100,20 +101,20 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 {/* 7. أين هذا في الـ Agent؟ */}
 <Section id="agent" title="أين هذا في الـ Agent؟">
 
-الـ Agent الذي ستبنيه في الوحدة 3 يقف على هذه الحلقة نفسها: **توقّع، اختر، أضف، كرّر**. الفرق أن النموذج داخل الـ Agent يستطيع أن يختار، بدل الكلمة التالية، <Term id="tool-call">**استدعاء أداة**</Term> مثل حاسبة أو بحث في ملف. تُضاف نتيجة الأداة إلى النص، وتبدأ الحلقة من جديد.
+الـ Agent الذي ستبنيه في <LessonRef unit="3" /> يقف على هذه الحلقة نفسها: **توقّع، اختر، أضف، كرّر**. الفرق أن النموذج داخل الـ Agent يستطيع أن يختار، بدل الكلمة التالية، <Term id="tool-call">**استدعاء أداة**</Term> مثل حاسبة أو بحث في ملف. تُضاف نتيجة الأداة إلى النص، وتبدأ الحلقة من جديد.
 
 </Section>
 
 {/* 8. جرّبها حقيقيًا */}
 <Section id="try-real" title="جرّبها حقيقيًا">
 
-اختياري. شغّل نموذجًا حقيقيًا عبر <Term id="ollama">Ollama</Term> على جهازك، كما جهّزته في [الدرس 0.0](/lessons/0-0). النموذج `qwen3.5:4b` نزّلته هناك:
+اختياري. شغّل نموذجًا حقيقيًا عبر <Term id="ollama">Ollama</Term> على جهازك، كما جهّزته في <LessonRef id="0.0" />. النموذج `qwen3.5:4b` نزّلته هناك:
 
 <Terminal code={`ollama run qwen3.5:4b "أكمل الجملة: أحب أن أشرب"`} />
 
-الإجابة تظهر **كلمةً بعد كلمة**، وليس دفعة واحدة: هي الحلقة نفسها التي كتبتها في التمرين. شغّل الأمر الثاني مرتين، وقارن: هل تطابقت الإجابتان؟ السبب في الدرس 2.2.
+الإجابة تظهر **كلمةً بعد كلمة**، وليس دفعة واحدة: هي الحلقة نفسها التي كتبتها في التمرين. شغّل الأمر الثاني مرتين، وقارن: هل تطابقت الإجابتان؟ السبب في <LessonRef id="2.2" />.
 
-<Note>**صراحة:** على جهاز بلا كرت شاشة يدعمه Ollama تكون الكتابة أبطأ، وهذا يجعل الحلقة أوضح. وإذا كان Ollama على خادم منزلي، فالخطوات في [القسم الاختياري من الدرس 0.0](/lessons/0-0#home-server). **التكلفة:** مجانية بالكامل.</Note>
+<Note>**صراحة:** على جهاز بلا كرت شاشة يدعمه Ollama تكون الكتابة أبطأ، وهذا يجعل الحلقة أوضح. وإذا كان Ollama على خادم منزلي، فالخطوات في القسم الاختياري من <LessonRef id="0.0" section="home-server" />. **التكلفة:** مجانية بالكامل.</Note>
 
 </Section>
 

@@ -1,0 +1,19 @@
+---
+/**
+ * A reference to another lesson or unit (src/lib/lesson-ref.ts). Usage in MDX:
+ *   <LessonRef id="2.3" />   → «الدرس 2.3»: a link if that lesson is written, plain text if not
+ *   <LessonRef unit="3" />   → «الوحدة 3»: a link to the unit on the home page
+ *   <LessonRef id="0.0" section="home-server" />  → links to that section (it must exist)
+ * An id that is not in the curriculum stops the build.
+ */
+import { toLang } from '@/i18n';
+import { resolveRef } from '@/lib/lesson-ref';
+
+type Props = { id: string; section?: string; unit?: never } | { unit: string | number; id?: never; section?: never };
+
+const props = Astro.props;
+const lang = toLang(Astro.currentLocale);
+const { text, href } = resolveRef(props.unit !== undefined ? { unit: String(props.unit) } : { lesson: props.id! }, lang, props.section);
+---
+
+{href ? <a class="lesson-ref" href={href}>{text}</a> : <span>{text}</span>}

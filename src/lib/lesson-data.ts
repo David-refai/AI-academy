@@ -1,4 +1,5 @@
 import type { Lang } from '@/i18n';
+import { resolveJsonRefs } from '@/lib/lesson-ref';
 
 /**
  * Lesson data files live in src/data/lessons/<id>/ (docs/TECH.md):
@@ -32,7 +33,23 @@ export function lessonJson<T>(id: string, name: string, lang: Lang): T {
     jsonFiles[`/src/data/lessons/${id}/${name}.${lang}.json`] ??
     jsonFiles[`/src/data/lessons/${id}/${name}.ar.json`];
   if (data === undefined) throw new Error(`Missing lesson file: src/data/lessons/${id}/${name}.ar.json`);
-  return data as T;
+  return withRefs(data, lang) as T;
+}
+
+/** A copy of the data with every [[2.3]] / [[unit:3]] reference resolved (src/lib/lesson-ref.ts). */
+function withRefs(value: unknown, lang: Lang): unknown {
+  if (typeof value === 'string') return value.includes('[[') ? resolveJsonRefs(value, lang) : value;
+  if (Array.isArray(value)) return value.map((v) => withRefs(v, lang));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withRefs(v, lang)]));
+  return value;
+}
+
+/** Every JSON file of a lesson as written, references not resolved (for build check 12). */
+export function rawLessonJson(id: string): Array<{ file: string; data: unknown }> {
+  const prefix = `/src/data/lessons/${id}/`;
+  return Object.entries(jsonFiles)
+    .filter(([p]) => p.startsWith(prefix))
+    .map(([p, data]) => ({ file: p.slice(prefix.length), data }));
 }
 
 /** "2-1" (folder / URL form) → "2.1" (frontmatter id, used by ProgressStore). */

@@ -9,7 +9,8 @@ import type { ContextBuildScene } from '@/components/Simulation/views/ContextBui
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Lang } from '@/i18n';
-import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson, rawLessonJson } from '@/lib/lesson-data';
+import { HAND_REF, resolveJsonRefs } from '@/lib/lesson-ref';
 import { composePrompt, composeReply, goalsMet, replyText } from '@/lib/context-builder';
 import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mock-llm';
 import { OS_LIST } from '@/lib/os-tabs';
@@ -43,6 +44,9 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *     each card with facts brings them all; the `need` cards meet every goal of Modify and
  *     dropping any one of them fails one; the noise card changes no goal; and every step of the
  *     context-build simulation shows the prompt and reply these cards give.
+ * 12. references to other lessons and units go through <LessonRef id="2.3" /> in the MDX and
+ *     [[2.3]] / [[unit:3]] in the JSON (src/lib/lesson-ref.ts), never «الدرس 2.3» by hand: only
+ *     then do they become links once the lesson is written. Every id must be in the curriculum.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -223,6 +227,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 11. Prompt cards and their simulation tell one story.
   if (hasLessonFile(dataId, 'context-builder.ar.json')) problems.push(...checkContextBuilder(dataId, lang));
 
+  // 12. Lesson and unit references.
+  problems.push(...checkRefs(dataId, lang, mdx));
+
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);
 }
 
@@ -249,6 +256,35 @@ export function checkRenames(lessonIds: string[]): void {
     if (now !== d.to) problems.push(`draft "${d.draft}": "to" is ${d.to} but ${d.lesson}/${d.file} is now ${now}`);
   }
   if (problems.length) throw new Error(`src/data/lesson-renames.json is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/** Check 12: references are written as <LessonRef> / [[2.3]], and point into the curriculum. */
+function checkRefs(dataId: string, lang: Lang, mdx: string): string[] {
+  const problems: string[] = [];
+  const prose = mdx
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '') // MDX comments (sources, notes for authors)
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/`[^`\n]*`/g, '')
+    .replace(/^import .*$/gm, '')
+    .replace(/<LessonRef\b[^>]*\/>/g, '');
+  for (const line of prose.split('\n')) {
+    const m = HAND_REF.exec(line);
+    if (m) problems.push(`MDX: «${m[0]}…» written by hand: use <LessonRef id="…" /> or <LessonRef unit="…" />`);
+  }
+  for (const { file, data } of rawLessonJson(dataId)) {
+    if (!file.endsWith(`.${lang}.json`)) continue;
+    for (const text of strings(data)) {
+      const m = HAND_REF.exec(text.replace(/`[^`]*`/g, ''));
+      if (m) problems.push(`${file}: «${m[0]}…» written by hand: use [[2.3]] or [[unit:3]]`);
+      try {
+        if (resolveJsonRefs(text, lang).replace(/\[\[[^\]|]+\|\/[^\]]*\]\]/g, '').includes('[['))
+          problems.push(`${file}: a [[…]] that is not a reference ([[2.3]] or [[unit:3]])`);
+      } catch (e) {
+        problems.push(`${file}: ${(e as Error).message}`);
+      }
+    }
+  }
+  return problems;
 }
 
 /** Check 9: what the lesson says the agent does is what the Mock LLM really does. */

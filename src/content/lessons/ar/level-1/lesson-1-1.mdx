@@ -15,6 +15,7 @@ verified: "2026-12-04"
 
 import Section from '@/components/Lesson/Section.astro';
 import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
 import Note from '@/components/Lesson/Note.astro';
 import Summary from '@/components/Lesson/Summary.astro';
 import ToolTabs from '@/components/Lesson/ToolTabs.astro';
@@ -31,7 +32,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 {/* 1–3. لماذا يهمك + الشرح */}
 <Section id="idea" title="الفكرة">
 
-في الدرس 1.0 رأيت Agent يقرر وحده أن يقرأ سيرتك ثم يبحث. لكن ليس كل برنامج فيه نموذج لغوي Agent. ستسمع أربعة أسماء كثيرًا، وسؤال واحد يفرّق بينها: **من يقرر الخطوة التالية؟**
+في <LessonRef id="1.0" /> رأيت Agent يقرر وحده أن يقرأ سيرتك ثم يبحث. لكن ليس كل برنامج فيه نموذج لغوي Agent. ستسمع أربعة أسماء كثيرًا، وسؤال واحد يفرّق بينها: **من يقرر الخطوة التالية؟**
 
 | النوع | من يقرر الخطوة التالية؟ | مثال |
 |---|---|---|
@@ -104,7 +105,7 @@ JobAgent الذي تبنيه في هذا المنهاج يجمع نوعين:
 | جلب الإعلانات الجديدة كل يوم | Workflow | الخطوات ثابتة، فلا حاجة لقرار النموذج |
 | اختيار الأنسب لك وتحليله | Agent | لا تعرف مسبقًا كم بحثًا يلزم، ولا أين |
 
-هنا المفاهيم فقط. في الدرس 3.1 تكتب نفس المهمة بالكود مرتين: كـ Workflow وكـ Agent، وترى الفرق في الكود.
+هنا المفاهيم فقط. في <LessonRef id="3.1" /> تكتب نفس المهمة بالكود مرتين: كـ Workflow وكـ Agent، وترى الفرق في الكود.
 
 </Section>
 

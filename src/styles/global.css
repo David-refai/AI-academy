@@ -428,3 +428,7 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .prompt-input { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); padding: 10px 12px; font: inherit; font-size: 14.5px; line-height: 1.6; }
 .prompt-input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .prompt-sample { margin: 0; white-space: pre-wrap; border-radius: 12px; background: var(--alt); padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.7; }
+
+/* A reference to another lesson or unit (LessonRef, [[2.3]] in JSON) */
+.lesson-ref { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.lesson-ref:hover { text-decoration-thickness: 2px; }
