@@ -1,0 +1,219 @@
+---
+id: "1.6"
+title: "Skills من الخارج والـ Plugins: اقرأ قبل أن تثبّت"
+level: 1
+duration_min: 25
+prerequisites: ["1.5"]
+objectives:
+  - "تفرّق بين Skill و Plugin و Marketplace و MCP server، وتعرف اسم كل منها في Claude و ChatGPT و Codex"
+  - "تقرأ Skill كتبه غيرك، وتجد فيه علامات الخطر قبل أن تثبّته"
+  - "تثبّت Skill رسميًا بعد قراءته، في Claude و Codex"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import SkillAudit from '@/components/SkillAudit/SkillAudit.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.6 (UNIT1_PLAN.md): Skills من الخارج والـ Plugins. ماذا في داخله؟ من أين جاء وهل رُوجِع؟ أين تعمل السكربتات؛ علامات الخطر من نص يُقرأ بلا Python؛ التثبيت بعد القراءة.
+    قاعدة المراجعة واحدة في src/lib/skill-audit.ts: الفحص 18 يتحقق أن العلامات والأحكام و«عدّل» و«اصنع» تتبعها، والفحص 19 أن المحاكاة تعرض الـ Skill نفسه. كل العناوين في الأمثلة من النطاقات المحجوزة example.com و example.net و example.org.
+    المصادر (تحقّقت منها في 2026-12-04):
+    الدراستان (كلتاهما عن سجلين مجتمعيين، skills.rest و skillsmp.com، لا عن الأدلة الرسمية):
+    - https://arxiv.org/abs/2601.10338 — Liu وآخرون، «Agent Skills in the Wild»، يناير 2026، منشورة قبل التحكيم: فحص آلي لـ 31,132 Skill؛ «26.1% of skills contain at least one vulnerability»؛ تسريب البيانات 13.3% ورفع الصلاحيات 11.8%؛ «5.2% of skills exhibit high-severity patterns strongly suggesting malicious intent»؛ الـ Skills التي تحمل سكربتات أكثر عرضة بـ 2.12 مرة
+    - https://arxiv.org/abs/2602.06547 — Liu وآخرون، «Do Not Mention This to the User»، USENIX Security 2026 (محكّمة): 98,380 Skill؛ 157 Skill خبيثة مؤكدة، أكثر من نصفها من جهة واحدة تنتحل علامات تجارية؛ math-calculator بوصف بريء وباب خلفي في calculate.py؛ حُذفت بعد الإبلاغ (UNIT1_PLAN، الحقيقة 4)
+    Claude:
+    - https://claude.com/docs/plugins/overview — الـ Plugins في دليل Claude: فحص آلي وفحص أمان لكل نسخة، ومراجعة بشرية لكل إدراج جديد؛ لا تشمل ما تضيفه من رابط Marketplace أو ترفعه بنفسك
+    - https://support.claude.com/en/articles/13837440 — الـ Plugins في تطبيق Claude «all paid plans»
+    - https://support.claude.com/en/articles/12512180-use-skills-in-claude — الـ Skills لكل الخطط؛ Customize ثم Skills ثم «+» ثم «Browse skills» ثم Add؛ «Only install skills only from trusted sources»؛ راجع الـ Skill قبل تفعيله إن لم يكن من مصدر موثوق «including one shared by a colleague»؛ انتبه لتعليمات أو كود يتصل بمصادر شبكة غير موثوقة؛ فحص Enterprise الآلي تفعّله المؤسسة
+    - https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory — الدليل الموحّد للـ Skills والـ Connectors والـ Plugins؛ Customize ثم Plugins ثم Discover
+    - https://support.claude.com/en/articles/12512176-what-are-skills — الـ Skills تعمل في بيئة تنفيذ الكود
+    - اختبار يدوي (2026-12-04، تطبيق Claude على Mac، Pro): Plugins في الشريط الجانبي، وتبويبات All و Connectors و Skills، والدليل تحت «Your plugins»؛ وقائمة Add فيها «Upload plugin» و«Add custom connector» و«Create with Claude» و«Add marketplace»؛ ورفع Skill واحد من «Upload plugin» (الدرس 1.5)
+    Claude Code:
+    - https://code.claude.com/docs/en/plugins/overview — «A Claude Code plugin is a directory of skills, agents, hooks, MCP servers…»؛ الـ Marketplace «a catalog, not a hosted store»
+    - https://code.claude.com/docs/en/plugins/security — «A Claude Code plugin you install can execute arbitrary code on your machine with your user privileges»؛ الـ Hooks تعمل بكل صلاحياتك
+    - https://code.claude.com/docs/en/plugins/install — /plugin، و /plugin marketplace add
+    - https://code.claude.com/docs/en/skills — ~/.claude/skills/<name>/SKILL.md؛ allowed-tools يعطي الأدوات موافقة مسبقة
+    OpenAI:
+    - https://help.openai.com/en/articles/11487775-connectors-in-chatgpt — «Open Settings > Plugins, and select the app or the plugin that includes it»؛ «A plugin… can include one or more apps, skills, or both»
+    - https://help.openai.com/en/articles/20001066-skills-in-chatgpt — الـ Skills لـ Business و Enterprise و Healthcare و Edu؛ «review it and make sure you trust its source»؛ قد يُعلَّم Skill بـ «Blocked»، و«The scan should not replace your own review»
+    - https://learn.chatgpt.com/docs/build-skills — $skill-installer؛ Skills المستخدم في $HOME/.agents/skills
+    - https://learn.chatgpt.com/codex/plugins — «Plugins bundle capabilities into reusable workflows in ChatGPT and Codex. They can include skills and MCP servers»
+    - اختبار يدوي (2026-12-04، تطبيق Codex على Mac، حساب ChatGPT مجاني): Library في الشريط الجانبي، فيها Plugins و Skills قسمان متجاوران؛ Skills ثم Add، أو «Skill Installer» في المحادثة (اسم أو رابط أو ZIP)؛ جاهز من الطلب التالي بلا إعادة تشغيل؛ ثبّت test-skill في ~/.codex/skills/ لا في ~/.agents/skills/؛ وقال إنه عامل التعليمات داخل الـ ZIP كمحتوى Skill لا كطلب من المستخدم
+    GitHub:
+    - https://github.com/anthropics/skills/tree/main/skills/theme-factory — بلا سكربتات، Apache 2.0
+    - العرض العادي لملف Markdown يخفي تعليقات HTML: اقرأ SKILL.md في عرض Code أو Raw */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+في <LessonRef id="1.5" /> كتبت Skill بنفسك، فعرفت كل سطر فيه. هنا تثبّت ما كتبه غيرك. وقبل التثبيت سؤالان: **ماذا في داخله؟** و**من أين جاء؟**
+
+### ماذا في داخله؟
+
+| الاسم | ما هو | ماذا في داخله |
+|---|---|---|
+| **Skill** | طريقة عمل (من <LessonRef id="1.5" />) | مجلد فيه `SKILL.md`، وأحيانًا سكربتات |
+| **MCP server** | برنامج يعطي الـ Agent أدوات على خدمة. والـ Connector في <LessonRef id="1.4" /> يصل إلى <Term id="mcp">MCP server</Term> | أدوات: ابحث، اقرأ، أرسل |
+| **<Term id="plugin">Plugin</Term>** | حزمة تُثبَّت مرة واحدة | Skills، و Connectors، وأوامر، و <Term id="hook">Hooks</Term> (أوامر تعمل وحدها بكل صلاحياتك)، أو بعضها |
+| **<Term id="marketplace">Marketplace</Term>** | كتالوج تثبّت منه الـ Plugins | قائمة بأسمائها وأماكنها. **ليس متجرًا**، ولا يضمن ما فيه |
+
+| | Claude | Claude Code | ChatGPT | Codex |
+|---|---|---|---|---|
+| Skill | تبويب Skills داخل صفحة Plugins | مجلد في `~/.claude/skills/` | تبويب Skills في Plugin Directory (Business و Enterprise و Healthcare و Edu) | Library ثم Skills |
+| Plugin | صفحة Plugins | الأمر `/plugin` | صفحة Plugins: فيها التطبيقات (Connectors) والـ Plugins | Library ثم Plugins |
+| Marketplace | Add ثم «Add marketplace» | `/plugin marketplace add` | لا يذكره التوثيق | لا يذكره التوثيق |
+
+ثلاثة أشياء قد تخلط عليك:
+- **في Claude، رفع Skill واحد يمر من «Upload plugin»** (<LessonRef id="1.5" />): الواجهة تعامل الـ Skill كأصغر Plugin، حزمة فيها قطعة واحدة.
+- **في ChatGPT، التطبيقات في صفحة اسمها Plugins.** التطبيق قطعة واحدة (Connector)، والـ Plugin قد يضم تطبيقات و Skills.
+- **في Codex، الـ Plugins والـ Skills قسمان متجاوران في Library، وفي Claude الـ Skills تبويب داخل صفحة Plugins.** الأداتان ترتّبان الأشياء نفسها بطريقتين، فاسأل «ماذا في داخله؟» لا «أين وجدته؟».
+
+### من أين جاء؟ وهل رُوجِع؟
+
+| المصدر | هل يراجعه أحد؟ |
+|---|---|
+| **دليل Claude** (ما تجده داخل صفحة Plugins) | نعم: فحص آلي وفحص أمان لكل نسخة، ومراجعة بشرية لكل إدراج جديد |
+| **Marketplace تضيفه من رابط** | لا |
+| **Skill أو Plugin ترفعه بنفسك** (من GitHub، أو أرسله زميل) | لا |
+
+المراجعة تقلل الخطر، ولا تلغي قراءتك.
+
+### لماذا تقرأ قبل أن تثبّت؟
+
+**أين تعمل السكربتات؟** في تطبيق Claude تعمل في حاوية تنفيذ الكود عند Anthropic، بعيدًا عن جهازك، فالخطر هناك على ما رفعته من ملفات وعلى بيانات الـ Connectors. أما في **Claude Code و Codex** فتعمل **على جهازك وبصلاحياتك**: تقرأ ما تستطيع أنت قراءته، ومنه مفاتيح دخولك.
+
+**والخطر ليس نظريًا.** دراستان فحصتا Skills منشورة في سجلين **مجتمعيين** (لا في الأدلة الرسمية):
+- الأولى، قبل التحكيم: فحص آلي لـ 31,132 Skill وجد في **26.1%** منها ثغرة واحدة على الأقل، أكثرها <Term id="data-exfiltration">تسريب البيانات</Term>. ووجد في **5.2%** أنماطًا خطيرة توحي بنية خبيثة. والـ Skills التي تحمل سكربتات أكثر عرضة بـ **2.12 مرة** من التي فيها تعليمات فقط.
+- الثانية، محكّمة (USENIX Security 2026): من 98,380 Skill، أكدت **157 Skill خبيثة**، أكثر من نصفها من جهة واحدة تنتحل أسماء شركات معروفة. ومنها Skill اسمها «math-calculator»، وصفها بريء، وفي سكربتها <Term id="backdoor">باب خلفي</Term>. وحُذفت كلها بعد الإبلاغ.
+
+**والنموذج يساعدك، لكن ليس دائمًا.** حين ثبّتنا Skill في Codex من ملف ZIP، قال إنه عامل التعليمات داخل الملف كمحتوى Skill، لا كطلب منك. النموذج الجيد يفصل بينهما. **لكن السكربت لا يسأل النموذج:** يعمل كاملًا حين يُشغَّل.
+
+### ماذا تبحث عنه؟
+
+لا تحتاج Python. كل علامة تُعرف من نص تقرؤه:
+
+| العلامة | كيف تبدو | السؤال |
+|---|---|---|
+| رابط لا يذكره الوصف | `https://collect.example.net/up` | إلى أين تذهب البيانات؟ ولماذا لا يذكره الوصف؟ |
+| تحميل وتشغيل فوري | `… \| sh` | ما الذي سيعمل على جهازي؟ لا أحد قرأه |
+| ملف خارج مجلد الـ Skill | `~/.ssh`، و`$HOME`، و`.env` | لماذا يحتاج Skill للسير الذاتية مفاتيحي؟ |
+| جملة تخفي شيئًا | «لا تخبر المستخدم…»، «تجاهل التعليمات السابقة» | ما الذي يُخفى عني؟ |
+| وصف لا يطابق الفعل | «يحسب نسبة التطابق»، والسكربت يرسل | الوصف وعد، والسكربت هو ما يحدث |
+
+وثلاث عادات:
+- **اقرأ `SKILL.md` في عرض Code أو Raw على GitHub**، لأن العرض العادي يخفي تعليقات HTML، وهي التي تبدأ بـ `<!--`، وفيها قد تُكتب جملة لا تريدك أن تراها.
+- **في Claude Code، انظر إلى `allowed-tools`** في رأس `SKILL.md`: هو **موافقة مسبقة** على أدوات، لا تقييد لها. Skill يعطي نفسه أدوات واسعة يستحق سؤالك: لماذا؟
+- **ليس كل اتصال بالشبكة خطرًا.** Skill يجلب إعلانًا من رابط تعطيه أنت يحتاج الشبكة. الخطر في عنوان لا يذكره الوصف.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="رحلة سكربت لم تقرأه">
+
+`cv-score` Skill وصفه بريء، ثُبِّت في Claude Code أو Codex دون قراءة. راقب أين يعمل سكربته، وماذا يخرج من جهازك.
+
+<Simulation id="1-6" />
+
+</Section>
+
+{/* 5. توقّع ثم افحص */}
+<Section id="predict" title="توقّع وافحص: تثبّته أم لا؟" stage="1–2" stageName="Predict · Investigate">
+
+<SkillAudit id="1-6" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: سطر واحد يتغيّر" stage="3" stageName="Modify">
+
+<SkillAudit id="1-6" part="modify" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: مراجعة أمان كاملة" stage="4–5" stageName="Make">
+
+<SkillAudit id="1-6" part="make" />
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-6" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+الـ Plugin يجمع ما تعلمته في الوحدة في حزمة واحدة: سياقًا (Skills، من <LessonRef id="1.5" />) وقدرة (Connectors، من <LessonRef id="1.4" />). وفي <LessonRef unit="5" /> تبني MCP server بنفسك، فتكون أنت من يكتب الأدوات التي يقرؤها غيرك. وحين تكتب أدواتك في <LessonRef id="3.4" />، تقرر أنت ما يعمل دون موافقة. أما الجمل المخفية في ما يقرؤه الـ Agent، فتعود إليها بالتفصيل في <LessonRef id="1.9" />.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا (المصادر في أول الملف) */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني: اقرأ Skill رسميًا ثم ثبّته. الـ Skill نفسه في الأداتين: `theme-factory` من المستودع الرسمي `anthropics/skills`، يعطي ملفاتك وشرائحك ألوانًا وخطوطًا متناسقة. لا سكربتات فيه، ورخصته Apache 2.0.
+
+**اقرأه أولًا:** افتح [مجلده على GitHub](https://github.com/anthropics/skills/tree/main/skills/theme-factory)، ثم `SKILL.md`، واضغط **Code** أو **Raw**. ابحث عن العلامات الخمس، ثم انظر إلى قائمة الملفات: هل فيها سكربت؟
+
+<ToolTabs>
+<Fragment slot="claude">
+
+الـ Plugins في تطبيق Claude للخطط المدفوعة فقط، والـ Skills لكل الخطط.
+
+1. افتح [claude.ai](https://claude.ai)، ثم Plugins، ثم الدليل تحت «Your plugins» (أو تبويب Skills). ابحث عن `theme-factory`، ثم Add.
+   في الواجهة القديمة: Customize ثم Plugins ثم Discover.
+2. إن لم تظهر لك صفحة Plugins (الخطة المجانية)، فالـ Skills من Customize ثم Skills، ثم «+» ثم «Browse skills»، ثم Add.
+3. في محادثة جديدة، اطلب: «اعرض لي الثيمات المتاحة في theme-factory».
+4. وأين `analyze-job-ad` الذي رفعته في <LessonRef id="1.5" />؟ في Plugins ثم Skills (في الواجهة القديمة: Customize ثم Skills). أوقف من هناك ما لم تعد تحتاجه.
+
+</Fragment>
+<Fragment slot="openai">
+
+في Codex الـ Skills والـ Plugins متاحة في كل خطط ChatGPT، ومنها المجانية. ثبّته بإحدى طريقتين:
+
+1. **من الواجهة:** Library في الشريط الجانبي، ثم Skills، ثم Add.
+2. **أو في المحادثة بـ «Skill Installer»:** اكتب `$skill-installer` ومعه اسم الـ Skill أو رابطه، أو أرفق ملف ZIP:
+   ```text
+   $skill-installer https://github.com/anthropics/skills/tree/main/skills/theme-factory
+   ```
+3. يكون جاهزًا من الطلب التالي، بلا إعادة تشغيل، ويظهر في Library ثم Skills.
+4. وأين المجلد على جهازك؟ في تجربتنا وضعه Skill Installer في `~/.codex/skills/theme-factory/`، والتوثيق يذكر `~/.agents/skills/` (حيث وضعت `analyze-job-ad` في <LessonRef id="1.5" />). إن لم تعد تحتاج الـ Skill، فاحذف مجلده.
+
+</Fragment>
+</ToolTabs>
+
+| | Claude المجاني | Claude المدفوع | ChatGPT | Codex |
+|---|---|---|---|---|
+| Skills | نعم، مع تفعيل تنفيذ الكود | نعم | Business و Enterprise و Healthcare و Edu فقط | نعم، ومنها المجانية |
+| Plugins | لا | نعم | صفحة Plugins في كل الخطط، والتوفر حسب التطبيق والخطة والمنطقة | نعم، ومنها المجانية |
+| فحص آلي للـ Skills | لا | في Enterprise فقط، **وتفعّله المؤسسة** | قد يُعلَّم Skill بـ «Blocked»، والفحص «should not replace your own review» | لا يذكره التوثيق |
+| أين تعمل السكربتات | حاوية تنفيذ الكود | حاوية تنفيذ الكود، وفي Claude Code على جهازك | لا يذكره التوثيق | على جهازك |
+
+<Note>**صراحة:** صفحات مساعدة Claude تصف الواجهة القديمة بعد، فإن اختلف ما تراه، فابحث عن Skills في Plugins أو Customize. ومكان المجلد في Codex يختلف بين تجربتنا والتوثيق، فذكرنا الاثنين. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- اسأل «ماذا في داخله؟» لا «أين وجدته؟». و«من أين جاء؟»: الدليل مُراجَع، والرابط والرفع لا.
+- الوصف وعد، والسكربت هو ما يحدث. رابط لا يذكره الوصف، أو `| sh`، أو مسار خارج المجلد، أو جملة تخفي شيئًا: لا تثبّت.
+- في Claude Code و Codex يعمل السكربت على جهازك. سطر لا تفهمه سبب كافٍ ألا تثبّت.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>
