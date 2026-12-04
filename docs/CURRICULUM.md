@@ -161,7 +161,7 @@
 |---|---|---|
 | 6.1 | لماذا Framework؟ ماذا يختصر عليك | — |
 | 6.2 | LangGraph بعمق: الـ Framework الأكثر استخدامًا حاليًا في الإنتاج | ✔ الـ Agent كمخطط (Graph) من عقد وحواف |
-| 6.3 | **أنماط الـ Workflow الخمسة** (من Anthropic) بأسمائها: السلسلة (Prompt chaining)، والتوجيه (Routing)، والتوازي (Parallelization)، والمنسّق والعمّال (Orchestrator-workers)، والمقيّم والمحسّن (Evaluator-optimizer). متى تختار كلًا منها | ✔ الأنماط الخمسة كمخططات |
+| 6.3 | **أنماط الـ Workflow الخمسة** (من Anthropic) بأسمائها: السلسلة (Prompt chaining)، والتوجيه (Routing)، والتوازي (Parallelization)، والمنسّق والعمّال (Orchestrator-workers)، والمقيّم والمحسّن (Evaluator-optimizer). متى تختار كلًا منها.<br>**ملاحظة:** مثال حي: Project coordinator في Claude (منسّق يقسم الهدف إلى مسارات متوازية) هو نمط Orchestrator-workers. تحقق منه عند كتابة الدرس (المصدر: https://support.claude.com/en/articles/9517075-what-are-projects ، قسم «The new version of projects (beta)»، تحقق 2026-12-04) | ✔ الأنماط الخمسة كمخططات |
 | 6.4 | Multi-agent: متى يفيد ومتى يضر | ✔ تنسيق عدة Agents |
 | 6.5 | Human-in-the-loop: طلب موافقة الإنسان | — |
 | 6.6 | **نماذج التفكير (Reasoning models) والتخطيط:** نماذج "تفكر" قبل أن تجيب، ومتى تستحق تكلفتها ووقتها الأعلى | ✔ إجابة مباشرة مقابل إجابة بعد تفكير |

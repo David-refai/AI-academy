@@ -28,7 +28,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 {/* الدرس 1.3 (UNIT1_PLAN.md): ما يصل إلى محادثة جديدة. ثلاث طبقات تُضاف إلى السياق: تعليمات المشروع وملفاته (يكتبها الطالب، تصل دائمًا)، والذاكرة (يكتبها الـ Agent، قد تصل). لا شيء منها تدريب.
     قاعدة «هل يصل؟» واحدة في src/lib/context-reach.ts، والفحص 13 يتحقق أن «توقّع» و«عدّل» والمحاكاة تتبعها.
     المصادر (تحقّقت منها في 2026-12-04):
-    - https://support.claude.com/en/articles/9517075-what-are-projects — Projects للجميع، والمجاني حتى 5 مشروعات؛ ملفات المشروع الكبيرة (RAG) في الخطط المدفوعة
+    - https://support.claude.com/en/articles/9517075-what-are-projects — Projects للجميع، والمجاني حتى 5 مشروعات؛ ملفات المشروع الكبيرة (RAG) في الخطط المدفوعة؛ النسخة الجديدة من Projects (تجريبية، تصل تدريجيًا إلى Pro و Max و Ultra، وفي Team و Enterprise حين يفعّلها المالك): يقسم Claude العمل إلى مسارات متوازية، وكل مسار يبدأ بتعليمات المشروع، ومفتاح «Project coordinator» يظهر عند «New project»
     - https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects — «+ New Project»، و Project coordinator يُطفأ لمشروع عادي؛ «Set project instructions» ثم «Save instructions»؛ زر «+» لملفات المشروع؛ المحادثات في المشروع لا تتشارك السياق إلا عبر ملفات المشروع
     - https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context — الذاكرة مفعّلة تلقائيًا للمجاني و Pro و Max و Ultra؛ البحث في المحادثات للخطط المدفوعة، وداخل المشروع يبحث في محادثاته فقط؛ لكل مشروع ذاكرته، وما يُحفظ فيه قد يصل إلى المحادثات خارج المشروعات إلا إن أُطفئ «Use account memory»؛ Settings ثم Your Claude ثم «Manage» بجانب «Your memory»؛ لا يحفظ أرقام الهوية وأرقام الحسابات المالية، ولا الموضوعات الحساسة تلقائيًا؛ إيقاف الذاكرة لمحادثة واحدة من «+» ثم «Memory»
     - https://support.claude.com/en/articles/12260368-use-incognito-chats — لكل الخطط؛ أيقونة الشبح خارج المشروعات؛ لا تُحفظ في السجل ولا في الذاكرة، ولا تستعمل الذاكرة الموجودة؛ لا تُستخدم في التدريب
@@ -118,6 +118,11 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 4. افتح محادثتين في المشروع، ولاحظ أن التعليمات والسيرة تعملان في الاثنتين.
 5. افتح Settings ثم Your Claude، واضغط «Manage» بجانب «Your memory»، لترى ما حُفظ عنك. ولتفصل ذاكرة المشروع تمامًا، أطفئ «Use account memory» في صفحة المشروع.
 6. للمحادثة المؤقتة: في محادثة جديدة خارج المشروعات، اضغط أيقونة الشبح أعلى الشاشة.
+
+{/* النسخة الجديدة من Projects (تحقّقت منها في 2026-12-04):
+    - https://support.claude.com/en/articles/9517075-what-are-projects — «The new version of projects (beta)»: مسارات متوازية، والخطط، ومفتاح «Project coordinator» عند «New project»
+    - https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects — «If you see Project coordinator, turn it off to create a classic project» */}
+<Note>**نسخة جديدة من Projects:** تطلق Anthropic تدريجيًا نسخة تجريبية من Projects في الخطط المدفوعة، فيها منسّق (Project coordinator) يقسم العمل إلى مسارات متوازية. إن بدت لك الواجهة مختلفة عن هذه الخطوات، وظهر مفتاح «Project coordinator» حين تنشئ المشروع، فأطفئه كما في الخطوة 1 لتنشئ مشروعًا عاديًا. الفكرة نفسها لا تتغير: تعليمات المشروع تصل إلى كل محادثة فيه.</Note>
 
 </Fragment>
 <Fragment slot="openai">
