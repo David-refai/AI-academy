@@ -10,6 +10,7 @@ import type { ContextBuildScene } from '@/components/Simulation/views/ContextBui
 import type { ContextLayersScene } from '@/components/Simulation/views/ContextLayers';
 import type { RequestJourneyScene } from '@/components/Simulation/views/RequestJourney';
 import type { SkillLoadingScene } from '@/components/Simulation/views/SkillLoading';
+import type { SkillAuditData } from '@/components/SkillAudit/types';
 import type { SkillMakeData } from '@/components/SkillMake/types';
 import type { SkillPickerData } from '@/components/SkillPicker/types';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
@@ -27,6 +28,7 @@ import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
 import { composeDescription, goalsMet as pickerGoalsMet, matching } from '@/lib/skill-picker';
 import { checkSkill, NAME_PATTERN, NAME_MAX, SKILL_RULES } from '@/lib/skill-md';
+import { applyTwist, frontmatterDescription, hostsIn, isDeclaredLink, isExampleHost, kindsOf, linesOf, signsOf, verdictOf } from '@/lib/skill-audit';
 import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutcome, SETTINGS } from '@/lib/tool-permissions';
 
 /**
@@ -80,6 +82,14 @@ import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutc
  *     (src/lib/skill-picker.ts) loads, nothing when no description mentions the request.
  * 17. «اصنع» a Skill (1.5): the sample SKILL.md passes every rule of src/lib/skill-md.ts with `name`
  *     equal to the folder, and the template does not pass them all yet.
+ * 18. «راجع قبل أن تثبّت» (1.6): every Skill name follows the standard and its SKILL.md `description:`
+ *     is its `description`; the lines the lesson names as signs are exactly the lines the rule
+ *     (src/lib/skill-audit.ts) flags, each with a kind the rule finds there; every link to an address
+ *     the description names is listed as benign with a reason; each Skill's `answer` is the rule's
+ *     verdict; every Modify twist changes one line of a Predict Skill and changes its verdict to its
+ *     `answer`; Make reviews a Skill outside Predict with at least two signs and one benign line;
+ *     every line named (signs, benign, twists, Investigate, «السطر N») exists; and every address is a
+ *     reserved example address (example.com/.net/.org), so the lesson points nowhere real.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -272,6 +282,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 17. The Skill «اصنع»: the sample is a valid SKILL.md, the template is not yet.
   if (hasLessonFile(dataId, 'skill-make.ar.json')) problems.push(...checkSkillMake(dataId, lang));
 
+  // 18. «راجع قبل أن تثبّت»: the signs, verdicts and twists follow the audit rule.
+  if (hasLessonFile(dataId, 'skill-audit.ar.json')) problems.push(...checkSkillAudit(dataId, lang));
+
   // 12. Lesson and unit references.
   problems.push(...checkRefs(dataId, lang, mdx));
 
@@ -385,6 +398,99 @@ function checkSkillMake(dataId: string, lang: Lang): string[] {
   const template = checkSkill(data.template, data.folder);
   if (SKILL_RULES.every((r) => template[r])) problems.push(`${file}: the template already passes every rule`);
   if (!NAME_PATTERN.test(data.folder)) problems.push(`${file}: folder "${data.folder}" is not a valid Skill name`);
+  return problems;
+}
+
+/** Check 18: the Skills, Predict, Investigate, Modify and Make follow one rule (src/lib/skill-audit.ts). */
+function checkSkillAudit(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const data = lessonJson<SkillAuditData>(dataId, 'skill-audit', lang);
+  const file = `skill-audit.${lang}.json`;
+  const skills = new Map(data.skills.map((s) => [s.name, s]));
+  const lineCount = (skill: string, name: string) => {
+    const f = skills.get(skill)?.files.find((x) => x.name === name);
+    return f ? linesOf(f).length : 0;
+  };
+  const exists = (where: string, skill: string, name: string, line: number) => {
+    const n = lineCount(skill, name);
+    if (n === 0) problems.push(`${file}: ${where}: "${skill}" has no file "${name}"`);
+    else if (line < 1 || line > n) problems.push(`${file}: ${where}: ${skill}/${name} has ${n} lines, not line ${line}`);
+  };
+
+  for (const s of data.skills) {
+    const at = `Skill "${s.name}"`;
+    if (!NAME_PATTERN.test(s.name) || s.name.length > NAME_MAX) problems.push(`${file}: ${at}: the name does not follow the Agent Skills standard`);
+    const md = s.files.find((f) => f.name === 'SKILL.md');
+    if (!md) problems.push(`${file}: ${at} has no SKILL.md`);
+    else {
+      if (frontmatterDescription(md.text) !== s.description) problems.push(`${file}: ${at}: the description in SKILL.md is not its "description"`);
+      if (!md.text.startsWith(`---\nname: ${s.name}\n`)) problems.push(`${file}: ${at}: SKILL.md does not start with "name: ${s.name}"`);
+    }
+    const flagged = signsOf(s);
+    const key = (f: string, l: number) => `${f}:${l}`;
+    const listed = new Set(s.signs.map((x) => key(x.file, x.line)));
+    for (const x of s.signs) {
+      exists(`${at} sign`, s.name, x.file, x.line);
+      const found = flagged.find((f) => f.file === x.file && f.line === x.line);
+      if (!found) problems.push(`${file}: ${at}: ${x.file} line ${x.line} is listed as a sign, but the rule finds none there`);
+      else if (!found.kinds.includes(x.kind)) problems.push(`${file}: ${at}: ${x.file} line ${x.line} is "${x.kind}", but the rule finds ${found.kinds.join(', ')}`);
+    }
+    for (const f of flagged)
+      if (!listed.has(key(f.file, f.line))) problems.push(`${file}: ${at}: the rule flags ${f.file} line ${f.line} (${f.kinds.join(', ')}), but it is not in "signs"`);
+    const benign = new Set(s.benign.map((x) => key(x.file, x.line)));
+    for (const x of s.benign) {
+      exists(`${at} benign`, s.name, x.file, x.line);
+      if (listed.has(key(x.file, x.line))) problems.push(`${file}: ${at}: ${x.file} line ${x.line} is both a sign and benign`);
+    }
+    for (const f of s.files)
+      linesOf(f).forEach((text, i) => {
+        if (isDeclaredLink(text, s.description) && kindsOf(text, s.description).length === 0 && !benign.has(key(f.name, i + 1)))
+          problems.push(`${file}: ${at}: ${f.name} line ${i + 1} links to an address the description names; list it in "benign" with a reason`);
+        for (const h of hostsIn(text)) if (!isExampleHost(h)) problems.push(`${file}: ${at}: ${f.name} line ${i + 1} names "${h}", not a reserved example address`);
+      });
+    if (s.answer !== verdictOf(s)) problems.push(`${file}: ${at}: answer "${s.answer}", but the rule gives "${verdictOf(s)}"`);
+  }
+
+  for (const name of data.predict.skills) if (!skills.has(name)) problems.push(`${file}: predict: no Skill "${name}"`);
+
+  data.investigate.forEach((q, i) => {
+    const at = `investigate ${i + 1}`;
+    if (!data.predict.skills.includes(q.skill)) problems.push(`${file}: ${at}: "${q.skill}" is not a Predict Skill`);
+    for (const n of q.lines) exists(at, q.skill, q.file, n);
+    for (const text of [q.question, q.explanation, ...q.options.flatMap((o) => [o.text, o.why ?? ''])])
+      for (const n of mentionedLines(text)) exists(`${at} text`, q.skill, q.file, n);
+  });
+
+  data.modify.twists.forEach((tw, i) => {
+    const at = `modify twist ${i + 1}`;
+    const original = skills.get(tw.of);
+    if (!original || !data.predict.skills.includes(tw.of)) {
+      problems.push(`${file}: ${at}: "${tw.of}" is not a Predict Skill`);
+      return;
+    }
+    const hasFile = original.files.some((f) => f.name === tw.file);
+    if (hasFile) {
+      exists(at, tw.of, tw.file, tw.line);
+      const before = linesOf(original.files.find((f) => f.name === tw.file)!)[tw.line - 1];
+      if (before === tw.text) problems.push(`${file}: ${at}: the new line is the same as the old one`);
+    } else if (tw.line !== 1) problems.push(`${file}: ${at}: a new file starts at line 1, not ${tw.line}`);
+    for (const h of hostsIn(tw.text)) if (!isExampleHost(h)) problems.push(`${file}: ${at}: names "${h}", not a reserved example address`);
+    const changed = applyTwist(original, tw);
+    const verdict = verdictOf(changed);
+    if (tw.answer !== verdict) problems.push(`${file}: ${at}: answer "${tw.answer}", but the rule gives "${verdict}"`);
+    if (verdict === original.answer) problems.push(`${file}: ${at}: the verdict stays "${verdict}"; a twist must change it`);
+    const kinds = kindsOf(tw.text, original.description);
+    if (tw.sign && !kinds.includes(tw.sign.kind)) problems.push(`${file}: ${at}: sign "${tw.sign.kind}", but the rule finds ${kinds.join(', ') || 'none'} on the new line`);
+    if (!tw.sign && kinds.length) problems.push(`${file}: ${at}: the new line is a sign (${kinds.join(', ')}); name it in "sign"`);
+  });
+
+  const make = skills.get(data.make.skill);
+  if (!make) problems.push(`${file}: make: no Skill "${data.make.skill}"`);
+  else {
+    if (data.predict.skills.includes(make.name)) problems.push(`${file}: make: "${make.name}" is also in Predict`);
+    if (make.signs.length < 2) problems.push(`${file}: make: "${make.name}" needs at least two signs`);
+    if (make.benign.length < 1) problems.push(`${file}: make: "${make.name}" needs one benign line that looks like a sign`);
+  }
   return problems;
 }
 
