@@ -31,11 +31,13 @@ export function lessonSteps(lesson: Lesson, lang: Lang): LessonStep[] {
   const dataId = lesson.data.id.replace('.', '-'); // "2-1"
   const steps: LessonStep[] = [];
   if (lesson.data.has_simulation) steps.push('simulation');
-  // The agent playground (1.0) and the concept cards (1.1) have a Predict part and a Modify part in one file.
-  const agent = hasLessonFile(dataId, `agent-playground.${lang}.json`) || hasLessonFile(dataId, `classify.${lang}.json`);
+  // The agent playground (1.0), the concept cards (1.1) and the prompt cards (1.2) have a Predict part
+  // and a Modify part in one file.
+  const agent = ['agent-playground', 'classify', 'context-builder'].some((name) => hasLessonFile(dataId, `${name}.${lang}.json`));
   if (agent || hasLessonFile(dataId, `predict.${lang}.json`) || hasLessonFile(dataId, `terminal-predict.${lang}.json`)) steps.push('predict');
   if (agent || hasLessonFile(dataId, `modify.${lang}.json`)) steps.push('modify');
-  if (hasLessonFile(dataId, 'exercise.py')) steps.push('exercise');
+  // «اصنع»: code with blanks, or a prompt the learner writes (1.2).
+  if (hasLessonFile(dataId, 'exercise.py') || hasLessonFile(dataId, `prompt-make.${lang}.json`)) steps.push('exercise');
   if (hasLessonFile(dataId, 'check_setup.py')) steps.push('setup');
   if (hasLessonFile(dataId, `quiz.${lang}.json`)) steps.push('quiz');
   return steps;

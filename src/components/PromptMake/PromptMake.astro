@@ -1,0 +1,20 @@
+---
+/**
+ * «اصنع» for a prompt (lesson 1.2). Usage in MDX:  <PromptMake id="1-2" />
+ * Reads src/data/lessons/<id>/prompt-make.<lang>.json (./types.ts). The learner's text is a draft
+ * in ProgressStore under "<id>-make".
+ */
+import PromptMakeIsland from './PromptMakeIsland';
+import type { PromptMakeData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<PromptMakeIsland client:visible lessonId={toLessonId(id)} draftId={`${id}-make`} data={lessonJson<PromptMakeData>(id, 'prompt-make', lang)} lang={lang} />

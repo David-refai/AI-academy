@@ -1,0 +1,28 @@
+---
+/**
+ * PRIMM on a prompt (lesson 1.2). Usage in MDX:
+ *   <ContextBuilder id="1-2" part="explore" />   predict the reply to the weak prompt, then investigate
+ *   <ContextBuilder id="1-2" part="modify" />    add cards until the reply meets the goals
+ * Reads src/data/lessons/<id>/context-builder.<lang>.json (./types.ts).
+ */
+import ContextBuilderIsland from './ContextBuilderIsland';
+import type { ContextBuilderData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ContextBuilderIsland
+  client:visible
+  lessonId={toLessonId(id)}
+  data={lessonJson<ContextBuilderData>(id, 'context-builder', lang)}
+  part={part}
+  lang={lang}
+/>

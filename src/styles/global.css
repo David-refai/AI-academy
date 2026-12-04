@@ -402,3 +402,29 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .who-chip.is-model { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--ink); }
 .who-chip.is-code { background: color-mix(in srgb, var(--sub) 18%, transparent); color: var(--ink); }
 .who-chip.is-tool { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--ink); }
+
+/* Lesson 1.2: prompt elements (task · background · criteria · format · example · noise) */
+.ctx-chip { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.6; padding: 0 7px; border-radius: 980px; background: var(--alt); color: var(--ink); white-space: nowrap; }
+.ctx-chip.is-task { background: color-mix(in srgb, var(--blue) 16%, transparent); }
+.ctx-chip.is-background { background: color-mix(in srgb, var(--green) 16%, transparent); }
+.ctx-chip.is-criteria { background: color-mix(in srgb, var(--amber) 22%, transparent); }
+.ctx-chip.is-format { background: color-mix(in srgb, var(--code-number) 16%, transparent); }
+.ctx-chip.is-example { background: color-mix(in srgb, var(--code-string) 14%, transparent); }
+.ctx-chip.is-noise { background: color-mix(in srgb, var(--sub) 18%, transparent); }
+.ctx-box { border: 1px solid var(--line); border-radius: 12px; background: var(--alt); padding: 10px 12px; }
+.ctx-reply { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 10px 12px; }
+.ctx-para { margin: 0 0 6px; padding-inline-start: 9px; border-inline-start: 3px solid transparent; font-size: 13.5px; line-height: 1.6; white-space: pre-line; }
+.ctx-para.is-task { border-color: color-mix(in srgb, var(--blue) 55%, transparent); }
+.ctx-para.is-background { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+.ctx-para.is-criteria { border-color: color-mix(in srgb, var(--amber) 60%, transparent); }
+.ctx-para.is-format { border-color: color-mix(in srgb, var(--code-number) 50%, transparent); }
+.ctx-para.is-example { border-color: color-mix(in srgb, var(--code-string) 50%, transparent); }
+.ctx-para.is-noise { border-color: color-mix(in srgb, var(--sub) 50%, transparent); }
+.ctx-card { display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: start; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 10px; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; }
+.ctx-card[aria-pressed="true"] { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 7%, var(--card)); }
+.ctx-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ctx-card-mark { flex: none; width: 18px; height: 18px; margin-top: 1px; border-radius: 5px; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 12px; line-height: 1; }
+.ctx-card[aria-pressed="true"] .ctx-card-mark { border-color: var(--blue); background: var(--blue); color: #fff; }
+.prompt-input { width: 100%; min-height: 150px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); padding: 10px 12px; font: inherit; font-size: 14.5px; line-height: 1.6; }
+.prompt-input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.prompt-sample { margin: 0; white-space: pre-wrap; border-radius: 12px; background: var(--alt); padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.7; }

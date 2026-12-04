@@ -1,13 +1,16 @@
 import type { AgentPlaygroundData, DescriptionEdit } from '@/components/AgentPlayground/types';
 import type { ClassifyData } from '@/components/Classify/types';
+import type { ContextBuilderData } from '@/components/ContextBuilder/types';
 import type { McqData } from '@/components/Mcq/types';
 import type { QuizQuestion } from '@/components/Quiz/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
+import type { ContextBuildScene } from '@/components/Simulation/views/ContextBuild';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Lang } from '@/i18n';
 import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson } from '@/lib/lesson-data';
+import { composePrompt, composeReply, goalsMet, replyText } from '@/lib/context-builder';
 import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mock-llm';
 import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
@@ -35,6 +38,11 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *     way their `expect` says (whether a real model would do the same is checked by hand);
  * 10. the concept cards: every answer is a kind that exists, every twist changes an existing
  *     situation, and its kind really differs from the original's (the lesson says it changes).
+ * 11. the prompt cards (1.2): the weak prompt's reply has blanks like [اسم الشركة] and none of
+ *     the facts only the background brings (it does not invent them; that is Predict's answer);
+ *     each card with facts brings them all; the `need` cards meet every goal of Modify and
+ *     dropping any one of them fails one; the noise card changes no goal; and every step of the
+ *     context-build simulation shows the prompt and reply these cards give.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -212,6 +220,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 10. The concept cards (classify).
   if (hasLessonFile(dataId, 'classify.ar.json')) problems.push(...checkClassify(dataId, lang));
 
+  // 11. Prompt cards and their simulation tell one story.
+  if (hasLessonFile(dataId, 'context-builder.ar.json')) problems.push(...checkContextBuilder(dataId, lang));
+
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);
 }
 
@@ -308,5 +319,61 @@ function checkClassify(dataId: string, lang: Lang): string[] {
     if (!original) problems.push(`${file}: twist ${i + 1} changes "${tw.of}", which is not an item id`);
     else if (original.answer === tw.answer) problems.push(`${file}: twist ${i + 1} has the same kind as "${tw.of}" (${tw.answer})`);
   });
+  return problems;
+}
+
+function checkContextBuilder(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const file = `context-builder.${lang}.json`;
+  const data = lessonJson<ContextBuilderData>(dataId, 'context-builder', lang);
+  const ids = data.cards.map((c) => c.id);
+  const text = (cards: string[]) => replyText(composeReply(data, cards));
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+  for (const seg of data.reply)
+    for (const v of seg.variants)
+      for (const id of v.when ?? []) if (!ids.includes(id)) problems.push(`${file}: a reply variant needs card "${id}", which does not exist`);
+  if (!data.predict.options[data.predict.answer]) problems.push(`${file}: predict has no option ${data.predict.answer}`);
+  for (const q of [...data.investigate, data.modify.reflection])
+    if (!q.options[q.answer]) problems.push(`${file}: "${q.question}" has no option ${q.answer}`);
+
+  // The weak prompt: blanks, and nothing invented.
+  const weak = text([]);
+  if (!/\[[^\]]+\]/.test(weak)) problems.push(`${file}: the weak prompt's reply has no blank like [اسم الشركة] (Predict's answer)`);
+  const facts = data.cards.flatMap((c) => (c.facts ?? []).map((f) => ({ card: c.id, fact: f })));
+  for (const { card, fact } of facts) {
+    if (weak.includes(fact)) problems.push(`${file}: the weak prompt's reply says "${fact}", which only card "${card}" can bring`);
+    if (!text([card]).includes(fact) && !text(ids.filter((id) => id !== 'noise')).includes(fact))
+      problems.push(`${file}: card "${card}" brings "${fact}", but no reply with it says so`);
+    const without = ids.filter((id) => id !== card);
+    if (text(without).includes(fact)) problems.push(`${file}: the reply says "${fact}" without card "${card}" (invented)`);
+  }
+
+  // Modify: `need` meets every goal; one card fewer does not; noise changes nothing.
+  const { goals, need } = data.modify;
+  for (const id of need) if (!ids.includes(id)) problems.push(`${file}: modify.need names card "${id}", which does not exist`);
+  const all = (cards: string[]) => goalsMet(goals, composeReply(data, cards)).every(Boolean);
+  if (!all(need)) problems.push(`${file}: the cards in modify.need do not meet every goal`);
+  for (const id of need)
+    if (all(need.filter((x) => x !== id))) problems.push(`${file}: the goals are met without card "${id}", so modify.need is not the fewest`);
+  const noise = data.cards.filter((c) => c.kind === 'noise').map((c) => c.id);
+  for (const id of noise) {
+    const bases = [[], need, ids.filter((x) => !noise.includes(x))];
+    if (bases.some((base) => !same(goalsMet(goals, composeReply(data, base)), goalsMet(goals, composeReply(data, [...base, id])))))
+      problems.push(`${file}: the noise card "${id}" changes a goal`);
+  }
+
+  // The simulation shows the same prompt and reply.
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'context-build')
+      sim.steps.forEach((step, i) => {
+        const scene = step.scene as ContextBuildScene;
+        if (!same(scene.prompt, composePrompt(data, scene.cards)) || !same(scene.reply, composeReply(data, scene.cards)))
+          problems.push(`simulation step ${i + 1}: the prompt or reply differs from ${file} for cards [${scene.cards.join(', ')}]`);
+        if (scene.before && (!same(scene.before.prompt, composePrompt(data, [])) || !same(scene.before.reply, composeReply(data, []))))
+          problems.push(`simulation step ${i + 1}: "before" differs from the weak prompt in ${file}`);
+      });
+  }
   return problems;
 }

@@ -318,5 +318,21 @@
     "ar": "أنظمة Agentic",
     "def": "الاسم الذي تجمع به Anthropic الـ Workflows والـ Agents: كل نظام يعمل فيه نموذج مع أدوات عبر خطوات.",
     "lesson": "1.1"
+  },
+  {
+    "id": "prompt",
+    "category": "ai",
+    "term": "Prompt",
+    "ar": "",
+    "def": "النص الذي تكتبه للنموذج: سؤالك أو طلبك وما ترفقه معه.",
+    "lesson": "1.2"
+  },
+  {
+    "id": "few-shot",
+    "category": "ai",
+    "term": "Few-shot prompting",
+    "ar": "",
+    "def": "أن تعطي النموذج أمثلة لما تريد داخل الـ Prompt.",
+    "lesson": "1.2"
   }
 ]

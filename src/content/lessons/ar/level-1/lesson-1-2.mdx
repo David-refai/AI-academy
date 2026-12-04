@@ -1,0 +1,152 @@
+---
+id: "1.2"
+title: "السياق هو كل شيء"
+level: 1
+duration_min: 20
+prerequisites: ["1.1"]
+objectives:
+  - "تشرح لماذا يعطي الـ Prompt الناقص ردًا عامًا: الـ Agent لا يرى إلا سياقه"
+  - "تكمّل Prompt بالعناصر الخمسة، وتعرف أي عنصر يصلح أي مشكلة"
+  - "تكتب Prompt لمهمة حقيقية عندك وتجرّبه"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import ContextBuilder from '@/components/ContextBuilder/ContextBuilder.astro';
+import PromptMake from '@/components/PromptMake/PromptMake.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.2 (UNIT1_PLAN.md): ما يعرفه الـ Agent عنك = ما في سياقه. PRIMM على الـ Prompt بلا كود.
+    الردود في المحاكاة و«توقّع» و«عدّل» مكتوبة مسبقًا (لا نموذج)، والملاحظة بجانب كل رد تقول ذلك.
+    المصادر (تحقّقت منها في 2026-12-04):
+    - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices — اختبار الزميل الذي لا يعرف المهمة؛ Claude «موظف لامع لكنه جديد»؛ اشرح السبب (مثال علامات الحذف والقراءة الآلية)؛ 3–5 أمثلة متعلقة بالمهمة ومتنوعة؛ حدد صيغة الرد
+    - https://support.claude.com/en/articles/7996857-my-prompt-isn-t-giving-me-a-helpful-answer — اكتب كأنك تشرح لشخص لا يعرف شيئًا عن طلبك
+    - https://code.claude.com/docs/en/best-practices — أعطه الشيء نفسه بدل وصفه (hand it over instead of describing it)؛ اطلب من Claude أن يسألك (Ask Claude to interview you)
+    - https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents — أصغر سياق يعطي النتيجة؛ قدرة النموذج على تذكّر ما في سياقه تقل كلما طال (context rot)
+    - https://help.openai.com/en/articles/10032626-prompt-engineering-best-practices-for-chatgpt — كن واضحًا ومحددًا وأعطه سياقًا كافيًا، ثم حسّن بالتجربة
+    - https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide — Context و Instructions و Constraints؛ اطلب منه أن يسألك؛ طلب واحد لنتيجة واحدة
+    - https://help.openai.com/en/articles/6654000-prompt-engineering-best-practices-for-chatgpt — كن محددًا في السياق والنتيجة والطول والصيغة؛ أظهر الصيغة بالأمثلة */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+في محادثة جديدة، بلا ذاكرة ولا تعليمات مخصصة ولا Project، يعرف الـ Agent ثلاثة أشياء: رسالتك، والملفات التي ترفقها، وما قبلها في المحادثة. وقد يبحث في الويب أو يستخدم أدوات إن كانت متاحة، وهذا في 1.4. هذا هو <Term id="context">السياق</Term>، والـ Agent لا يعرف عنك شيئًا خارجه.
+
+Anthropic تشبّهه بموظف لامع لكنه جديد: ذكي، لكنه لا يعرف طريقة عملك. واختبارها بسيط: اعرض الـ <Term id="prompt">Prompt</Term> على زميل لا يعرف شيئًا عن المهمة. إن احتار هو، سيحتار الـ Agent أيضًا.
+
+الـ Prompt الجيد يجيب عن خمسة أسئلة:
+
+| العنصر | سؤاله | مثال: رسالة تقديم لوظيفة |
+|---|---|---|
+| المهمة | ماذا تريد بالضبط؟ | «رسالة تقديم لوظيفة مطوّر Python مبتدئ في شركة نخلة للبرمجيات» |
+| الخلفية | ما الذي لا يعرفه، ولماذا تطلب؟ | «سيرتي مرفقة. هذه أول وظيفة لي في البرمجة» |
+| المعايير | متى يكون الرد جيدًا؟ | «اربط مهاراتي بما يطلبه الإعلان، بلا مبالغة» |
+| الصيغة | ما شكل الرد وطوله؟ | «أقل من 150 كلمة، في ثلاث فقرات، بلا عنوان» |
+| الأمثلة | هل عندك نموذج لما تريد؟ | «هذه خاتمة أعجبتني نبرتها: …» (<Term id="few-shot">Few-shot prompting</Term>) |
+
+لا تحتاج العناصر الخمسة في كل Prompt، بل ما ينقص الـ Agent ليفهم. وثلاث عادات تفرق كثيرًا:
+
+- **اشرح لماذا، لا ماذا فقط.** «لا تستخدم علامات الحذف (...)» أضعف من «سيُقرأ ردك بصوت آلي، فلا تستخدم علامات الحذف (...)»: السبب يساعده أن يطبّق القاعدة في حالات لم تذكرها.
+- **أعطه الشيء نفسه، لا وصفك له.** أرفق السيرة الذاتية والإعلان كملفين، بدل «عندي خبرة في Python». ملخصك يُسقط تفاصيل يحتاجها.
+- **إن لم تعرف بعد ما تريد، اطلب منه أن يسألك:** «اسألني أسئلة حتى تعرف ما يلزم، ثم ابدأ».
+
+وسياق أكثر ليس دائمًا أفضل: Anthropic تقول إن قدرة النموذج على تذكّر ما في سياقه تقل كلما طال. أعطه ما تحتاجه المهمة، لا كل ما تعرفه. وللسياق حد أقصى، تعرف حجمه في الدرس 2.3.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="ما يراه الـ Agent">
+
+على جهة: كل ما يعرفه الـ Agent. وعلى الأخرى: رده. كل فقرة في الرد ملوّنة بالعنصر الذي جاءت منه.
+
+<Simulation id="1-2" />
+
+</Section>
+
+{/* 5. توقّع، أرسل، ثم افحص */}
+<Section id="predict" title="توقّع، أرسل، ثم افحص" stage="1–2" stageName="Predict · Investigate">
+
+Prompt من جملة واحدة. توقّع الرد قبل أن ترسله، ثم افحص لماذا جاء هكذا.
+
+<ContextBuilder id="1-2" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: أكمل السياق" stage="3" stageName="Modify">
+
+<ContextBuilder id="1-2" part="modify" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: Prompt لمهمة حقيقية" stage="4–5" stageName="Make">
+
+<PromptMake id="1-2" />
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-2" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+في الدرس 1.0 لم يسألك الـ Agent عن مهاراتك، بل طلب الأداة `read_cv`: **جلب سياقه بنفسه**. وهنا أنت من يعطيه السياق. في JobAgent تجتمع الطريقتان: تعليمات ثابتة تكتبها مرة واحدة (في 1.3، ثم System prompt في 2.5)، وملفات وأدوات يأخذ منها ما يحتاجه (الوحدة 3). والعناصر الخمسة نفسها ستصير بنية الـ Skill «حلّل إعلان وظيفة» في 1.5.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا
+    المصادر (تحقّقت منها في 2026-12-04):
+    - https://support.claude.com/en/articles/8241126-upload-files-to-claude — زر «+» ثم «Add files or photos»، أو السحب والإفلات؛ حتى 20 ملفًا في المحادثة، و 500MB للملف
+    - https://help.openai.com/en/articles/8555545-file-uploads-faq — «+» ثم «Add photos & files»؛ الخطة المجانية: 3 ملفات في اليوم
+    - https://code.claude.com/docs/en/best-practices و https://developers.openai.com/cookbook/examples/chatgpt/chatgpt_prompt_guide/chatgpt_prompt_guide — اطلب منه أن يسألك قبل أن يبدأ */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني. نفس المهمة بثلاثة Prompts: ضعيف، وكامل، ثم «اسألني أولًا».
+
+<ToolTabs>
+<Fragment slot="claude">
+
+1. افتح [claude.ai](https://claude.ai) وأرسل: «اكتب لي رسالة تقديم لوظيفة». لاحظ: فراغات بين قوسين، أو أسئلة عن التفاصيل.
+2. في محادثة جديدة، أرفق سيرتك الذاتية وإعلان وظيفة حقيقيًا: زر «+» بجانب خانة الكتابة، ثم «Add files or photos» (أو اسحب الملفين إلى المحادثة). ثم أرسل Prompt بالعناصر الخمسة، مثل الذي كتبته في «اصنع».
+3. في محادثة ثالثة: «أريد رسالة تقديم لهذه الوظيفة. اسألني أسئلة حتى تعرف ما يلزم، ثم اكتبها». أجب عن أسئلته، وقارن الرسالة بالثانية.
+
+</Fragment>
+<Fragment slot="openai">
+
+1. افتح [chatgpt.com](https://chatgpt.com) وأرسل: «اكتب لي رسالة تقديم لوظيفة». لاحظ: فراغات بين قوسين، أو أسئلة عن التفاصيل.
+2. في محادثة جديدة، أرفق سيرتك وإعلان الوظيفة: زر «+» في خانة الكتابة، ثم «Add photos & files». ثم أرسل Prompt بالعناصر الخمسة.
+3. في محادثة ثالثة: «أريد رسالة تقديم لهذه الوظيفة. اسألني أسئلة حتى تعرف ما يلزم، ثم اكتبها». وقارن.
+
+</Fragment>
+</ToolTabs>
+
+<Note>**صراحة:** الحساب المجاني في ChatGPT يرفع 3 ملفات في اليوم فقط. إن وصلت للحد، الصق نص الإعلان بدل إرفاقه. وفي Claude حتى 20 ملفًا في المحادثة الواحدة. والردود تختلف كل مرة، لكن الفرق بين الـ Prompt الضعيف والكامل يبقى. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- رد عام أو فراغات بين قوسين: السياق ناقص، لا النموذج ضعيف. اسأل: ماذا ينقصه ليعرف؟
+- أعطه الشيء نفسه (ملفًا أو إعلانًا)، لا وصفك له. وإن لم تعرف بعد ما تريد، اطلب منه أن يسألك.
+- السياق المفيد هو ما تحتاجه المهمة، لا كل ما تعرفه.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>
