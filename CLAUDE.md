@@ -73,5 +73,6 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] الدرس 1.3 "Projects والذاكرة": قاعدة «هل يصل؟» (`ContextReach`)، ومحاكاة `context-layers`، و«اصنع» لتعليمات Project (`PromptMake`)، والفحص 13
 - [x] الدرس 1.4 "الأدوات الموصولة": قاعدة «ينفّذ أم يسأل؟» (`ToolPermissions`)، ومحاكاة `request-journey`، و«اصنع» لطلب يقرأ فقط، والفحص 14. والمراجعة السريعة من الدروس السابقة في ترتيب المنهاج فقط (الفحص 15)
 - [x] الدرس 1.5 "الـ Skills: اكتب أول Skill لك": قاعدة «أي Skill سيُحمَّل؟» (`SkillPicker`)، ومحاكاة `skill-loading`، و«اصنع» لـ `SKILL.md` بفحوص المتصفح وتنزيل ZIP (`SkillMake`)، والفحصان 16 و 17
-- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.6–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
+- [x] الدرس 1.6 "Skills من الخارج والـ Plugins: اقرأ قبل أن تثبّت": قاعدة «راجع قبل أن تثبّت» (`SkillAudit`، علامات تُعرف من نص بلا Python)، ومحاكاة `skill-script`، و«اصنع» مراجعة أمان كاملة، والفحصان 18 و 19
+- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.7–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
 - [ ] بقية دروس المستويات 0–2
