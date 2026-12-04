@@ -497,3 +497,24 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .skill-listed.is-loaded > code { background: color-mix(in srgb, var(--blue) 18%, transparent); border-radius: 5px; }
 .skill-body { margin: 2px 0 0; white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 1.6; }
 .skill-reply { padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); }
+
+/* «راجع قبل أن تثبّت» (lesson 1.6): a Skill's files with numbered lines, and the skill-script simulation */
+.audit-files { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--code); }
+.audit-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px 6px 0; direction: ltr; border-bottom: 1px solid var(--line); background: var(--alt); }
+.audit-tab { font: 12.5px/1.6 var(--font-mono); border: 0; background: transparent; color: var(--sub); padding: 4px 10px; border-radius: 7px 7px 0 0; cursor: pointer; }
+.audit-tab.is-open { background: var(--code); color: var(--ink); font-weight: 600; }
+.audit-code { list-style: none; margin: 0; padding: 6px 0; direction: ltr; text-align: left; font: 12.5px/1.6 var(--font-mono); overflow-x: auto; background: var(--code); border-radius: 8px; }
+.audit-line { border-inline-start: 3px solid transparent; }
+.audit-line-btn { display: flex; gap: 10px; width: 100%; padding: 1px 10px 1px 6px; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; }
+button.audit-line-btn { cursor: pointer; }
+button.audit-line-btn:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
+.audit-n { flex: none; min-width: 1.6em; text-align: right; color: var(--sub); user-select: none; }
+.audit-text { white-space: pre-wrap; word-break: break-word; unicode-bidi: plaintext; min-width: 0; }
+.audit-line.is-marked { border-inline-start-color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, transparent); }
+.audit-line.is-sign, .audit-line.is-before { border-inline-start-color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+.audit-line.is-benign, .audit-line.is-after { border-inline-start-color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }
+.audit-line.is-after.is-sign { border-inline-start-color: var(--red); }
+.audit-line.is-focus, .audit-line.is-run { border-inline-start-color: var(--amber); background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.audit-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px 8px 2.6em; direction: rtl; font-family: var(--font-sans); }
+html[dir="ltr"] .audit-kinds { direction: ltr; }
+.script-leak { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; border: 1px dashed var(--red); background: color-mix(in srgb, var(--red) 8%, var(--card)); font-size: 13.5px; }

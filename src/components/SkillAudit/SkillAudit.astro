@@ -1,0 +1,24 @@
+---
+/**
+ * «راجع قبل أن تثبّت» (lesson 1.6). Usage in MDX:
+ *   <SkillAudit id="1-6" part="explore" />   read three Skills and judge each, then investigate
+ *   <SkillAudit id="1-6" part="modify" />    one line changes in a Skill you saw; judge again
+ *   <SkillAudit id="1-6" part="make" />      a full review: mark every sign, name its kind, judge
+ * Reads src/data/lessons/<id>/skill-audit.<lang>.json (./types.ts). The answers come from one rule
+ * (src/lib/skill-audit.ts), checked at build time (check 18).
+ */
+import SkillAuditIsland from './SkillAuditIsland';
+import type { SkillAuditData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify' | 'make';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<SkillAuditIsland client:visible lessonId={toLessonId(id)} data={lessonJson<SkillAuditData>(id, 'skill-audit', lang)} part={part} lang={lang} />
