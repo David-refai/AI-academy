@@ -406,5 +406,37 @@
     "ar": "",
     "def": "Agent يرى الشاشة أو صفحة المتصفح، ويضغط ويكتب بنفسه كما تفعل أنت. يفيد حيث لا Connector، لكنه أبطأ، وكل ما على الشاشة يدخل سياقه.",
     "lesson": "1.4"
+  },
+  {
+    "id": "skill",
+    "category": "ai",
+    "term": "Skill",
+    "ar": "",
+    "def": "مجلد فيه ملف `SKILL.md`: اسم ووصف ثم خطوات، وأحيانًا ملفات وسكربتات. الـ Agent يرى الاسم والوصف فقط، ويحمّل الباقي حين يحتاجه.",
+    "lesson": "1.5"
+  },
+  {
+    "id": "progressive-disclosure",
+    "category": "ai",
+    "term": "Progressive disclosure",
+    "ar": "التحميل عند الحاجة",
+    "def": "لا يدخل السياق إلا ما يلزم الآن: أسماء الـ Skills وأوصافها دائمًا، ومحتوى الـ Skill حين يناسب الطلب، وملفاته حين تطلبها خطواته.",
+    "lesson": "1.5"
+  },
+  {
+    "id": "frontmatter",
+    "category": "tools",
+    "term": "Frontmatter",
+    "ar": "الرأس",
+    "def": "سطور في أول الملف بين `---` و `---`، كل سطر `مفتاح: قيمة`. في `SKILL.md` فيها `name` و `description`.",
+    "lesson": "1.5"
+  },
+  {
+    "id": "agent-skills",
+    "category": "ai",
+    "term": "Agent Skills",
+    "ar": "",
+    "def": "معيار مفتوح لصيغة الـ Skill، طوّرته Anthropic. تتبعه أدوات كثيرة، منها Claude و Claude Code و Codex، فالـ Skill نفسه يعمل فيها كلها.",
+    "lesson": "1.5"
   }
 ]

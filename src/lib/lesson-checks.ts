@@ -9,6 +9,9 @@ import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
 import type { ContextBuildScene } from '@/components/Simulation/views/ContextBuild';
 import type { ContextLayersScene } from '@/components/Simulation/views/ContextLayers';
 import type { RequestJourneyScene } from '@/components/Simulation/views/RequestJourney';
+import type { SkillLoadingScene } from '@/components/Simulation/views/SkillLoading';
+import type { SkillMakeData } from '@/components/SkillMake/types';
+import type { SkillPickerData } from '@/components/SkillPicker/types';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Setting, ToolPermissionsData } from '@/components/ToolPermissions/types';
@@ -22,6 +25,8 @@ import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mo
 import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
 import { applyTemperature, temperatureWeights } from '@/lib/temperature';
+import { composeDescription, goalsMet as pickerGoalsMet, matching } from '@/lib/skill-picker';
+import { checkSkill, NAME_PATTERN, NAME_MAX, SKILL_RULES } from '@/lib/skill-md';
 import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutcome, SETTINGS } from '@/lib/tool-permissions';
 
 /**
@@ -67,6 +72,14 @@ import { ACCESSES, accessFromName, goalsMet as permGoalsMet, outcome as permOutc
  *     (src/lib/tool-permissions.ts), with an approval decision only where the outcome is "asks".
  * 15. (checkReview, called by the lesson page) the quick review only asks about lessons that come
  *     before this one in the curriculum.
+ * 16. «أي Skill سيُحمَّل؟» (1.5): every Skill name follows the Agent Skills standard; Predict and
+ *     Modify name requests that exist, and each Predict request is matched by at most one Skill, so
+ *     there is one right answer; the starting phrases do not meet every goal, `solution` does and fits
+ *     `maxLength`; the Modify Skill's description in the list is the composed solution; and the
+ *     skill-loading simulation lists the same Skills and loads exactly what the rule
+ *     (src/lib/skill-picker.ts) loads, nothing when no description mentions the request.
+ * 17. «اصنع» a Skill (1.5): the sample SKILL.md passes every rule of src/lib/skill-md.ts with `name`
+ *     equal to the folder, and the template does not pass them all yet.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -253,6 +266,12 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 14. «ينفّذ أم يسأل؟» and its simulation follow the permission rule.
   if (hasLessonFile(dataId, 'tool-permissions.ar.json')) problems.push(...checkToolPermissions(dataId, lang));
 
+  // 16. «أي Skill سيُحمَّل؟» and its simulation follow the picking rule.
+  if (hasLessonFile(dataId, 'skill-picker.ar.json')) problems.push(...checkSkillPicker(dataId, lang));
+
+  // 17. The Skill «اصنع»: the sample is a valid SKILL.md, the template is not yet.
+  if (hasLessonFile(dataId, 'skill-make.ar.json')) problems.push(...checkSkillMake(dataId, lang));
+
   // 12. Lesson and unit references.
   problems.push(...checkRefs(dataId, lang, mdx));
 
@@ -295,6 +314,78 @@ export function checkReview(lessonId: string, reviewIds: string[], lang: Lang): 
   for (const id of reviewIds)
     if (!comesBefore(id, lessonId, lang)) problems.push(`the quick review asks about lesson ${id}, which does not come before ${lessonId} in the curriculum`);
   if (problems.length) throw new Error(`lesson ${lessonId}: quick review is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/** Check 16: the Skills, Predict, Modify and the skill-loading simulation follow one rule (src/lib/skill-picker.ts). */
+function checkSkillPicker(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const data = lessonJson<SkillPickerData>(dataId, 'skill-picker', lang);
+  const file = `skill-picker.${lang}.json`;
+  for (const s of data.skills)
+    if (!NAME_PATTERN.test(s.name) || s.name.length > NAME_MAX) problems.push(`${file}: Skill name "${s.name}" does not follow the Agent Skills standard`);
+  const requests = new Map(data.requests.map((r) => [r.id, r]));
+  const known = (id: string, where: string) => {
+    if (!requests.has(id)) problems.push(`${file}: ${where}: no request "${id}"`);
+    return requests.get(id);
+  };
+  for (const id of data.predict.requests) {
+    const r = known(id, 'predict');
+    if (r && matching(data.skills, r).length > 1)
+      problems.push(`${file}: predict request "${id}" is matched by ${matching(data.skills, r).map((s) => s.name).join(' and ')}: it needs one right answer`);
+  }
+  const m = data.modify;
+  for (const g of m.goals) known(g.request, `modify goal "${g.label}"`);
+  const phraseIds = new Set(m.phrases.map((p) => p.id));
+  for (const id of [...m.start, ...m.solution]) if (!phraseIds.has(id)) problems.push(`${file}: modify: no phrase "${id}"`);
+  const target = data.skills.find((s) => s.name === m.skill);
+  if (!target) problems.push(`${file}: modify.skill "${m.skill}" is not in the Skills list`);
+  const startDesc = composeDescription(m.phrases, m.start);
+  if (pickerGoalsMet(m.goals, data.requests, startDesc).every(Boolean) && startDesc.length <= m.maxLength)
+    problems.push(`${file}: modify: the starting phrases already meet every goal`);
+  const solved = composeDescription(m.phrases, m.solution);
+  pickerGoalsMet(m.goals, data.requests, solved).forEach((ok, i) => {
+    if (!ok) problems.push(`${file}: modify: the solution does not meet "${m.goals[i].label}"`);
+  });
+  if (solved.length > m.maxLength) problems.push(`${file}: modify: the solution is ${solved.length} characters, over ${m.maxLength}`);
+  if (target && target.description !== solved)
+    problems.push(`${file}: the description of "${m.skill}" in the Skills list is not the composed solution`);
+
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'skill-loading')
+      sim.steps.forEach((step, i) => {
+        const scene = step.scene as SkillLoadingScene;
+        const at = `simulation step ${i + 1}`;
+        if (JSON.stringify(scene.skills) !== JSON.stringify(data.skills.map(({ name, description }) => ({ name, description }))))
+          problems.push(`${at}: its Skills are not the Skills of ${file}`);
+        if (!scene.request) {
+          if (scene.loaded) problems.push(`${at}: "${scene.loaded}" is loaded with no request`);
+          return;
+        }
+        const r = known(scene.request.id, at);
+        if (!r) return;
+        if (r.text !== scene.request.text) problems.push(`${at}: the request text is not the text of "${r.id}"`);
+        const want = matching(data.skills, r).map((s) => s.name);
+        if (want.length > 1) problems.push(`${at}: "${r.id}" is matched by more than one Skill`);
+        if ((scene.loaded ?? null) !== (want[0] ?? null))
+          problems.push(`${at}: loads "${scene.loaded ?? 'nothing'}", but the rule loads "${want[0] ?? 'nothing'}"`);
+        if (!scene.loaded && (scene.body || scene.file)) problems.push(`${at}: a body or file with nothing loaded`);
+      });
+  }
+  return problems;
+}
+
+/** Check 17: the Skill «اصنع» sample is a valid SKILL.md named after its folder, and the template is not yet. */
+function checkSkillMake(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const data = lessonJson<SkillMakeData>(dataId, 'skill-make', lang);
+  const file = `skill-make.${lang}.json`;
+  const sample = checkSkill(data.sample.skill, data.folder);
+  for (const r of SKILL_RULES) if (!sample[r]) problems.push(`${file}: the sample SKILL.md fails rule "${r}"`);
+  const template = checkSkill(data.template, data.folder);
+  if (SKILL_RULES.every((r) => template[r])) problems.push(`${file}: the template already passes every rule`);
+  if (!NAME_PATTERN.test(data.folder)) problems.push(`${file}: folder "${data.folder}" is not a valid Skill name`);
+  return problems;
 }
 
 /** Check 14: tools, Predict, Modify and the request-journey simulation follow one rule (src/lib/tool-permissions.ts). */

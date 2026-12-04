@@ -1,0 +1,22 @@
+---
+/**
+ * «أي Skill سيُحمَّل؟» (lesson 1.5). Usage in MDX:
+ *   <SkillPicker id="1-5" part="explore" />   guess which Skill each request loads, then investigate
+ *   <SkillPicker id="1-5" part="modify" />    rebuild a description until the goals are met
+ * Reads src/data/lessons/<id>/skill-picker.<lang>.json (./types.ts).
+ */
+import SkillPickerIsland from './SkillPickerIsland';
+import type { SkillPickerData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<SkillPickerIsland client:visible lessonId={toLessonId(id)} data={lessonJson<SkillPickerData>(id, 'skill-picker', lang)} part={part} lang={lang} />

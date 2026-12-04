@@ -287,6 +287,10 @@
 .lesson-text section.lesson-card { border-top: 1px solid var(--line); padding-block: 22px 24px; }
 .lesson-card + section:not(.lesson-card) { border-top: 0; }
 .lesson-card .section-head h2 { font-size: 20px; }
+/* A wide table in lesson text scrolls inside itself on phones, never the page (DESIGN.md, decisions) */
+@media (max-width: 639.98px) {
+  .lesson-text section table { display: block; max-width: 100%; overflow-x: auto; }
+}
 
 /* «هذا غير واضح»: top of each section, opposite the title; the note card opens under it */
 .section-head { display: flex; align-items: flex-start; gap: 12px; }
@@ -482,3 +486,14 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .journey-decision { font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 980px; }
 .journey-decision.is-approved { background: color-mix(in srgb, var(--green) 18%, transparent); }
 .journey-decision.is-declined { background: color-mix(in srgb, var(--red) 16%, transparent); }
+
+/* «أي Skill سيُحمَّل؟» (lesson 1.5): Skill cards, description phrases, the SKILL.md editor, and the skill-loading simulation */
+.skill-card { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 7px 10px; }
+.skill-chip { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1.6; padding: 0 8px; border-radius: 980px; background: color-mix(in srgb, var(--blue) 14%, transparent); direction: ltr; unicode-bidi: isolate; }
+.reach-opt.skill-phrase { text-align: start; font-size: 13.5px; padding: 6px 10px; }
+.skill-input { min-height: 320px; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 13.5px; line-height: 1.55; }
+.layer.is-skills { --place: var(--sub); }
+.layer.is-body { --place: var(--blue); }
+.skill-listed.is-loaded > code { background: color-mix(in srgb, var(--blue) 18%, transparent); border-radius: 5px; }
+.skill-body { margin: 2px 0 0; white-space: pre-wrap; font: inherit; font-size: 13px; line-height: 1.6; }
+.skill-reply { padding: 6px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); }

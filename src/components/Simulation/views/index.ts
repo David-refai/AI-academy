@@ -6,6 +6,7 @@ import EnvironmentMap from './EnvironmentMap';
 import FourWays from './FourWays';
 import ProbabilityBars from './ProbabilityBars';
 import RequestJourney from './RequestJourney';
+import SkillLoading from './SkillLoading';
 import TemperatureBars from './TemperatureBars';
 
 /**
@@ -20,6 +21,7 @@ export const simulationViews: Record<string, SimulationView> = {
   'four-ways': FourWays as SimulationView,
   'probability-bars': ProbabilityBars as SimulationView,
   'request-journey': RequestJourney as SimulationView,
+  'skill-loading': SkillLoading as SimulationView,
   'temperature-bars': TemperatureBars as SimulationView,
 };
 

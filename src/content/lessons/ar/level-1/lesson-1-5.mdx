@@ -1,0 +1,180 @@
+---
+id: "1.5"
+title: "الـ Skills: اكتب أول Skill لك"
+level: 1
+duration_min: 25
+prerequisites: ["1.4"]
+objectives:
+  - "تعرف متى تضع شيئًا في Skill، ومتى في Prompt أو تعليمات المشروع أو Connector"
+  - "تكتب وصفًا يجعل الـ Agent يختار الـ Skill حين تحتاجه فقط"
+  - "تكتب Skill «حلّل إعلان وظيفة» وتجرّبه في Claude أو Codex"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import SkillPicker from '@/components/SkillPicker/SkillPicker.astro';
+import SkillMake from '@/components/SkillMake/SkillMake.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.5 (UNIT1_PLAN.md): الـ Skills. الأماكن الأربعة؛ التحميل عند الحاجة؛ الوصف يقرر؛ الـ Agent لا يبرمج نفسه؛ أول قطعة في JobAgent.
+    قاعدة الاختيار في هذا التمرين واحدة في src/lib/skill-picker.ts، والفحص 16 يتحقق أن «توقّع» و«عدّل» والمحاكاة تتبعها.
+    قواعد SKILL.md التي يفحصها المتصفح في src/lib/skill-md.ts، واسم الملف داخل الـ ZIP ثابت واحد فيه (SKILL_FILE_NAME)، والفحص 17.
+    المصادر (تحقّقت منها في 2026-12-04):
+    المعيار:
+    - https://agentskills.io/specification — مجلد فيه SKILL.md؛ الحقلان المطلوبان name و description؛ name من 1 إلى 64 حرفًا من a-z و 0-9 والشرطة، لا يبدأ ولا ينتهي بشرطة ولا «--»، ويطابق اسم المجلد؛ description حتى 1024 حرفًا ويقول ماذا يفعل ومتى يُستعمل؛ الحقول الاختيارية license و compatibility و metadata و allowed-tools؛ SKILL.md أقل من 500 سطر؛ التحميل عند الحاجة: الاسم والوصف عند البدء، ثم المحتوى حين يُفعَّل، ثم الملفات حين تلزم؛ أداة التحقق skills-ref validate
+    - https://agentskills.io/what-are-skills و https://agentskills.io — معيار مفتوح طوّرته Anthropic؛ لا رقم نسخة مذكور
+    Claude:
+    - https://support.claude.com/en/articles/12512176-what-are-skills — الـ Skills في Free و Pro و Max و Ultra و Team و Enterprise، وتحتاج «Code execution and file creation»؛ Claude يختارها تلقائيًا؛ Skills جاهزة لـ Excel و Word و PowerPoint و PDF «available to all users»
+    - https://support.claude.com/en/articles/12512180-use-skills-in-claude — Settings ثم Capabilities؛ Customize ثم Skills؛ إن لم يستعملها Claude فاطلبها صراحة؛ «Only install skills only from trusted sources»
+    - https://support.claude.com/en/articles/12512198-how-to-create-custom-skills — «+» ثم «+ Create skill» ثم «Upload a skill»؛ ZIP فيه المجلد في جذره، واسم المجلد اسم الـ Skill؛ الصفحة تكتب اسم الملف skill.md؛ name حتى 64 حرفًا، و description حتى 200 حرف
+    - https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory — دليل الـ Skills والـ Connectors والـ Plugins (موضوع 1.6)
+    - https://github.com/anthropics/skills — المستودع الرسمي: docx و xlsx و pptx و pdf و skill-creator و mcp-builder و webapp-testing وغيرها؛ README يقول إن Skills الملفات للخطط المدفوعة، وصفحة المساعدة تقول «available to all users»: الدرس يتبع صفحة المساعدة
+    - https://code.claude.com/docs/en/skills — Claude Code: ~/.claude/skills/<name>/SKILL.md و .claude/skills/؛ الاستدعاء /اسم-الـ-skill
+    OpenAI:
+    - https://learn.chatgpt.com/docs/build-skills (developers.openai.com/codex/skills يحوّل إليها) — Codex مبني على المعيار المفتوح Agent Skills؛ المجلدان $HOME/.agents/skills و .agents/skills في المستودع؛ /skills أو $الاسم؛ يكتشف الـ Skills الجديدة تلقائيًا، وإن لم تظهر فأعد تشغيله؛ $skill-creator و $skill-installer مفعّلان افتراضيًا
+    - https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan — Codex في كل خطط ChatGPT، ومنها Free و Go (Codex Cloud ليس في Free و Go)
+    - https://learn.chatgpt.com/docs/codex/cli — التثبيت على macOS و Linux: curl -fsSL https://chatgpt.com/codex/install.sh | sh، ثم codex و «Sign in with ChatGPT». أمر Windows لم أتحقق منه: الدرس يحيل إلى الصفحة
+    - https://help.openai.com/en/articles/20001066-skills-in-chatgpt — الـ Skills في ChatGPT لـ Business و Enterprise و Healthcare و Edu فقط */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+حتى الآن عندك ثلاثة أماكن تعطي فيها الـ Agent شيئًا: الـ Prompt في محادثة (<LessonRef id="1.2" />)، وتعليمات المشروع (<LessonRef id="1.3" />)، والـ Connector (<LessonRef id="1.4" />). وهذا الدرس يضيف الرابع: <Term id="skill">Skill</Term>.
+
+| المكان | ماذا تضع فيه | متى يصل إلى الـ Agent |
+|---|---|---|
+| Prompt في محادثة | طلب هذه المرة | في هذه المحادثة فقط |
+| تعليمات المشروع | ما تحتاجه دائمًا: «اكتب بالعربية وباختصار» | في كل محادثة في المشروع |
+| Connector | قدرة على خدمة: Drive أو Gmail | حين يحتاج أدواتها |
+| **Skill** | **طريقة عمل تحتاجها أحيانًا**: كيف تحلّل إعلان وظيفة، خطوة بخطوة، بصيغة ثابتة | **حين يناسب الطلب وصفَه فقط** |
+
+**الـ Skill مجلد فيه ملف `SKILL.md`.** في أوله <Term id="frontmatter">رأس</Term> فيه سطران: `name` (اسم المجلد) و `description` (ماذا يفعل ومتى يُستعمل). وتحته الخطوات. ويمكن أن يحمل المجلد ملفات أخرى: أمثلة، أو قوائم، أو سكربتات.
+
+**ما الذي يجعله مختلفًا؟** <Term id="progressive-disclosure">التحميل عند الحاجة</Term>: الـ Agent يرى من كل Skill اسمه ووصفه فقط. فإن ناسب طلبك وصفَ Skill، حمّل خطواته، ثم يفتح ملفاته حين تطلبها الخطوات. لذلك تستطيع أن تفعّل Skills كثيرة دون أن تملأ كل محادثة بها. وصيغته معيار مفتوح اسمه <Term id="agent-skills">Agent Skills</Term>، فالـ Skill نفسه يعمل في Claude و Claude Code و Codex.
+
+**الوصف يقرر.** الـ Agent لا يقرأ الخطوات قبل أن يختار. يقرأ الوصف فقط، كما قرأ وصف كل أداة في <LessonRef id="1.0" />. فإن كان الوصف غامضًا، لم يُستعمل الـ Skill حين تحتاجه، أو استُعمل حين لا تحتاجه.
+
+**مفهوم شائع خاطئ:** «الـ Agent يبرمج نفسه». ما يحدث فعلًا أبسط: الـ Agent يستطيع أن **يكتب Skill**، أي ملف تعليمات، ثم يستعمله لاحقًا. النموذج نفسه لا يتغيّر. و skill-creator مثال حي: Skill يساعدك على كتابة Skills.
+
+**Skills جاهزة مفيدة:**
+
+| الـ Skill | أين | متى تستعمله | مثال طلب |
+|---|---|---|---|
+| Excel و Word و PowerPoint و PDF | جاهزة في Claude، لكل المستخدمين بحسب صفحة المساعدة | حين تريد ملفًا لا نصًا | «حوّل قائمة الوظائف التي قدّمت لها إلى ملف Excel» |
+| skill-creator | مفعّل في Codex (`$skill-creator`)، وفي المستودع `anthropics/skills` | حين تريد Skill جديدًا ولا تعرف من أين تبدأ | «ساعدني أكتب Skill يراجع سيرتي الذاتية» |
+| mcp-builder | المستودع `anthropics/skills` | حين تبني خادم MCP | «ابنِ خادم MCP يقرأ ملفات CSV» |
+| webapp-testing | المستودع `anthropics/skills` | حين تختبر موقعًا تبنيه على جهازك | «افتح موقعي المحلي وجرّب صفحة التسجيل» |
+
+<Note>**قبل أن تثبّت Skill كتبه غيرك:** الـ Skill قد يحمل سكربتات تعمل على جهازك. توثيق Claude نفسه يقول: ثبّت الـ Skills من مصادر تثق بها فقط. كيف تقرؤه وتثبّته بأمان في <LessonRef id="1.6" />. في هذا الدرس تكتب Skill بنفسك.</Note>
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="ماذا يرى الـ Agent من الـ Skills؟">
+
+ثلاثة Skills مفعّلة، وطلبان. راقب ما يدخل سياق الـ Agent في كل خطوة، وما لا يدخل.
+
+<Simulation id="1-5" />
+
+<p class="text-[13.5px] text-sub">في المحاكاة يُختار الـ Skill إن ذكر وصفه الطلب. النموذج الحقيقي يختار بالمعنى، وقد يختاره أو لا.</p>
+
+</Section>
+
+{/* 5. توقّع ثم افحص */}
+<Section id="predict" title="توقّع وافحص: أي Skill سيُحمَّل؟" stage="1–2" stageName="Predict · Investigate">
+
+<SkillPicker id="1-5" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: أصلح الوصف" stage="3" stageName="Modify">
+
+<SkillPicker id="1-5" part="modify" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: Skill «حلّل إعلان وظيفة»" stage="4–5" stageName="Make">
+
+<SkillMake id="1-5" />
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-5" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+في <LessonRef id="1.0" /> اختار الـ Agent الأداة من وصفها، وهنا يختار الـ Skill من وصفه بالطريقة نفسها. وفي <LessonRef id="1.2" /> كتبت العناصر الخمسة لطلب واحد، وفي الـ Skill تكتبها مرة واحدة لكل إعلان قادم. وفي <LessonRef id="1.3" /> وضعت في تعليمات المشروع ما يلزم دائمًا، والـ Skill لما يلزم أحيانًا. هذا Skill أول قطعة في JobAgent: يحلّل الإعلانات في كل مرحلة قادمة. وفكرة «ما يدخل السياق ومتى» هي أساس هندسة السياق في <LessonRef id="4.1" />.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا (المصادر في أول الملف) */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني: ارفع الـ ZIP الذي نزّلته في «اصنع»، وجرّبه على إعلان وظيفة حقيقي.
+
+<ToolTabs>
+<Fragment slot="claude">
+
+1. افتح [claude.ai](https://claude.ai)، ثم Settings ثم Capabilities، وتأكد أن «Code execution and file creation» مفعّل. الـ Skills تحتاجه.
+2. افتح Customize ثم Skills، واضغط «+» ثم «+ Create skill»، ثم «Upload a skill»، واختر `analyze-job-ad.zip`.
+3. افتح محادثة في مشروع JobAgent الذي أنشأته في <LessonRef id="1.3" />، والصق نص إعلان وظيفة، واكتب: «حلّل هذا الإعلان».
+4. إن لم يُستعمل الـ Skill، فحسّن الوصف، أو اطلبه بالاسم: «استعمل Skill analyze-job-ad».
+5. إن لم تعد تحتاجه، فأوقفه من Customize ثم Skills.
+
+</Fragment>
+<Fragment slot="openai">
+
+في ChatGPT نفسه الـ Skills لخطط Business و Enterprise و Healthcare و Edu فقط. لذلك جرّبه في **Codex**: متاح في كل خطط ChatGPT، ومنها المجانية.
+
+1. ثبّت Codex. على macOS و Linux، اقرأ السكربت أولًا (افتح [الرابط](https://chatgpt.com/codex/install.sh) في المتصفح)، ثم شغّل في الطرفية:
+   ```bash
+   curl -fsSL https://chatgpt.com/codex/install.sh | sh
+   ```
+   وعلى Windows اتبع [صفحة التثبيت الرسمية](https://learn.chatgpt.com/docs/codex/cli).
+2. شغّل `codex`، واختر «Sign in with ChatGPT».
+3. فكّ الـ ZIP في `~/.agents/skills/`، حتى يصير الملف في `~/.agents/skills/analyze-job-ad/SKILL.md`.
+4. في Codex اكتب `/skills` لترى الـ Skill في القائمة. إن لم يظهر، فأغلق Codex وشغّله مرة أخرى.
+5. اطلب: «حلّل هذا الإعلان» مع نص الإعلان، أو اطلبه بالاسم: `$analyze-job-ad`.
+
+</Fragment>
+</ToolTabs>
+
+| | Claude المجاني | Claude المدفوع | ChatGPT | Codex |
+|---|---|---|---|---|
+| Skills تكتبها أنت | نعم | نعم | Business و Enterprise و Healthcare و Edu فقط | نعم، في كل خطط ChatGPT |
+| حد الوصف | 200 حرف | 200 حرف | — | 1024 حرفًا (حد المعيار) |
+| Skills جاهزة | Excel و Word و PowerPoint و PDF | Excel و Word و PowerPoint و PDF | — | `$skill-creator` و `$skill-installer` |
+
+<Note>**صراحة:** صفحة Claude تكتب اسم الملف `skill.md`، والمعيار يكتبه `SKILL.md`. الـ ZIP في «اصنع» يتبع المعيار. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- ما تحتاجه دائمًا: تعليمات المشروع. وطريقة عمل تحتاجها أحيانًا: Skill.
+- الـ Agent يرى اسم الـ Skill ووصفه فقط قبل أن يختار. فاكتب في الوصف ماذا يفعل ومتى يُستعمل، ولا شيء أوسع.
+- Skill تكتبه مرة يعمل في كل أداة تتبع المعيار. وما كتبه غيرك تقرؤه قبل أن تثبّته.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

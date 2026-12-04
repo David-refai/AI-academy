@@ -83,6 +83,7 @@
 - **جدول أهم الـ Skills الجاهزة** (يُتحقق منه ويُحدَّث وقت كتابة الدرس، مع تاريخ التحقق): الـ Skills الرسمية للملفات (Word و Excel و PowerPoint و PDF)، و**skill-creator** (موجودة في Claude و ChatGPT، تساعدك على كتابة Skills جديدة)، وأمثلة من المستودع الرسمي `anthropics/skills`. لكل Skill: متى تستخدمها، ومثال طلب حقيقي.
 - **تصحيح مفهوم شائع:** الـ Agent لا "يبرمج نفسه" بمعنى أنه يغيّر النموذج. هو يكتب Skills وتعليمات يستخدمها لاحقًا (skill-creator مثال حي).
 - **PRIMM:** Skill جاهزة ← توقّع متى سيستخدمها (من الوصف) ← جرّب ← افحص ← عدّل الوصف ← اكتب Skill "حلّل إعلان وظيفة".
+- **كما كُتب (2026-12-04):** الأماكن الأربعة (Prompt، وتعليمات المشروع، والـ Connector، والـ Skill) في جدول. «توقّع» ثلاثة Skills (`xlsx` و`analyze-job-ad` و`cover-letter`) وأربعة طلبات، أحدها لا يحمّل شيئًا. «عدّل» تركيب وصف من عبارات حتى يُحمَّل لطلبي التحليل ولا يُحمَّل لرسالة التقديم، في 200 حرف. «اصنع» محرر `SKILL.md` بفحوص المتصفح، وتنزيل ZIP، وتجربة في Claude أو Codex. أمان الـ Skills من الخارج جملة واحدة وإشارة إلى 1.6.
 
 ### 1.6 Skills من الخارج والـ Plugins
 - **الهدف:** تجد Skills و Plugins جاهزة، وتقرؤها، وتثبّتها بأمان في كل أداة.
@@ -94,7 +95,7 @@
   - **Codex:** الـ Skills في المستودع وفي إعداداتك، والـ Plugins.
   - نفس الـ Skill في الأدوات الثلاث (المعيار المفتوح).
 - **الـ Plugins:** ما هي، ومتى تحتاج Plugin بدل Skill منفردة، والفرق بين الـ Marketplace والمتجر.
-- **تطبيق:** ثبّت Skill رسمية من GitHub بعد قراءتها، ثم Skill "حلّل إعلان وظيفة" التي كتبتها في 1.5، في Claude و Codex.
+- **تطبيق:** ثبّت Skill رسمية من GitHub بعد قراءتها (في Codex بـ `$skill-installer`، وفي Claude بالرفع أو من الدليل)، وراجع أين وضعت Skill "حلّل إعلان وظيفة" من 1.5 في Claude و Codex. الـ Skill نفسه كُتب وجُرّب في 1.5، فلا يُعاد هنا. وأمان الـ Skills من الخارج (القراءة قبل التثبيت، والسكربتات، والـ Plugins) كله هنا، وفي 1.5 جملة واحدة فقط.
 
 ### 1.7 أدوات البرمجة بالـ Agents وكيف تعمل معها
 - **الهدف:** تعرف خريطة الأدوات، وتعمل مع أي منها كما يعمل المحترفون.
@@ -144,6 +145,11 @@
 | 2026-12-04 | **الدرس 1.4، الأسماء:** «Connector» اسم واحد في الدرس، مع جملة: في ChatGPT تجدها في قائمة Plugins، والـ Plugin حزمة أكبر تُعرَّف في 1.6. و«التعليمات المخفية» (Prompt injection) تُقدَّم هنا بمستوى مبتدئ، ومحاكاة الصفحة والتفاصيل في 1.9 | اسم عربي واحد لكل مفهوم، ولا تكرار بين الدرسين |
 | 2026-12-04 | **الدرس 1.4، عادة الأمان:** آخر خطوة في «جرّبها حقيقيًا» لكل أداة «افصل الـ Connector إن لم تعد تحتاجه» بمسارها الموثّق، ونقطة في الخلاصة: كل Connector باب مفتوح، افتح ما تحتاجه فقط وأغلقه بعدها. والتجربة على Google Drive لا Gmail: البريد مليء برسائل كتبها آخرون، وهي باب التعليمات المخفية، فابدأ بمصدر تتحكم أنت في محتواه | أقل صلاحيات ممكنة، ولأقصر وقت |
 | 2026-12-04 | **الدرس 1.4، الطول:** Agents المتصفح والحاسوب قسم بجدول، وخطوة أخيرة في المحاكاة، بلا تمرين خاص بها | البقاء في 25 دقيقة |
+| 2026-12-04 | **الدرس 1.5، التوثيق مقابل الخطة:** حد وصف الـ Skill في Claude 200 حرف (المعيار 1024)، فالدرس والفحص بـ 200. و skill-creator لا تذكره صفحات مساعدة Claude: موجود في المستودع `anthropics/skills`، ومفعّل في Codex (`$skill-creator`). والـ Skills في ChatGPT لـ Business و Enterprise و Healthcare و Edu فقط، فالتجربة الثانية في Codex (كل خطط ChatGPT، ومنها المجانية). و Skills الملفات «available to all users» في صفحة المساعدة، و README المستودع يقول الخطط المدفوعة: الدرس يتبع صفحة المساعدة | التوثيق هو المرجع إن خالف الخطة |
+| 2026-12-04 | **الدرس 1.5، اسم الملف:** `SKILL.md` كما يكتبه المعيار و Claude Code و Codex، مع ملاحظة صريحة أن صفحة Claude تكتبه `skill.md`. والاسم داخل الـ ZIP ثابت واحد `SKILL_FILE_NAME` في `src/lib/skill-md.ts`، فتغييره سطر واحد إن تبيّن أن تطبيق Claude لا يقبله | تعارض بين مصدرين رسميين، يُحسم بالتجربة |
+| 2026-12-04 | **الدرس 1.5، قاعدة الاختيار:** في التمرين يُختار الـ Skill إن ذكر وصفه الطلب (`src/lib/skill-picker.ts`، والفحص 16)، مع ملاحظة صريحة بجانب «توقّع» و«عدّل» وتحت المحاكاة: النموذج الحقيقي يختار بالمعنى، وقد يختاره أو لا؛ إن لم يُستعمل، حسّن الوصف أو اطلبه بالاسم | الإجابة الصحيحة لا تعاقب سلوكًا حقيقيًا |
+| 2026-12-04 | **الدرس 1.5، بلا أرقام Tokens** للتحميل عند الحاجة (الـ Token في 2.3): «الاسم والوصف دائمًا، والمحتوى حين يلزم، والملفات حين تطلبها الخطوات» | لا يفترض الدرس ما يأتي بعده |
+| 2026-12-04 | **الدرس 1.6 يتغير تبعًا لـ 1.5:** الـ Skill «حلّل إعلان وظيفة» كُتب وجُرّب في 1.5؛ و1.6 للـ Skills والـ Plugins من الخارج وأمانها و`$skill-installer` | لا تكرار بين الدرسين |
 
 ## المصادر (تحقق 2026-12-03)
 - Claude Skills: https://support.claude.com/en/articles/12512176-what-are-skills ، https://support.claude.com/en/articles/12512180-use-skills-in-claude
@@ -154,6 +160,9 @@
 - ChatGPT: التطبيقات وصلاحياتها https://help.openai.com/en/articles/11487775 ، https://help.openai.com/articles/20001495 ، الفصل https://help.openai.com/articles/20001494 ، Google Drive https://help.openai.com/articles/10929079 ، Work https://help.openai.com/en/articles/11752874 ، المتصفح السحابي https://help.openai.com/articles/20001280 ، تقاعد Atlas https://help.openai.com/en/articles/12591856 (تحقق 2026-12-04)
 - Claude Code: الذاكرة و CLAUDE.md https://code.claude.com/docs/en/memory ، أفضل الممارسات https://code.claude.com/docs/en/best-practices ، Skills https://code.claude.com/docs/en/skills ، Plugins https://code.claude.com/docs/en/plugins/overview ، تثبيت Plugins https://code.claude.com/docs/en/plugins/install ، marketplaces Anthropic https://code.claude.com/docs/en/plugins/anthropic-marketplaces
 - ChatGPT Skills: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
+- معيار Agent Skills (تحقق 2026-12-04): https://agentskills.io/specification ، https://agentskills.io/what-are-skills
+- كتابة Skill ورفعه في Claude (تحقق 2026-12-04): https://support.claude.com/en/articles/12512198-how-to-create-custom-skills ، المستودع https://github.com/anthropics/skills
+- Codex Skills والتثبيت (تحقق 2026-12-04): https://learn.chatgpt.com/docs/build-skills ، https://learn.chatgpt.com/docs/codex/cli
 - ChatGPT Projects والذاكرة: https://help.openai.com/en/articles/10169521-projects-in-chatgpt ، https://help.openai.com/en/articles/8590148
 - ChatGPT و MCP: https://help.openai.com/en/articles/12584461
 - Codex مع خطط ChatGPT: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan ، AGENTS.md: https://developers.openai.com/codex/guides/agents-md

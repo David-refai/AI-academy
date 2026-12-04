@@ -1,0 +1,20 @@
+---
+/**
+ * «اصنع» for a Skill (lesson 1.5). Usage in MDX:  <SkillMake id="1-5" />
+ * Reads src/data/lessons/<id>/skill-make.<lang>.json (./types.ts). The learner's SKILL.md is a draft
+ * in ProgressStore under "<id>-make".
+ */
+import SkillMakeIsland from './SkillMakeIsland';
+import type { SkillMakeData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<SkillMakeIsland client:visible lessonId={toLessonId(id)} draftId={`${id}-make`} data={lessonJson<SkillMakeData>(id, 'skill-make', lang)} lang={lang} />
