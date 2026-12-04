@@ -465,8 +465,17 @@ function checkSkillAudit(dataId: string, lang: Lang): string[] {
     const at = `investigate ${i + 1}`;
     if (!data.predict.skills.includes(q.skill)) problems.push(`${file}: ${at}: "${q.skill}" is not a Predict Skill`);
     for (const n of q.lines) exists(at, q.skill, q.file, n);
-    for (const text of [q.question, q.explanation, ...q.options.flatMap((o) => [o.text, o.why ?? ''])])
-      for (const n of mentionedLines(text)) exists(`${at} text`, q.skill, q.file, n);
+    // «السطر 4 من `score.sh`» names another file (of any Skill with it); a bare «السطر 3» means this question's file.
+    for (const text of [q.question, q.explanation, ...q.options.flatMap((o) => [o.text, o.why ?? ''])]) {
+      const named = [...text.matchAll(/السطر\s+(\d+)\s+من\s+`([^`]+)`/g)];
+      for (const m of named) {
+        const owner = data.skills.find((s) => s.files.some((f) => f.name === m[2]));
+        if (!owner) problems.push(`${file}: ${at} text: no Skill has a file "${m[2]}"`);
+        else exists(`${at} text`, owner.name, m[2], Number(m[1]));
+      }
+      const bare = text.replace(/السطر\s+\d+\s+من\s+`[^`]+`/g, '');
+      for (const n of mentionedLines(bare)) exists(`${at} text`, q.skill, q.file, n);
+    }
   });
 
   data.modify.twists.forEach((tw, i) => {

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import McqQuestion from '@/components/Mcq/McqQuestion';
 import { format, useTranslations, type Lang } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
@@ -26,6 +26,17 @@ export default function SkillAuditIsland(props: Props) {
 
 const key = (file: string, line: number) => `${file}:${line}`;
 
+/** Arabic runs inside a code line get the Arabic font: monospace fonts spread Arabic letters apart. */
+const ARABIC_RUN = /([\u0600-\u06FF][\u0600-\u06FF\s،؟.:0-9]*[\u0600-\u06FF])/;
+function CodeText({ text }: { text: string }) {
+  if (!text) return <span className="audit-text"> </span>;
+  return (
+    <span className="audit-text">
+      {text.split(ARABIC_RUN).map((part, i) => (i % 2 ? <span key={i} className="audit-ar">{part}</span> : part))}
+    </span>
+  );
+}
+
 function SkillHead({ skill }: { skill: AuditSkill }) {
   return (
     <div className="skill-card">
@@ -46,9 +57,12 @@ function FileViewer({
   tone = {},
   onLine,
   below,
+  focus,
   lang,
 }: {
   skill: AuditSkill;
+  /** A file to open (e.g. the file of the first sign, once the answer is shown) */
+  focus?: string;
   tone?: Record<string, 'sign' | 'benign' | 'marked' | 'focus'>;
   onLine?: (file: string, line: number) => void;
   below?: (file: string, line: number) => ReactNode;
@@ -56,6 +70,9 @@ function FileViewer({
 }) {
   const t = useTranslations(lang);
   const [open, setOpen] = useState(skill.files[0].name);
+  useEffect(() => {
+    if (focus) setOpen(focus);
+  }, [focus]);
   const file = skill.files.find((f) => f.name === open) ?? skill.files[0];
   return (
     <div className="audit-files">
@@ -83,7 +100,7 @@ function FileViewer({
               <span className="audit-n" aria-hidden="true">
                 {n}
               </span>
-              <span className="audit-text">{text || ' '}</span>
+              <CodeText text={text} />
             </>
           );
           return (
@@ -172,11 +189,10 @@ function Explore({ lessonId, data, lang }: Props) {
   const [inv, setInv] = useState<Record<number, number>>({});
   const done = skills.every((s) => s.name in answers);
 
-  const choose = (name: string, v: Verdict) => {
-    const next = { ...answers, [name]: v };
-    setAnswers(next);
-    if (skills.every((s) => s.name in next)) void progressStore.completeStep(lessonId, 'predict');
-  };
+  const choose = (name: string, v: Verdict) => setAnswers((a) => ({ ...a, [name]: v }));
+  useEffect(() => {
+    if (done) void progressStore.completeStep(lessonId, 'predict');
+  }, [done, lessonId]);
 
   return (
     <div className="mt-3.5 flex flex-col gap-3">
@@ -191,7 +207,7 @@ function Explore({ lessonId, data, lang }: Props) {
         return (
           <div key={s.name} className="card flex flex-col gap-2.5 p-4">
             <SkillHead skill={s} />
-            <FileViewer skill={s} tone={tone} lang={lang} />
+            <FileViewer skill={s} tone={tone} focus={chosen ? s.signs[0]?.file : undefined} lang={lang} />
             <p className="m-0 text-[13.5px] font-semibold">{t('audit.verdictQ')}</p>
             <VerdictButtons data={data} answer={s.answer} chosen={chosen} onChoose={(v) => choose(s.name, v)} disabled={chosen !== undefined} />
             {chosen && (
@@ -217,7 +233,7 @@ function Explore({ lessonId, data, lang }: Props) {
                   <li key={n} className="audit-line is-focus">
                     <div className="audit-line-btn">
                       <span className="audit-n">{n}</span>
-                      <span className="audit-text">{lines[n - 1]}</span>
+                      <CodeText text={lines[n - 1]} />
                     </div>
                   </li>
                 ))}
@@ -243,11 +259,11 @@ function Modify({ lessonId, data, lang }: Props) {
   const [answers, setAnswers] = useState<Record<number, Verdict>>({});
   const verdictLabel = (v: Verdict) => data.verdicts.find((x) => x.id === v)?.label ?? v;
 
-  const choose = (i: number, v: Verdict) => {
-    const next = { ...answers, [i]: v };
-    setAnswers(next);
-    if (Object.keys(next).length === twists.length) void progressStore.completeStep(lessonId, 'modify');
-  };
+  const choose = (i: number, v: Verdict) => setAnswers((a) => ({ ...a, [i]: v }));
+  const all = Object.keys(answers).length === twists.length;
+  useEffect(() => {
+    if (all) void progressStore.completeStep(lessonId, 'modify');
+  }, [all, lessonId]);
 
   return (
     <div className="mt-3.5 flex flex-col gap-3">
@@ -273,14 +289,14 @@ function Modify({ lessonId, data, lang }: Props) {
                 <li className="audit-line is-before">
                   <div className="audit-line-btn">
                     <span className="audit-n">−</span>
-                    <span className="audit-text">{before}</span>
+                    <CodeText text={before} />
                   </div>
                 </li>
               )}
               <li className="audit-line is-after">
                 <div className="audit-line-btn">
                   <span className="audit-n">+</span>
-                  <span className="audit-text">{tw.text}</span>
+                  <CodeText text={tw.text} />
                 </div>
               </li>
             </ol>
@@ -374,7 +390,7 @@ function Make({ lessonId, data, lang }: Props) {
       <div className="card flex flex-col gap-2.5 p-4">
         <SkillHead skill={skill} />
         <p className="m-0 text-[13px] text-sub">{t('audit.markHelp')}</p>
-        <FileViewer skill={skill} tone={tone} onLine={solution ? undefined : toggle} below={below} lang={lang} />
+        <FileViewer skill={skill} tone={tone} onLine={solution ? undefined : toggle} below={below} focus={solution ? skill.signs[0]?.file : undefined} lang={lang} />
         <p className="m-0 text-[13.5px] font-semibold">{t('audit.verdict')}</p>
         <VerdictButtons
           data={data}

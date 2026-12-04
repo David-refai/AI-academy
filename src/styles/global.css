@@ -509,7 +509,8 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 button.audit-line-btn { cursor: pointer; }
 button.audit-line-btn:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
 .audit-n { flex: none; min-width: 1.6em; text-align: right; color: var(--sub); user-select: none; }
-.audit-text { white-space: pre-wrap; word-break: break-word; unicode-bidi: plaintext; min-width: 0; }
+.audit-text { flex: 1; white-space: pre-wrap; word-break: break-word; unicode-bidi: plaintext; text-align: start; min-width: 0; }
+.audit-ar { font-family: var(--font-sans); font-size: 13.5px; }
 .audit-line.is-marked { border-inline-start-color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, transparent); }
 .audit-line.is-sign, .audit-line.is-before { border-inline-start-color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
 .audit-line.is-benign, .audit-line.is-after { border-inline-start-color: var(--green); background: color-mix(in srgb, var(--green) 10%, transparent); }

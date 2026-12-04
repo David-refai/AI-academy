@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useTranslations } from '@/i18n';
+import { dirOf, useTranslations } from '@/i18n';
 import { renderInline } from '@/lib/inline-markup';
 import type { SimulationViewProps } from '../types';
 
@@ -62,7 +62,7 @@ export default function SkillScript({ scene, caption, lang }: SimulationViewProp
                 SKILL.md
               </code>
             </span>
-            <pre className="skill-body" dir="auto">
+            <pre className="skill-body" dir={dirOf(lang)}>
               {scene.body}
             </pre>
           </motion.div>
@@ -98,7 +98,7 @@ export default function SkillScript({ scene, caption, lang }: SimulationViewProp
           <motion.div key="leaves" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }} className="script-leak">
             <span aria-hidden="true">⚠</span>
             <code dir="ltr">{scene.leaves.what}</code>
-            <span aria-hidden="true">→</span>
+            <span aria-hidden="true">{dirOf(lang) === 'rtl' ? '←' : '→'}</span>
             <code dir="ltr">{scene.leaves.to}</code>
             <span className="text-sub">{t('script.leaves')}</span>
           </motion.div>
