@@ -1,0 +1,22 @@
+---
+/**
+ * «هل يصل؟» (lesson 1.3). Usage in MDX:
+ *   <ContextReach id="1-3" part="explore" />   guess what reaches a new chat, then investigate
+ *   <ContextReach id="1-3" part="modify" />    put every item where it reaches what the goals ask
+ * Reads src/data/lessons/<id>/context-reach.<lang>.json (./types.ts).
+ */
+import ContextReachIsland from './ContextReachIsland';
+import type { ContextReachData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ContextReachIsland client:visible lessonId={toLessonId(id)} data={lessonJson<ContextReachData>(id, 'context-reach', lang)} part={part} lang={lang} />

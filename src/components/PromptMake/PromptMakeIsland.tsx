@@ -85,7 +85,7 @@ export default function PromptMakeIsland({ lessonId, draftId, data, lang }: Prop
 
       <div className="card flex flex-col gap-2 p-4">
         <label htmlFor={`${draftId}-text`} className="text-[12.5px] text-sub">
-          {t('make.label')}
+          {data.label ?? t('make.label')}
         </label>
         <textarea
           id={`${draftId}-text`}

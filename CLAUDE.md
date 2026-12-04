@@ -69,5 +69,7 @@ npm run check      # فحص الأنواع (TypeScript + Astro)
 - [x] الدرس 1.0 "أول Agent لك": Mock LLM بشكل OpenAI يدعم `tool_calls` (`src/lib/mock-llm/`)، وساحة الـ Agent (توقّع وافحص وعدّل وجرّب أيضًا)، ومحاكاة حلقة الـ Agent، وتبويبات Claude · OpenAI، وفحص بناء يقارن الدرس بما يفعله الـ Mock
 - [x] الدرس 1.1 "Chatbot و Assistant و Workflow و Agent: ما الفرق؟": محاكاة `four-ways` (المهمة نفسها بالطرق الأربع)، ومكوّن `Classify` (صنّف المواقف ثم عدّلها)، والفحص 10، وحذف "1.1" من redirect
 - [x] الدرس 1.2 "السياق هو كل شيء": بطاقات الـ Prompt (`ContextBuilder`) بردود مكتوبة مسبقًا، ومحاكاة `context-build`، و«اصنع» لـ Prompt حقيقي (`PromptMake`) مع Prompt نموذجي، والفحص 11، وحذف "1.2" من redirect
-- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.3–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
+- [x] `LessonRef`: الإشارة إلى درس أو وحدة (`<LessonRef id="2.3" />`، و `[[2.3]]` في JSON) رابطًا إن كان الدرس مكتوبًا، والفحص 12، واستبدال الإشارات في كل الدروس المكتوبة
+- [x] الدرس 1.3 "Projects والذاكرة": قاعدة «هل يصل؟» (`ContextReach`)، ومحاكاة `context-layers`، و«اصنع» لتعليمات Project (`PromptMake`)، والفحص 13
+- [ ] بقية الوحدة 1 "استخدم الـ Agents باحتراف" (1.4–1.9، `CURRICULUM.md` و `UNIT1_PLAN.md`) حسب قواعدها في `LESSON_TEMPLATE.md` (Claude و Claude Code، و ChatGPT و Codex، و`verified` مع رابط التوثيق). **كل معلومة عن الأدوات تُتحقق من التوثيق الرسمي وقت كتابة الدرس، حتى لو كانت في `UNIT1_PLAN.md`**
 - [ ] بقية دروس المستويات 0–2

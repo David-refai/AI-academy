@@ -1,6 +1,7 @@
 import type { SimulationView } from '../types';
 import AgentLoop from './AgentLoop';
 import ContextBuild from './ContextBuild';
+import ContextLayers from './ContextLayers';
 import EnvironmentMap from './EnvironmentMap';
 import FourWays from './FourWays';
 import ProbabilityBars from './ProbabilityBars';
@@ -13,6 +14,7 @@ import TemperatureBars from './TemperatureBars';
 export const simulationViews: Record<string, SimulationView> = {
   'agent-loop': AgentLoop as SimulationView,
   'context-build': ContextBuild as SimulationView,
+  'context-layers': ContextLayers as SimulationView,
   'environment-map': EnvironmentMap as SimulationView,
   'four-ways': FourWays as SimulationView,
   'probability-bars': ProbabilityBars as SimulationView,

@@ -432,3 +432,33 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 /* A reference to another lesson or unit (LessonRef, [[2.3]] in JSON) */
 .lesson-ref { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .lesson-ref:hover { text-decoration-thickness: 2px; }
+
+/* «هل يصل؟» (lesson 1.3): reach grid, place buttons, and the context-layers simulation */
+.reach-chip, .place-chip { display: inline-block; font-size: 11.5px; font-weight: 600; line-height: 1.6; padding: 0 7px; border-radius: 980px; white-space: nowrap; }
+.reach-chip.is-always { background: color-mix(in srgb, var(--green) 18%, transparent); }
+.reach-chip.is-maybe { background: color-mix(in srgb, var(--amber) 24%, transparent); }
+.reach-chip.is-never { background: color-mix(in srgb, var(--sub) 18%, transparent); }
+.place-chip { background: var(--alt); }
+.place-chip.is-instructions, .layer.is-instructions { --place: var(--blue); }
+.place-chip.is-files, .layer.is-files { --place: var(--green); }
+.place-chip.is-chat, .layer.is-memory { --place: var(--amber); }
+.place-chip.is-temporary { --place: var(--sub); }
+.place-chip[class*="is-"] { background: color-mix(in srgb, var(--place, var(--sub)) 16%, transparent); }
+.reach-grid { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.reach-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 8px 10px; align-items: start; }
+.reach-row + .reach-row { border-top: 1px solid var(--line); }
+.reach-row.is-head { background: var(--alt); font-size: 12px; font-weight: 600; color: var(--sub); }
+.reach-opt { border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 12.5px; padding: 4px 8px; cursor: pointer; text-align: center; }
+.reach-opt:hover { border-color: var(--blue); }
+.reach-opt.is-chosen { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--card)); font-weight: 600; }
+@media (pointer: coarse) { .reach-opt { min-height: 36px; } }
+.reach-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.layers-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 10px; align-items: stretch; }
+@media (max-width: 599.98px) { .layers-wrap { grid-template-columns: minmax(0, 1fr); } }
+.layer { display: flex; flex-direction: column; gap: 2px; padding: 6px 9px; border-radius: 9px; background: var(--card); border-inline-start: 3px solid var(--place, var(--line)); }
+.layer.is-message { --place: var(--ink); }
+.layer.is-missing { opacity: 0.75; border-inline-start-style: dashed; }
+.layer.is-missing > :last-child { text-decoration: line-through; text-decoration-color: var(--sub); }
+.layer-from { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--sub); }
+.layer-saved { margin: 8px 0 0; padding: 6px 9px; border-radius: 9px; border: 1px dashed var(--amber); font-size: 13px; }
+.layer-model { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }

@@ -1,0 +1,160 @@
+---
+id: "1.3"
+title: "Projects والذاكرة"
+level: 1
+duration_min: 20
+prerequisites: ["1.2"]
+objectives:
+  - "تتوقع ما يصل إلى محادثة جديدة: تعليمات المشروع وملفاته دائمًا، والذاكرة أحيانًا"
+  - "تضع كل معلومة في مكانها، وتعرف متى تستخدم المحادثة المؤقتة"
+  - "تنشئ Project لـ JobAgent بتعليمات وسيرتك الذاتية"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import LessonRef from '@/components/Lesson/LessonRef.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import ContextReach from '@/components/ContextReach/ContextReach.astro';
+import PromptMake from '@/components/PromptMake/PromptMake.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.3 (UNIT1_PLAN.md): ما يصل إلى محادثة جديدة. ثلاث طبقات تُضاف إلى السياق: تعليمات المشروع وملفاته (يكتبها الطالب، تصل دائمًا)، والذاكرة (يكتبها الـ Agent، قد تصل). لا شيء منها تدريب.
+    قاعدة «هل يصل؟» واحدة في src/lib/context-reach.ts، والفحص 13 يتحقق أن «توقّع» و«عدّل» والمحاكاة تتبعها.
+    المصادر (تحقّقت منها في 2026-12-04):
+    - https://support.claude.com/en/articles/9517075-what-are-projects — Projects للجميع، والمجاني حتى 5 مشروعات؛ ملفات المشروع الكبيرة (RAG) في الخطط المدفوعة
+    - https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects — «+ New Project»، و Project coordinator يُطفأ لمشروع عادي؛ «Set project instructions» ثم «Save instructions»؛ زر «+» لملفات المشروع؛ المحادثات في المشروع لا تتشارك السياق إلا عبر ملفات المشروع
+    - https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context — الذاكرة مفعّلة تلقائيًا للمجاني و Pro و Max و Ultra؛ البحث في المحادثات للخطط المدفوعة، وداخل المشروع يبحث في محادثاته فقط؛ لكل مشروع ذاكرته، وما يُحفظ فيه قد يصل إلى المحادثات خارج المشروعات إلا إن أُطفئ «Use account memory»؛ Settings ثم Your Claude ثم «Manage» بجانب «Your memory»؛ لا يحفظ أرقام الهوية وأرقام الحسابات المالية، ولا الموضوعات الحساسة تلقائيًا؛ إيقاف الذاكرة لمحادثة واحدة من «+» ثم «Memory»
+    - https://support.claude.com/en/articles/12260368-use-incognito-chats — لكل الخطط؛ أيقونة الشبح خارج المشروعات؛ لا تُحفظ في السجل ولا في الذاكرة، ولا تستعمل الذاكرة الموجودة؛ لا تُستخدم في التدريب
+    - https://support.claude.com/en/articles/10185728-understanding-claude-s-personalization-features — «Instructions for Claude» تصل إلى كل المحادثات
+    - https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training و https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings — التدريب إعداد منفصل: «Help improve our AI models» في Settings ثم Privacy
+    - https://help.openai.com/en/articles/10169521-using-projects-in-chatgpt — الملفات لكل مشروع: المجاني 5، و Go و Plus ‏25، و Pro ‏40؛ «•••» ثم «Project settings» وحقل «Instructions»؛ «Default memory» و«Project-only memory» (محادثات المشروع ترجع إلى بعضها، ويمكن تغيير الاختيار لاحقًا)؛ تعليمات المشروع تتقدم على التعليمات العامة
+    - https://help.openai.com/en/articles/8590148-memory-in-chatgpt — Settings ثم Personalization ثم Memory؛ الذاكرة «useful context»؛ تختلف حسب الخطة والمنطقة؛ التدريب إعداد منفصل «Improve the model for everyone»
+    - https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt — لا تُحفظ في السجل ولا تُستخدم في التدريب؛ قد تُحفظ نسخة 30 يومًا للأمان؛ Personalized أو Unpersonalized
+    - https://help.openai.com/en/articles/8096356-custom-instructions-for-chatgpt — لكل الخطط، والمجاني حتى 1,500 حرف */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+في <LessonRef id="1.2" /> كتبت Prompt كاملًا مرة واحدة. لكنك ستحتاج سيرتك والتعليمات نفسها في كل محادثة عن الوظائف، وكل محادثة جديدة تبدأ بلا شيء منها. الأدوات تحمل السياق إلى المحادثات الجديدة بثلاث طرق:
+
+| الطبقة | من يكتبها؟ | أين تصل؟ | هل تصل دائمًا؟ |
+|---|---|---|---|
+| تعليمات المشروع | أنت | كل محادثة في هذا المشروع | نعم |
+| ملفات المشروع | أنت | كل محادثة في هذا المشروع | نعم |
+| <Term id="memory">الذاكرة</Term> | الـ Agent، وأنت تراجعها | حسب الأداة والإعدادات | لا: هو يختار ما يحفظ |
+
+الـ <Term id="project">Project</Term> مساحة لها تعليماتها وملفاتها. تعليماته Prompt بالعناصر الخمسة من <LessonRef id="1.2" />، تكتبه مرة واحدة بدل أن تكرره في كل محادثة. وهناك أيضًا <Term id="custom-instructions">التعليمات العامة</Term>: على مستوى حسابك كله، لا مشروع واحد («Instructions for Claude» في Claude، و«Custom instructions» في ChatGPT).
+
+**الذاكرة لا تعني أن النموذج تعلّم منك.** هي ملاحظات نصية تُضاف إلى سياق المحادثة، و OpenAI تصفها بأنها «useful context». احذف ملاحظة، فلا تُضاف بعد ذلك، والنموذج نفسه لم يتغير. أما استخدام محادثاتك في <Term id="training">التدريب</Term> فشيء منفصل، له إعداد مستقل في كل أداة.
+
+ولا تضع في محادثاتك ما لا تريده محفوظًا: أرقام الهوية والحسابات وكلمات المرور. Claude لا يحفظ أرقام الهوية وأرقام الحسابات المالية أصلًا، ولا يحفظ تلقائيًا الموضوعات الحساسة مثل الصحة والدين. ولما لا تريده أن يبقى، هناك <Term id="temporary-chat">المحادثة المؤقتة</Term>.
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="ماذا يصل إلى المحادثة؟">
+
+في كل خطوة: السياق في بداية المحادثة، طبقة فوق طبقة، ثم رسالتك. وبجانبه النموذج.
+
+<Simulation id="1-3" />
+
+<Note>الأداتان تختلفان في التفاصيل (الخطط، وذاكرة المشروع، والبحث في المحادثات). الفكرة واحدة، والتفاصيل في «جرّبها حقيقيًا».</Note>
+
+</Section>
+
+{/* 5. توقّع ثم افحص */}
+<Section id="predict" title="توقّع وافحص: هل يصل؟" stage="1–2" stageName="Predict · Investigate">
+
+<ContextReach id="1-3" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل */}
+<Section id="modify" title="عدّل: ضع كل معلومة في مكانها" stage="3" stageName="Modify">
+
+<ContextReach id="1-3" part="modify" />
+
+</Section>
+
+{/* 5هـ. اصنع */}
+<Section id="exercise" title="اصنع: تعليمات Project «JobAgent»" stage="4–5" stageName="Make">
+
+<PromptMake id="1-3" />
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-3" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+في <LessonRef id="1.2" /> كتبت السياق بيدك في كل Prompt، وهنا تجعل الأداة تضيفه وحدها. وملفات المشروع هي ما تعطيه للـ Agent من البداية، أما `read_cv` في <LessonRef id="1.0" /> فكانت طريقة يجلب بها سيرتك بنفسه حين يحتاجها. وفي JobAgent ستصير تعليمات المشروع System prompt (<LessonRef id="2.5" />)، وستبني له ذاكرة بنفسك (<LessonRef id="4.6" />)، وترى هناك كيف يقرر الـ Agent ماذا يحفظ.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا (المصادر في أول الملف) */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني. أنشئ Project «JobAgent» بالتعليمات التي كتبتها في «اصنع».
+
+<ToolTabs>
+<Fragment slot="claude">
+
+1. افتح [claude.ai](https://claude.ai)، واضغط «Projects» في الشريط الجانبي، ثم «+ New Project». اكتب اسمًا، وإن رأيت «Project coordinator» فأطفئه لتنشئ مشروعًا عاديًا.
+2. اضغط «Set project instructions»، والصق تعليماتك، ثم «Save instructions».
+3. اضغط زر «+» في ملفات المشروع، وارفع سيرتك الذاتية.
+4. افتح محادثتين في المشروع، ولاحظ أن التعليمات والسيرة تعملان في الاثنتين.
+5. افتح Settings ثم Your Claude، واضغط «Manage» بجانب «Your memory»، لترى ما حُفظ عنك. ولتفصل ذاكرة المشروع تمامًا، أطفئ «Use account memory» في صفحة المشروع.
+6. للمحادثة المؤقتة: في محادثة جديدة خارج المشروعات، اضغط أيقونة الشبح أعلى الشاشة.
+
+</Fragment>
+<Fragment slot="openai">
+
+1. افتح [chatgpt.com](https://chatgpt.com)، ومرّر المؤشر على «Projects» في الشريط الجانبي، ثم «+». اكتب اسمًا، ثم «Create project».
+2. من «•••» أعلى المشروع، افتح «Project settings»، واكتب تعليماتك في حقل «Instructions». هنا تختار أيضًا «Default memory» أو «Project-only memory».
+3. أضف سيرتك الذاتية إلى ملفات المشروع.
+4. افتح محادثتين في المشروع، ولاحظ أن التعليمات تعمل في الاثنتين.
+5. افتح Settings ثم Personalization ثم Memory، لترى ما حُفظ عنك.
+6. للمحادثة المؤقتة: اختر «Temporary chat» في محادثة جديدة.
+
+</Fragment>
+</ToolTabs>
+
+| الميزة | Claude المجاني | Claude المدفوع | ChatGPT |
+|---|---|---|---|
+| Projects | حتى 5 مشروعات | نعم، وسعة أكبر للملفات | لكل مشروع: المجاني 5 ملفات، و Go و Plus ‏25، و Pro ‏40 |
+| الذاكرة | مفعّلة تلقائيًا | مفعّلة تلقائيًا | تختلف حسب خطتك ومنطقتك: افتح الإعدادات |
+| ذاكرة خاصة بالمشروع | لكل مشروع ذاكرته، ومفتاح «Use account memory» | كذلك | «Project-only memory» |
+| البحث في المحادثات السابقة | لا | نعم | «Reference chat history» في إعدادات الذاكرة |
+| المحادثة المؤقتة | Incognito، خارج المشروعات | كذلك | Temporary chat |
+| التعليمات العامة | Instructions for Claude | كذلك | Custom instructions، والمجاني حتى 1,500 حرف |
+| إعداد التدريب | Settings ثم Privacy | كذلك | «Improve the model for everyone» في Data controls |
+
+<Note>**صراحة:** الذاكرة مفعّلة تلقائيًا في Claude، فإن أردت محادثة بلا ذاكرة فاختر ذلك بنفسك: محادثة مؤقتة، أو أطفئ «Memory» من زر «+» قبل أول رسالة. وفي ChatGPT قد تُحفظ نسخة من المحادثة المؤقتة حتى 30 يومًا للأمان. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- ما تريده في كل محادثة: ضعه في تعليمات المشروع وملفاته. والذاكرة إضافة قد تصل وقد لا تصل.
+- الذاكرة نص يُضاف إلى السياق، تراه وتحذفه. النموذج لا يتعلّم منك.
+- ما لا تريده أن يبقى: محادثة مؤقتة. وما لا يُعطى أصلًا: أرقام الهوية والحسابات وكلمات المرور.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

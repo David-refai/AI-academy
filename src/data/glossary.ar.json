@@ -334,5 +334,37 @@
     "ar": "",
     "def": "أن تعطي النموذج أمثلة لما تريد داخل الـ Prompt.",
     "lesson": "1.2"
+  },
+  {
+    "id": "project",
+    "category": "ai",
+    "term": "Project",
+    "ar": "",
+    "def": "مساحة في Claude أو ChatGPT لها تعليمات وملفات تُضاف إلى كل محادثة فيها.",
+    "lesson": "1.3"
+  },
+  {
+    "id": "memory",
+    "category": "ai",
+    "term": "Memory",
+    "ar": "الذاكرة",
+    "def": "ملاحظات نصية يحفظها الـ Agent من محادثاتك، وتُضاف إلى سياق محادثات لاحقة. تراها وتعدّلها وتحذفها، وليست تدريبًا: النموذج نفسه لا يتغير.",
+    "lesson": "1.3"
+  },
+  {
+    "id": "temporary-chat",
+    "category": "ai",
+    "term": "Temporary chat (Incognito)",
+    "ar": "المحادثة المؤقتة",
+    "def": "محادثة لا تُحفظ في سجل محادثاتك ولا في الذاكرة. اسمها Incognito في Claude و Temporary chat في ChatGPT.",
+    "lesson": "1.3"
+  },
+  {
+    "id": "custom-instructions",
+    "category": "ai",
+    "term": "Custom instructions",
+    "ar": "التعليمات العامة",
+    "def": "تعليمات على مستوى حسابك كله تُضاف إلى كل محادثاتك. اسمها Instructions for Claude في Claude و Custom instructions في ChatGPT.",
+    "lesson": "1.3"
   }
 ]

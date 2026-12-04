@@ -1,17 +1,20 @@
 import type { AgentPlaygroundData, DescriptionEdit } from '@/components/AgentPlayground/types';
 import type { ClassifyData } from '@/components/Classify/types';
 import type { ContextBuilderData } from '@/components/ContextBuilder/types';
+import type { ContextReachData, Place } from '@/components/ContextReach/types';
 import type { McqData } from '@/components/Mcq/types';
 import type { QuizQuestion } from '@/components/Quiz/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
 import type { ContextBuildScene } from '@/components/Simulation/views/ContextBuild';
+import type { ContextLayersScene } from '@/components/Simulation/views/ContextLayers';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
 import type { TerminalPredictItem } from '@/components/TerminalPredict/types';
 import type { Lang } from '@/i18n';
 import { codeVersion, hasLessonFile, lessonCode, lessonCodeFile, lessonJson, rawLessonJson } from '@/lib/lesson-data';
 import { HAND_REF, resolveJsonRefs } from '@/lib/lesson-ref';
 import { composePrompt, composeReply, goalsMet, replyText } from '@/lib/context-builder';
+import { goalsMet as reachGoalsMet, placesFor, REACH } from '@/lib/context-reach';
 import { calledTools, findWord, outcome, runAgent, type ToolDef } from '@/lib/mock-llm';
 import { OS_LIST } from '@/lib/os-tabs';
 import { lessonRenames } from '@/lib/renames';
@@ -47,6 +50,11 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  * 12. references to other lessons and units go through <LessonRef id="2.3" /> in the MDX and
  *     [[2.3]] / [[unit:3]] in the JSON (src/lib/lesson-ref.ts), never «الدرس 2.3» by hand: only
  *     then do they become links once the lesson is written. Every id must be in the curriculum.
+ * 13. «هل يصل؟» (1.3): every item and place exists and fits the item (no file in the instructions);
+ *     the starting placement meets no goal that `solution` must meet, and `solution` meets them all;
+ *     and the context-layers simulation follows the same rule: project instructions and files appear
+ *     only in a chat of the project, what is `missing` there is something that does not always
+ *     reach it, and a temporary chat saves nothing to memory.
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -227,6 +235,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 11. Prompt cards and their simulation tell one story.
   if (hasLessonFile(dataId, 'context-builder.ar.json')) problems.push(...checkContextBuilder(dataId, lang));
 
+  // 13. «هل يصل؟» and its simulation follow the reach rule.
+  if (hasLessonFile(dataId, 'context-reach.ar.json')) problems.push(...checkContextReach(dataId, lang));
+
   // 12. Lesson and unit references.
   problems.push(...checkRefs(dataId, lang, mdx));
 
@@ -256,6 +267,46 @@ export function checkRenames(lessonIds: string[]): void {
     if (now !== d.to) problems.push(`draft "${d.draft}": "to" is ${d.to} but ${d.lesson}/${d.file} is now ${now}`);
   }
   if (problems.length) throw new Error(`src/data/lesson-renames.json is not coherent:\n  - ${problems.join('\n  - ')}`);
+}
+
+/** Check 13: the reach grid, Modify and the context-layers simulation follow one rule (src/lib/context-reach.ts). */
+function checkContextReach(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const data = lessonJson<ContextReachData>(dataId, 'context-reach', lang);
+  const items = new Map(data.items.map((i) => [i.id, i]));
+  const fits = (item: string, place: Place, where: string) => {
+    const it = items.get(item);
+    if (!it) problems.push(`${where}: no item "${item}"`);
+    else if (!(place in REACH)) problems.push(`${where}: no place "${place}"`);
+    else if (!placesFor(it.kind).includes(place) && place !== data.modify.start)
+      problems.push(`${where}: a ${it.kind} cannot go to "${place}"`);
+  };
+  for (const p of data.predict.items) fits(p.item, p.place, 'predict');
+  for (const [item, place] of Object.entries(data.modify.solution)) fits(item, place, 'modify.solution');
+  for (const g of data.modify.goals) if (!items.has(g.item)) problems.push(`modify goal "${g.label}": no item "${g.item}"`);
+
+  const start = Object.fromEntries(data.items.map((i) => [i.id, data.modify.start])) as Record<string, Place>;
+  if (reachGoalsMet(data.modify.goals, start).every(Boolean)) problems.push('modify: the starting placement already meets every goal');
+  reachGoalsMet(data.modify.goals, data.modify.solution).forEach((ok, i) => {
+    if (!ok) problems.push(`modify: the solution does not meet "${data.modify.goals[i].label}"`);
+  });
+
+  if (hasLessonFile(dataId, 'simulation.ar.json')) {
+    const sim = lessonJson<SimulationData>(dataId, 'simulation', lang);
+    if (sim.view === 'context-layers')
+      sim.steps.forEach((step, i) => {
+        const scene = step.scene as ContextLayersScene;
+        const at = `simulation step ${i + 1}`;
+        for (const l of scene.layers)
+          if ((l.from === 'instructions' || l.from === 'files') && scene.where !== 'project')
+            problems.push(`${at}: project ${l.from} in a chat outside the project`);
+        for (const m of scene.missing ?? [])
+          if (scene.where === 'project' && REACH[m.from].project === 'always')
+            problems.push(`${at}: "${m.text}" is shown as missing, but ${m.from} always reaches a chat in the project`);
+        if (scene.where === 'temporary' && scene.saved) problems.push(`${at}: a temporary chat saves nothing to memory`);
+      });
+  }
+  return problems;
 }
 
 /** Check 12: references are written as <LessonRef> / [[2.3]], and point into the curriculum. */
