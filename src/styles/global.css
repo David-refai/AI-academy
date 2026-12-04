@@ -395,3 +395,10 @@ html[dir="ltr"] .term-out-label { direction: ltr; }
 .predict-box.is-text .opt { font-family: inherit; font-size: 14px; }
 @keyframes agent-step-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .agent-step { animation: none; } }
+
+/* «Who did this step» chips (simulation four-ways, lesson 1.1) */
+.who-chip { display: inline-block; font-size: 11px; font-weight: 600; line-height: 1.6; padding: 0 7px; border-radius: 980px; background: var(--alt); color: var(--sub); }
+.who-chip.is-you { background: color-mix(in srgb, var(--amber) 22%, transparent); color: var(--ink); }
+.who-chip.is-model { background: color-mix(in srgb, var(--blue) 16%, transparent); color: var(--ink); }
+.who-chip.is-code { background: color-mix(in srgb, var(--sub) 18%, transparent); color: var(--ink); }
+.who-chip.is-tool { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--ink); }

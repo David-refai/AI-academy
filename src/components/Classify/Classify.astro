@@ -1,0 +1,22 @@
+---
+/**
+ * PRIMM on concepts (lesson 1.1). Usage in MDX:
+ *   <Classify id="1-1" part="explore" />   which kind is each situation?
+ *   <Classify id="1-1" part="modify" />    the situation changes a little: which kind now?
+ * Reads src/data/lessons/<id>/classify.<lang>.json (./types.ts).
+ */
+import ClassifyIsland from './ClassifyIsland';
+import type { ClassifyData } from './types';
+import { toLang } from '@/i18n';
+import { lessonJson, toLessonId } from '@/lib/lesson-data';
+
+interface Props {
+  id: string;
+  part: 'explore' | 'modify';
+}
+
+const { id, part } = Astro.props;
+const lang = toLang(Astro.currentLocale);
+---
+
+<ClassifyIsland client:visible lessonId={toLessonId(id)} data={lessonJson<ClassifyData>(id, 'classify', lang)} part={part} lang={lang} />

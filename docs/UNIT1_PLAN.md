@@ -146,5 +146,6 @@
 - ChatGPT و MCP: https://help.openai.com/en/articles/12584461
 - Codex مع خطط ChatGPT: https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan ، AGENTS.md: https://developers.openai.com/codex/guides/agents-md
 - Workflows و Agents (Anthropic): https://www.anthropic.com/engineering/building-effective-agents
+- تعريف الـ Agent (OpenAI، ص 4): https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf
 - سوق أدوات البرمجة: https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/
 - أمان الـ Skills: https://arxiv.org/abs/2601.10338 ، https://arxiv.org/abs/2602.06547

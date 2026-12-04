@@ -1,0 +1,151 @@
+---
+id: "1.1"
+title: "Chatbot و Assistant و Workflow و Agent: ما الفرق؟"
+level: 1
+duration_min: 20
+prerequisites: ["1.0"]
+objectives:
+  - "تفرّق بين Chatbot و Assistant و Workflow و Agent بسؤال واحد: من يقرر الخطوة التالية؟"
+  - "تصنّف موقفًا حقيقيًا، وتفسّر لماذا يتغير نوعه حين يتغير من يقرر"
+  - "تختار أبسط نوع يكفي المهمة"
+has_simulation: true
+live_env: optional
+verified: "2026-12-04"
+---
+
+import Section from '@/components/Lesson/Section.astro';
+import Term from '@/components/Lesson/Term.astro';
+import Note from '@/components/Lesson/Note.astro';
+import Summary from '@/components/Lesson/Summary.astro';
+import ToolTabs from '@/components/Lesson/ToolTabs.astro';
+import LessonFinish from '@/components/Lesson/LessonFinish.astro';
+import Simulation from '@/components/Simulation/Simulation.astro';
+import Classify from '@/components/Classify/Classify.astro';
+import Quiz from '@/components/Quiz/Quiz.astro';
+
+{/* الدرس 1.1 (UNIT1_PLAN.md): أربعة أنواع، وسؤال واحد يفرّق بينها. لا كود.
+    المصادر (تحقّقت منها في 2026-12-04):
+    - https://www.anthropic.com/engineering/building-effective-agents — Workflows: مسارات كود محددة مسبقًا؛ Agents: النموذج يوجّه خطواته وأدواته بنفسه؛ الاسم الجامع "agentic systems"؛ ابدأ بأبسط حل وزد التعقيد عند الحاجة؛ الـ Workflow أكثر توقعًا، والـ Agent يدفع زمنًا وتكلفة مقابل المرونة؛ أسماء الأنماط (Routing وغيره)
+    - https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf (ص 4) — الـ Agent ينجز المهام نيابة عنك باستقلال؛ التطبيقات التي لا يتحكم فيها النموذج بتنفيذ الخطوات (مثل الـ Chatbot البسيط) ليست Agents؛ OpenAI تستعمل "workflow" بمعنى خطوات المهمة */}
+
+{/* 1–3. لماذا يهمك + الشرح */}
+<Section id="idea" title="الفكرة">
+
+في الدرس 1.0 رأيت Agent يقرر وحده أن يقرأ سيرتك ثم يبحث. لكن ليس كل برنامج فيه نموذج لغوي Agent. ستسمع أربعة أسماء كثيرًا، وسؤال واحد يفرّق بينها: **من يقرر الخطوة التالية؟**
+
+| النوع | من يقرر الخطوة التالية؟ | مثال |
+|---|---|---|
+| <Term id="chatbot">Chatbot</Term> | لا خطوات: سؤال ثم رد | نافذة أسئلة شائعة في موقع |
+| <Term id="assistant">Assistant</Term> | **أنت**، في كل خطوة | تطلب من Claude تحسين فقرة، ثم تقرر الطلب التالي |
+| <Term id="workflow">Workflow</Term> | **من كتب الخطوات** مسبقًا | كل صباح: اجلب، ثم لخّص، ثم احفظ |
+| <Term id="agent">Agent</Term> | **النموذج** نفسه | «أصلح الاختبار الفاشل»، وهو يختار كيف |
+
+هذه الأنواع طيف، والمنتج الواحد قد يتصرف بأكثر من نوع حسب طريقة استخدامه (Claude نفسه Assistant حين تقرر كل خطوة، و Agent حين يبحث ويقرر وحده). السؤال دائمًا عن هذا الاستخدام: من يقرر الخطوة التالية الآن؟
+
+</Section>
+
+{/* 4. المحاكاة */}
+<Section id="simulation" title="المهمة نفسها، أربع طرق">
+
+نفس الطلب يصل إلى الأربعة. تابع كل عمود خطوة بخطوة، ولاحظ من فعل كل سطر.
+
+<Simulation id="1-1" />
+
+</Section>
+
+{/* 5. توقّع وافحص: صنّف */}
+<Section id="predict" title="صنّف: أي نوع هذا؟" stage="1–2" stageName="Predict · Investigate">
+
+خمسة مواقف. اسأل نفسك في كل واحد: من يقرر الخطوة التالية؟ إن أخطأت، يشرح لك لماذا اختيارك لا يناسب.
+
+<Classify id="1-1" part="explore" />
+
+</Section>
+
+{/* 5د. عدّل: نفس الموقف، قرار مختلف */}
+<Section id="modify" title="عدّل: غيّر من يقرر" stage="3" stageName="Modify">
+
+ثلاثة مواقف من التي صنّفتها، مع تغيير واحد. هل تغيّر النوع؟
+
+<Classify id="1-1" part="modify" />
+
+</Section>
+
+{/* ابدأ بالأبسط */}
+<Section id="simplest" title="ابدأ بالأبسط">
+
+الـ Agent ليس دائمًا الأفضل. Anthropic تنصح بأبسط حل يكفي، وبزيادة التعقيد فقط حين تحتاجه:
+
+| إن كانت المهمة… | فاختر |
+|---|---|
+| سؤالًا وجوابًا من معرفة عامة | Chatbot |
+| خطوات تقررها أنت وأنت حاضر | Assistant |
+| خطوات معروفة لا تتغير | Workflow: أرخص، وأسرع، ونتيجته متوقعة |
+| خطوات لا تعرفها مسبقًا، تتغير حسب ما يجده | Agent: أغلى وأبطأ وأقل توقعًا، مقابل المرونة |
+
+<Note>**صراحة عن الأسماء:** «Assistant» اسم منتجات كثيرة، وبعضها يتصرف كـ Agent، فاحكم بالسؤال لا بالاسم. و OpenAI تستعمل كلمة «workflow» بمعنى خطوات المهمة عمومًا، لا بالمعنى الضيق هنا. و Anthropic تسمي الـ Workflow والـ Agent معًا <Term id="agentic">أنظمة Agentic</Term>.</Note>
+
+</Section>
+
+{/* 6. اختبار */}
+<Section id="quiz" title="اختبار قصير">
+
+<Quiz id="1-1" />
+
+</Section>
+
+{/* 7. أين هذا في الـ Agent؟ */}
+<Section id="agent" title="أين هذا في الـ Agent؟">
+
+JobAgent الذي تبنيه في هذا المنهاج يجمع نوعين:
+
+| الجزء | النوع | لماذا؟ |
+|---|---|---|
+| جلب الإعلانات الجديدة كل يوم | Workflow | الخطوات ثابتة، فلا حاجة لقرار النموذج |
+| اختيار الأنسب لك وتحليله | Agent | لا تعرف مسبقًا كم بحثًا يلزم، ولا أين |
+
+هنا المفاهيم فقط. في الدرس 3.1 تكتب نفس المهمة بالكود مرتين: كـ Workflow وكـ Agent، وترى الفرق في الكود.
+
+</Section>
+
+{/* 8. جرّبها حقيقيًا
+    المصادر (تحقّقت منها في 2026-12-04):
+    - https://support.claude.com/en/articles/10684626-enabling-and-using-web-search — البحث في الويب في Claude («+» ثم «Web search»)، والحساب المجاني له حد يتجدد كل 5 ساعات
+    - https://help.openai.com/en/articles/9237897-chatgpt-search — البحث متاح في ChatGPT Free
+    - https://support.claude.com/en/articles/11088861-using-research-on-claude — Research في الخطط المدفوعة فقط
+    - https://help.openai.com/en/articles/10500283-deep-research-faq — deep research: حدود الاستخدام تختلف حسب الخطة والبلد */}
+<Section id="try-real" title="جرّبها حقيقيًا">
+
+اختياري ومجاني. المنتج نفسه، بطريقتين: مرة **أنت تقرر**، ومرة **هو يقرر**.
+
+<ToolTabs>
+<Fragment slot="claude">
+
+1. **أنت تقرر:** في [claude.ai](https://claude.ai) الصق فقرة من سيرتك واكتب: «لخّصها في سطرين». ثم قرر أنت: «اجعلها أقصر». كل خطوة بطلب منك: Assistant.
+2. **هو يقرر:** في محادثة جديدة فعّل البحث (زر «+» ثم «Web search»)، واكتب: «ابحث عن وظائف مطوّر Python مبتدئ في مدينتي (اكتب مدينتك)، وقارن أفضل ثلاث بهذه المهارات: (اكتب مهاراتك)». لاحظ كم مرة يبحث، وأنت لم تحدد ذلك: يتصرف كـ Agent.
+
+</Fragment>
+<Fragment slot="openai">
+
+1. **أنت تقرر:** في [chatgpt.com](https://chatgpt.com) الصق فقرة من سيرتك واكتب: «لخّصها في سطرين». ثم: «اجعلها أقصر». كل خطوة بطلب منك: Assistant.
+2. **هو يقرر:** اكتب: «ابحث في الويب عن وظائف مطوّر Python مبتدئ في مدينتي (اكتب مدينتك)، وقارن أفضل ثلاث بهذه المهارات: (اكتب مهاراتك)». البحث متاح في الخطة المجانية. لاحظ أنه يختار ماذا يبحث وكم مرة.
+
+</Fragment>
+</ToolTabs>
+
+<Note>**صراحة:** النموذج الحقيقي لا يقرر بنفس الطريقة كل مرة. وهناك ميزات أعمق تبحث وتقرر لوقت أطول: Research في Claude (الخطط المدفوعة فقط)، و deep research في ChatGPT (حدودها تختلف حسب الخطة والبلد). لست بحاجة إليها هنا. **التكلفة:** مجانية.</Note>
+
+</Section>
+
+{/* 9. الخلاصة */}
+<Section id="summary" title="الخلاصة">
+
+<Summary>
+- سؤال واحد يفرّق بين الأربعة: **من يقرر الخطوة التالية؟** لا أحد (Chatbot)، أنت (Assistant)، من كتب الخطوات (Workflow)، النموذج (Agent).
+- وجود نموذج لغوي أو أدوات لا يجعل البرنامج Agent. والمنتج الواحد قد يكون أكثر من نوع حسب استخدامه.
+- ابدأ بأبسط نوع يكفي. الـ Agent للمهام التي لا تعرف خطواتها مسبقًا.
+</Summary>
+
+<LessonFinish {...props.finish} />
+
+</Section>

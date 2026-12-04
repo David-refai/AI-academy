@@ -1,4 +1,5 @@
 import type { AgentPlaygroundData, DescriptionEdit } from '@/components/AgentPlayground/types';
+import type { ClassifyData } from '@/components/Classify/types';
 import type { McqData } from '@/components/Mcq/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
@@ -28,7 +29,9 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *  8. every terminal Predict item has a valid answer, and texts per system name all three systems;
  *  9. the agent playground agrees with the Mock LLM: Predict's right option is the tool it calls
  *     first, the agent-loop simulation shows the same calls, and Modify and «جرّب أيضًا» end the
- *     way their `expect` says (whether a real model would do the same is checked by hand).
+ *     way their `expect` says (whether a real model would do the same is checked by hand);
+ * 10. the concept cards: every answer is a kind that exists, every twist changes an existing
+ *     situation, and its kind really differs from the original's (the lesson says it changes).
  */
 const BLANK = '____';
 const codePart = (line: string) => line.split('#')[0].trimEnd();
@@ -190,6 +193,9 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 9. The agent playground and the Mock LLM tell the same story.
   if (hasLessonFile(dataId, 'agent-playground.ar.json')) problems.push(...checkAgentPlayground(dataId, lang));
 
+  // 10. The concept cards (classify).
+  if (hasLessonFile(dataId, 'classify.ar.json')) problems.push(...checkClassify(dataId, lang));
+
   if (problems.length) throw new Error(`${where} is not coherent:\n  - ${problems.join('\n  - ')}`);
 }
 
@@ -266,5 +272,25 @@ function checkAgentPlayground(dataId: string, lang: Lang): string[] {
     const got = outcome(runAgent(scenario, withEdit(part.edit), data.request));
     if (got !== part.expect) problems.push(`${file}: ${name} expects "${part.expect}", but the Mock LLM ends with "${got}"`);
   }
+  return problems;
+}
+
+/** Check 10: the concept cards of lesson 1.1. */
+function checkClassify(dataId: string, lang: Lang): string[] {
+  const problems: string[] = [];
+  const file = `classify.${lang}.json`;
+  const data = lessonJson<ClassifyData>(dataId, 'classify', lang);
+  const types = data.types.map((t) => t.id);
+  const all = [...data.items.map((c, i) => ({ c, name: `item ${i + 1}` })), ...data.twists.map((c, i) => ({ c, name: `twist ${i + 1}` }))];
+  for (const { c, name } of all) {
+    if (!types.includes(c.answer)) problems.push(`${file}: ${name} answers "${c.answer}", which is not a type`);
+    for (const t of Object.keys(c.why ?? {}))
+      if (!types.includes(t) || t === c.answer) problems.push(`${file}: ${name} has a "why" for "${t}" (not a wrong type)`);
+  }
+  data.twists.forEach((tw, i) => {
+    const original = data.items.find((x) => x.id === tw.of);
+    if (!original) problems.push(`${file}: twist ${i + 1} changes "${tw.of}", which is not an item id`);
+    else if (original.answer === tw.answer) problems.push(`${file}: twist ${i + 1} has the same kind as "${tw.of}" (${tw.answer})`);
+  });
   return problems;
 }

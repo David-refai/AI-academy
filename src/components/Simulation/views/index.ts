@@ -1,6 +1,7 @@
 import type { SimulationView } from '../types';
 import AgentLoop from './AgentLoop';
 import EnvironmentMap from './EnvironmentMap';
+import FourWays from './FourWays';
 import ProbabilityBars from './ProbabilityBars';
 import TemperatureBars from './TemperatureBars';
 
@@ -11,6 +12,7 @@ import TemperatureBars from './TemperatureBars';
 export const simulationViews: Record<string, SimulationView> = {
   'agent-loop': AgentLoop as SimulationView,
   'environment-map': EnvironmentMap as SimulationView,
+  'four-ways': FourWays as SimulationView,
   'probability-bars': ProbabilityBars as SimulationView,
   'temperature-bars': TemperatureBars as SimulationView,
 };

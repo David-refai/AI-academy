@@ -207,5 +207,17 @@
   "agent.under": "ما تحت الغطاء",
   "agent.underHide": "أخفِ ما تحت الغطاء",
   "agent.underNote": "قائمة الرسائل والأدوات كما يرسلها البرنامج إلى النموذج، بصيغة Chat Completions نفسها التي تستعملها في الوحدة 3.",
-  "agent.tryAlso": "جرّب أيضًا (لا يُحسب في التقدم)"
+  "agent.tryAlso": "جرّب أيضًا (لا يُحسب في التقدم)",
+  "classify.progress": "أجبت عن {done} من {total}",
+  "classify.question": "أي نوع هذا؟",
+  "classify.questionModify": "هل تغيّر النوع؟ اختر النوع الآن:",
+  "classify.original": "الموقف {n} الأصلي ({type}):",
+  "classify.changed": "بعد التعديل:",
+  "classify.decider": "من يقرر الخطوة التالية؟",
+  "fourways.who.you": "أنت",
+  "fourways.who.model": "النموذج",
+  "fourways.who.code": "الكود",
+  "fourways.who.tool": "أداة",
+  "fourways.done": "انتهى",
+  "fourways.decider": "من قرر الخطوات؟"
 }

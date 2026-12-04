@@ -207,5 +207,17 @@
   "agent.under": "Under the hood",
   "agent.underHide": "Hide under the hood",
   "agent.underNote": "The messages and tools as the program sends them to the model, in the same Chat Completions shape you use in unit 3.",
-  "agent.tryAlso": "Try also (not counted)"
+  "agent.tryAlso": "Try also (not counted)",
+  "classify.progress": "{done} of {total} answered",
+  "classify.question": "Which kind is this?",
+  "classify.questionModify": "Did the kind change? Pick the kind now:",
+  "classify.original": "Original situation {n} ({type}):",
+  "classify.changed": "After the change:",
+  "classify.decider": "Who decides the next step?",
+  "fourways.who.you": "You",
+  "fourways.who.model": "Model",
+  "fourways.who.code": "Code",
+  "fourways.who.tool": "Tool",
+  "fourways.done": "finished",
+  "fourways.decider": "Who decided the steps?"
 }
