@@ -39,6 +39,7 @@ import Quiz from '@/components/Quiz/Quiz.astro';
     - https://support.claude.com/en/articles/14328846-browse-skills-connectors-and-plugins-in-one-directory — دليل الـ Skills والـ Connectors والـ Plugins (موضوع 1.6)
     - https://github.com/anthropics/skills — المستودع الرسمي: docx و xlsx و pptx و pdf و skill-creator و mcp-builder و webapp-testing وغيرها؛ README يقول إن Skills الملفات للخطط المدفوعة، وصفحة المساعدة تقول «available to all users»: الدرس يتبع صفحة المساعدة
     - https://code.claude.com/docs/en/skills — Claude Code: ~/.claude/skills/<name>/SKILL.md و .claude/skills/؛ الاستدعاء /اسم-الـ-skill
+    - اختبار يدوي (2026-12-04، تطبيق Claude على Mac، خطة Pro، الواجهة الجديدة): ZIP فيه test-skill/SKILL.md بحروف كبيرة، رُفع من Plugins ثم تبويب Skills ثم Add ثم «Upload plugin»، فقبله Claude، وظهر «Loaded skill test-skill» في محادثة جديدة. صفحات المساعدة لم تُحدَّث بعد للواجهة الجديدة (docs/TECH.md)
     OpenAI:
     - https://learn.chatgpt.com/docs/build-skills (developers.openai.com/codex/skills يحوّل إليها) — Codex مبني على المعيار المفتوح Agent Skills؛ المجلدان $HOME/.agents/skills و .agents/skills في المستودع؛ /skills أو $الاسم؛ يكتشف الـ Skills الجديدة تلقائيًا، وإن لم تظهر فأعد تشغيله؛ $skill-creator و $skill-installer مفعّلان افتراضيًا
     - https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan — Codex في كل خطط ChatGPT، ومنها Free و Go (Codex Cloud ليس في Free و Go)
@@ -133,10 +134,11 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 <Fragment slot="claude">
 
 1. افتح [claude.ai](https://claude.ai)، ثم Settings ثم Capabilities، وتأكد أن «Code execution and file creation» مفعّل. الـ Skills تحتاجه.
-2. افتح Customize ثم Skills، واضغط «+» ثم «+ Create skill»، ثم «Upload a skill»، واختر `analyze-job-ad.zip`.
+2. افتح Plugins، ثم تبويب Skills، ثم Add، ثم «Upload plugin»، واختر `analyze-job-ad.zip`.
+   في الواجهة القديمة: Customize ثم Skills، ثم «+»، ثم «+ Create skill»، ثم «Upload a skill».
 3. افتح محادثة في مشروع JobAgent الذي أنشأته في <LessonRef id="1.3" />، والصق نص إعلان وظيفة، واكتب: «حلّل هذا الإعلان».
 4. إن لم يُستعمل الـ Skill، فحسّن الوصف، أو اطلبه بالاسم: «استعمل Skill analyze-job-ad».
-5. إن لم تعد تحتاجه، فأوقفه من Customize ثم Skills.
+5. إن لم تعد تحتاجه، فأوقفه من Plugins ثم Skills (في الواجهة القديمة: Customize ثم Skills).
 
 </Fragment>
 <Fragment slot="openai">
@@ -162,7 +164,9 @@ import Quiz from '@/components/Quiz/Quiz.astro';
 | حد الوصف | 200 حرف | 200 حرف | — | 1024 حرفًا (حد المعيار) |
 | Skills جاهزة | Excel و Word و PowerPoint و PDF | Excel و Word و PowerPoint و PDF | — | `$skill-creator` و `$skill-installer` |
 
-<Note>**صراحة:** صفحة Claude تكتب اسم الملف `skill.md`، والمعيار يكتبه `SKILL.md`. الـ ZIP في «اصنع» يتبع المعيار. **التكلفة:** مجانية.</Note>
+<Note>**إن صنعت الـ ZIP بنفسك:** أداة الضغط في macOS («Compress») تضيف إلى الـ ZIP مجلدًا اسمه `__MACOSX`. لذلك استعمل زر التنزيل في «اصنع»، أو هذا الأمر في الطرفية، من المجلد الذي فيه `analyze-job-ad`: `zip -r analyze-job-ad.zip analyze-job-ad`</Note>
+
+<Note>**صراحة:** صفحة مساعدة Claude تكتب اسم الملف `skill.md`، والمعيار يكتبه `SKILL.md`. تطبيق Claude يقبل `SKILL.md` (اختبرناه يدويًا في 2026-12-04)، فالـ ZIP في «اصنع» يتبع المعيار. وصفحات المساعدة تصف الواجهة القديمة بعد، فإن اختلف ما تراه، فابحث عن Skills في Plugins أو Customize. **التكلفة:** مجانية.</Note>
 
 </Section>
 

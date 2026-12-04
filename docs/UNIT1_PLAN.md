@@ -95,6 +95,7 @@
   - **Codex:** الـ Skills في المستودع وفي إعداداتك، والـ Plugins.
   - نفس الـ Skill في الأدوات الثلاث (المعيار المفتوح).
 - **الـ Plugins:** ما هي، ومتى تحتاج Plugin بدل Skill منفردة، والفرق بين الـ Marketplace والمتجر.
+- **مثال حي (لوحظ في 2026-12-04):** صفحة Plugins في تطبيق Claude تجمع الـ Connectors والـ Skills (تبويبات All و Connectors و Skills)، وتعرض لكل Plugin ما يحمله («Connectors & skills»، و«Command, connectors & skills»، و«Hook & skills») ومستودعه على GitHub (مثل `anthropics/knowledge-work-plugins`)، وقائمة Add فيها «Upload plugin» و«Add custom connector» و«Add marketplace». هذا مثال حي للفرق: الـ Skill قطعة واحدة، والـ Plugin حزمة من Skills و Connectors وأوامر و Hooks، والـ Marketplace مستودع منه تُثبَّت الـ Plugins. يُتحقق منه مرة أخرى وقت كتابة الدرس.
 - **تطبيق:** ثبّت Skill رسمية من GitHub بعد قراءتها (في Codex بـ `$skill-installer`، وفي Claude بالرفع أو من الدليل)، وراجع أين وضعت Skill "حلّل إعلان وظيفة" من 1.5 في Claude و Codex. الـ Skill نفسه كُتب وجُرّب في 1.5، فلا يُعاد هنا. وأمان الـ Skills من الخارج (القراءة قبل التثبيت، والسكربتات، والـ Plugins) كله هنا، وفي 1.5 جملة واحدة فقط.
 
 ### 1.7 أدوات البرمجة بالـ Agents وكيف تعمل معها
@@ -150,6 +151,7 @@
 | 2026-12-04 | **الدرس 1.5، قاعدة الاختيار:** في التمرين يُختار الـ Skill إن ذكر وصفه الطلب (`src/lib/skill-picker.ts`، والفحص 16)، مع ملاحظة صريحة بجانب «توقّع» و«عدّل» وتحت المحاكاة: النموذج الحقيقي يختار بالمعنى، وقد يختاره أو لا؛ إن لم يُستعمل، حسّن الوصف أو اطلبه بالاسم | الإجابة الصحيحة لا تعاقب سلوكًا حقيقيًا |
 | 2026-12-04 | **الدرس 1.5، بلا أرقام Tokens** للتحميل عند الحاجة (الـ Token في 2.3): «الاسم والوصف دائمًا، والمحتوى حين يلزم، والملفات حين تطلبها الخطوات» | لا يفترض الدرس ما يأتي بعده |
 | 2026-12-04 | **الدرس 1.6 يتغير تبعًا لـ 1.5:** الـ Skill «حلّل إعلان وظيفة» كُتب وجُرّب في 1.5؛ و1.6 للـ Skills والـ Plugins من الخارج وأمانها و`$skill-installer` | لا تكرار بين الدرسين |
+| 2026-12-04 | **مسارات Claude بعد الواجهة الجديدة:** في 1.4 و 1.5 الطريق الجديد أولًا (Plugins ثم Connectors، و Plugins ثم Skills ثم Add ثم «Upload plugin»)، والقديم (Customize) تحته. وتطبيق Claude يقبل `SKILL.md` بحروف كبيرة (اختبار يدوي، docs/TECH.md) | صفحات المساعدة لم تُحدَّث بعد |
 
 ## المصادر (تحقق 2026-12-03)
 - Claude Skills: https://support.claude.com/en/articles/12512176-what-are-skills ، https://support.claude.com/en/articles/12512180-use-skills-in-claude
