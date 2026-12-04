@@ -1,6 +1,7 @@
 import type { AgentPlaygroundData, DescriptionEdit } from '@/components/AgentPlayground/types';
 import type { ClassifyData } from '@/components/Classify/types';
 import type { McqData } from '@/components/Mcq/types';
+import type { QuizQuestion } from '@/components/Quiz/types';
 import type { SimulationData } from '@/components/Simulation/types';
 import type { AgentLoopScene } from '@/components/Simulation/views/AgentLoop';
 import type { TemperatureBarsScene } from '@/components/Simulation/views/TemperatureBars';
@@ -24,7 +25,9 @@ import { applyTemperature, temperatureWeights } from '@/lib/temperature';
  *  4. exercise.py is the lesson's code file with blanks: other code lines are identical;
  *  5. no comment gives an answer away: the Make answer in exercise.py, and the Predict and
  *     Investigate answers in the lesson's code file (spaces and brackets ignored);
- *  6. every quiz question names a `section` of this lesson (the quick review links there);
+ *  6. every quiz question names a `section` of this lesson (the quick review links there), and
+ *     no explanation or `why` names an option by its place («الخيار الثاني», "option B"):
+ *     options are shuffled on every load, so only the option's text is a stable name;
  *  7. a "temperature-bars" simulation shows the numbers the formula gives (its `expect`);
  *  8. every terminal Predict item has a valid answer, and texts per system name all three systems;
  *  9. the agent playground agrees with the Mock LLM: Predict's right option is the tool it calls
@@ -52,6 +55,16 @@ function strings(value: unknown): string[] {
   if (value && typeof value === 'object') return Object.values(value).flatMap(strings);
   return [];
 }
+
+/** «الخيار الثاني», «الإجابة (ب)», "option 2", "the first answer": an option named by its place. */
+const AR_PLACE = 'الأول|الأولى|الثاني|الثانية|الثالث|الثالثة|الرابع|الرابعة|الأخير|الأخيرة|[أبجد]|[1-4١-٤]';
+const OPTION_PLACE = [
+  new RegExp(`(?:الخيار|الاختيار|الإجابة|البديل)\\s+(?:رقم\\s+)?\\(?(?:${AR_PLACE})\\)?(?![\\p{L}\\p{N}])`, 'u'),
+  /(?<!\p{L})[Oo]ption\s*#?\s*\(?(?:[1-4]|[A-D])\)?(?![\p{L}\p{N}])/u,
+  /(?<!\p{L})(?:[Aa]nswer|[Cc]hoice)\s*#?\s*\(?(?:[1-4]|[A-D])\)?(?![\p{L}\p{N}])/u,
+  /(?<!\p{L})(?:first|second|third|fourth|last|top|bottom)\s+(?:option|answer|choice)/iu,
+];
+export const namesOptionPlace = (text: string) => OPTION_PLACE.some((re) => re.test(text));
 
 /** Line numbers mentioned as «السطر 5» or «الأسطر 4–10» (both ends). */
 function mentionedLines(text: string): number[] {
@@ -156,9 +169,12 @@ export function checkLesson(dataId: string, lang: Lang, mdx: string): void {
   // 6. Quiz questions point to a section of this lesson.
   if (hasLessonFile(dataId, 'quiz.ar.json')) {
     const ids = [...mdx.matchAll(/<Section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
-    lessonJson<Array<{ section?: string }>>(dataId, 'quiz', lang).forEach((q, i) => {
+    lessonJson<QuizQuestion[]>(dataId, 'quiz', lang).forEach((q, i) => {
       if (!q.section) problems.push(`quiz.${lang}.json question ${i + 1} has no "section"`);
       else if (!ids.includes(q.section)) problems.push(`quiz.${lang}.json question ${i + 1}: section "${q.section}" is not in the lesson`);
+      for (const text of [q.explanation, ...q.options.map((o) => o.why ?? '')])
+        if (namesOptionPlace(text))
+          problems.push(`quiz.${lang}.json question ${i + 1} names an option by its place (options are shuffled; use its text): "${text}"`);
     });
   }
 

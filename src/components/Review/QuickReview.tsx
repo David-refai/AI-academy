@@ -3,6 +3,7 @@ import McqQuestion from '@/components/Mcq/McqQuestion';
 import type { QuizQuestion } from '@/components/Quiz/types';
 import { format, useTranslations, type Lang } from '@/i18n';
 import { progressStore } from '@/lib/progress';
+import { shuffle, shuffleOptions } from '@/lib/shuffle';
 
 /** An earlier lesson whose quiz questions can come back in a review. */
 export interface ReviewLesson {
@@ -24,22 +25,6 @@ interface Picked {
 }
 
 const TOTAL = 3;
-
-/** A shuffled copy (Fisher–Yates). */
-function shuffle<T>(list: T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-/** The same question with its options in a new order; `answer` follows the right option. */
-function shuffleOptions(q: QuizQuestion): QuizQuestion {
-  const order = shuffle(q.options.map((_, i) => i));
-  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
-}
 
 /**
  * «مراجعة سريعة» at the top of a lesson (docs/LESSON_TEMPLATE.md): up to 3 questions from earlier

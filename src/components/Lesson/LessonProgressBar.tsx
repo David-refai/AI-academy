@@ -18,6 +18,10 @@ export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
   const t = useTranslations(lang);
   const [done, setDone] = useState<LessonStep[]>([]);
   const section = useStore(lessonState, (s) => s.section);
+  // The server does not know which section is on screen; the first browser render must match it
+  // (no hydration warning), so the current section is shown only after mounting.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const refresh = () => progressStore.getLesson(lessonId).then((p) => setDone(p.completedSteps));
@@ -39,7 +43,7 @@ export default function LessonProgressBar({ lessonId, steps, lang }: Props) {
       aria-valuetext={format(t('lesson.progress'), { done: count, total: steps.length })}
     >
       {steps.map((s) => {
-        const state = done.includes(s) ? 'is-done' : s === section ? 'is-current' : '';
+        const state = done.includes(s) ? 'is-done' : mounted && s === section ? 'is-current' : '';
         return <i key={s} className={state} title={t(`step.${s}` as TranslationKey)} />;
       })}
     </div>

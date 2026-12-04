@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import McqQuestion from '@/components/Mcq/McqQuestion';
 import { format, useTranslations, type Lang } from '@/i18n';
 import { progressStore } from '@/lib/progress';
+import { shuffleOptions } from '@/lib/shuffle';
 import type { QuizQuestion } from './types';
 
 interface Props {
@@ -10,10 +11,18 @@ interface Props {
   lang: Lang;
 }
 
-/** Multiple-choice quiz: one answer per question, every wrong option explains itself. */
+/**
+ * Multiple-choice quiz: one answer per question, every wrong option explains itself.
+ * Options are shuffled after the page loads (docs/LESSON_TEMPLATE.md «اختبار قصير»): the server
+ * and the first browser render use the data order, so hydration matches; then each question gets a
+ * new order, and its `answer` follows the right option.
+ */
 export default function QuizIsland({ lessonId, questions, lang }: Props) {
   const t = useTranslations(lang);
+  const [shown, setShown] = useState<QuizQuestion[]>(questions);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+
+  useEffect(() => setShown(questions.map(shuffleOptions)), [questions]);
 
   const choose = (qi: number, oi: number) => {
     if (qi in answers) return;
@@ -23,11 +32,11 @@ export default function QuizIsland({ lessonId, questions, lang }: Props) {
   };
 
   const done = Object.keys(answers).length === questions.length;
-  const correct = questions.filter((q, i) => answers[i] === q.answer).length;
+  const correct = shown.filter((q, i) => answers[i] === q.answer).length;
 
   return (
     <div>
-      {questions.map((q, qi) => (
+      {shown.map((q, qi) => (
         <McqQuestion
           key={qi}
           className="mt-5"
